@@ -426,7 +426,7 @@ export default function ServiceDetailPage() {
               transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-6"
             >
-              <ServiceHeroVisual visualType={enhancement.visualType} />
+              <ServiceHeroVisual serviceSlug={service.slug} visualType={enhancement.visualType} />
             </motion.div>
           </div>
         </div>

@@ -22,19 +22,19 @@ export default function PrivacyPolicyPage() {
       />
 
       {/* Header Banner */}
-      <section className="bg-navy-950 text-white py-12 sm:py-16">
+      <section className="bg-white text-navy-950 py-10 sm:py-12 border-b border-slate-100">
         <div className="site-container max-w-4xl text-center">
-          <h1 className="text-3xl sm:text-5xl font-heading font-extrabold text-white">
-            Privacy Policy
+          <h1 className="text-3xl sm:text-5xl font-heading font-extrabold text-navy-900">
+            Privacy Policy<span className="text-accent-yellow">.</span>
           </h1>
-          <p className="mt-4 text-slate-300 text-sm sm:text-base">
+          <p className="mt-3 text-content-muted text-sm sm:text-base">
             Last Updated: October 2026. Your privacy and brand confidentiality are paramount.
           </p>
         </div>
       </section>
 
       {/* Policy Content */}
-      <section className="py-12 sm:py-16 bg-white">
+      <section className="py-10 sm:py-12 bg-white">
         <div className="site-container max-w-4xl space-y-8 text-content-dark text-sm sm:text-base leading-relaxed">
           <div>
             <h2 className="text-xl sm:text-2xl font-heading font-bold text-navy-900 mb-3">
@@ -104,6 +104,7 @@ export default function PrivacyPolicyPage() {
             </p>
             <div className="mt-3 p-4 rounded-xl bg-surface-light border border-slate-200 text-sm space-y-1">
               <div><strong>Brand:</strong> {BRAND.name}</div>
+              <div><strong>Address:</strong> {BRAND.address}</div>
               <div><strong>Email:</strong> <a href={`mailto:${BRAND.email}`} className="text-primary hover:underline">{BRAND.email}</a></div>
               <div><strong>Phone:</strong> <a href={`tel:${BRAND.phone}`} className="text-primary hover:underline">{BRAND.phone}</a></div>
             </div>

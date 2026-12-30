@@ -27,6 +27,7 @@ import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
 import { FALLBACK_SERVICES, FALLBACK_CATEGORIES } from '../utils/servicesCatalog';
+import { SERVICE_DIVISIONS, getDivisionForSlug } from '../utils/serviceEnhancements';
 import { BRAND } from '../utils/brandConstants';
 import { api } from '../utils/api';
 import { getOrganizationSchema, getBreadcrumbSchema } from '../utils/seoConfig';
@@ -124,8 +125,11 @@ export default function ServicesPage() {
   const safeServices = Array.isArray(services) ? services : FALLBACK_SERVICES;
   const filteredServices = safeServices.filter((service) => {
     if (!service) return false;
+    const svcDivision = getDivisionForSlug(service.slug);
     const matchesCategory =
-      activeCategory === 'all' || service.categorySlug === activeCategory;
+      activeCategory === 'all' ||
+      service.categorySlug === activeCategory ||
+      svcDivision.id === activeCategory;
     const q = (searchQuery || '').trim().toLowerCase();
     const matchesSearch =
       q === '' ||
@@ -203,41 +207,46 @@ export default function ServicesPage() {
       {/* Filter Tabs & Content */}
       <section className="py-8 sm:py-10 lg:py-12 bg-surface-light min-h-[40vh]">
         <div className="site-container">
-          {/* Category Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2 mb-8 sm:mb-10">
+          {/* 3-Division Filter Tabs (matches Mega Menu) */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-7 sm:mb-8">
             <button
               type="button"
               onClick={() => handleCategoryChange('all')}
-              className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all ${
                 activeCategory === 'all'
-                  ? 'bg-navy-950 text-white shadow-md'
-                  : 'bg-white text-navy-900 border border-slate-200 hover:bg-slate-100'
+                  ? 'bg-navy-950 text-white shadow-sm'
+                  : 'bg-white text-navy-900 border border-slate-200 hover:border-primary/40'
               }`}
             >
               All Services ({safeServices.length})
             </button>
 
-            {safeCategories.map((cat) => {
-              if (!cat || !cat.slug) return null;
-              const count = safeServices.filter((s) => s?.categorySlug === cat.slug).length;
-              const isSelected = activeCategory === cat.slug;
+            {SERVICE_DIVISIONS.map((div) => {
+              const count = safeServices.filter((s) => getDivisionForSlug(s?.slug).id === div.id).length;
+              const isSelected = activeCategory === div.id;
               return (
                 <button
-                  key={cat.slug || cat._id}
+                  key={div.id}
                   type="button"
-                  onClick={() => handleCategoryChange(cat.slug)}
-                  className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
+                  onClick={() => handleCategoryChange(div.id)}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
                     isSelected
-                      ? cat.slug === 'digital-marketing'
-                        ? 'bg-primary text-white shadow-md'
-                        : 'bg-cyan-hover text-white shadow-md'
-                      : 'bg-white text-navy-900 border border-slate-200 hover:bg-slate-100'
+                      ? div.accent === 'yellow'
+                        ? 'bg-accent-yellow text-navy-950 shadow-sm'
+                        : div.accent === 'cyan'
+                        ? 'bg-cyan-hover text-white shadow-sm'
+                        : 'bg-primary text-white shadow-sm'
+                      : 'bg-white text-navy-900 border border-slate-200 hover:border-primary/40'
                   }`}
                 >
-                  <span>{cat.name}</span>
+                  <span>{div.label}</span>
                   <span
-                    className={`text-[11px] px-2 py-0.5 rounded-full ${
-                      isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'
+                    className={`text-[11px] px-1.5 py-0.5 rounded-full ${
+                      isSelected
+                        ? div.accent === 'yellow'
+                          ? 'bg-navy-950/15 text-navy-950'
+                          : 'bg-white/20 text-white'
+                        : 'bg-slate-100 text-slate-600'
                     }`}
                   >
                     {count}

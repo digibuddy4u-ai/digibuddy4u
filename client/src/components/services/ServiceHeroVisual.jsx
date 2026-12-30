@@ -461,7 +461,7 @@ function SoftwareStage() {
   );
 }
 
-export default function ServiceHeroVisual({ visualType = 'website' }) {
+export default function ServiceHeroVisual({ serviceSlug, visualType = 'website' }) {
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
@@ -516,9 +516,9 @@ export default function ServiceHeroVisual({ visualType = 'website' }) {
         className="pointer-events-none absolute inset-6 rounded-full bg-gradient-to-br from-primary/[0.06] via-cyan-accent/[0.06] to-accent-yellow/[0.07] blur-3xl"
       />
 
-      {/* Lazy-loaded Three.js ambient geometric studio sculpture */}
+      {/* Lazy-loaded Three.js ambient geometric studio sculpture unique per service */}
       <Suspense fallback={null}>
-        <ServiceOrb3D visualType={visualType} />
+        <ServiceOrb3D serviceSlug={serviceSlug} visualType={visualType} />
       </Suspense>
 
       {/* Interactive 3D perspective stage */}

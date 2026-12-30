@@ -41,6 +41,7 @@ import {
 } from '../utils/packagesCatalog';
 import { getDeliverableIcon } from '../utils/featureIconHelper';
 import AddonsSection from '../components/addons/AddonsSection';
+import CustomPackageBuilder from '../components/packages/CustomPackageBuilder';
 import PackageEnquiryChoiceModal from '../components/packages/PackageEnquiryChoiceModal';
 import {
   getOrganizationSchema,
@@ -661,6 +662,9 @@ export default function PackagesPage() {
           )}
         </div>
       </section>
+
+      {/* Interactive Custom Package Enquiry Builder */}
+      <CustomPackageBuilder />
 
       {/* On-Demand Addons Section */}
       <AddonsSection />
