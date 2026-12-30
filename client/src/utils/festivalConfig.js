@@ -145,6 +145,25 @@ export function getFestivalMeta(id, now = new Date()) {
 }
 
 /**
+ * True during Christmas & New Year season (Dec 20 – Jan 5 IST)
+ * or when previewing ?festival=newyear | christmas | santa.
+ */
+export function isSantaCapSeason(now = new Date()) {
+  if (typeof window !== 'undefined') {
+    try {
+      const preview = new URLSearchParams(window.location.search).get('festival')?.toLowerCase().trim();
+      if (preview && ['newyear', 'new-year', '31st', 'ny', 'christmas', 'xmas', 'santa'].includes(preview)) {
+        return true;
+      }
+    } catch {
+      // Ignore query parse failures
+    }
+  }
+  const { month, day } = getISTDateParts(now);
+  return (month === 12 && day >= 20) || (month === 1 && day <= 5);
+}
+
+/**
  * Returns { festival, isPreview } for the active date or URL preview param.
  */
 export function getActiveFestival(now = new Date()) {
