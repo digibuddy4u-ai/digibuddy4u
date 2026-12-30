@@ -1,24 +1,40 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Sparkles } from 'lucide-react';
+import { X, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import {
   getActiveFestival,
   FESTIVAL_INTRO_DELAY_MS,
 } from '../../utils/festivalConfig';
+import {
+  unlockFestivalAudio,
+  setFestivalMuted,
+  isFestivalAudioRunning,
+  speakSanta,
+  playSleighBellJingle,
+  playMagicSparkle,
+  playGiftOpenFanfare,
+  playFireworkBoom,
+  stopAllFestivalAudio,
+} from '../../utils/festivalAudio';
 
 /**
- * Automated Festival Animation Overlay
- * - Replays on every page load / refresh for active festivals (and supports ?festival= preview param).
- * - New Year / 31st & Christmas Sequence (~12s):
- *   1. (0.0s – 3.4s) Large 3D Royal Horse Carriage glides in SLOWLY with Santa seated inside
- *   2. (3.4s – 4.6s) Carriage halts; Santa smoothly steps/hops down beside it waving warmly
- *   3. (4.6s – 5.6s) Big ornate crimson-and-gold Gift Box pops out & shakes with golden glow
- *   4. (5.6s – 10.8s) Gift Box BURSTS OPEN with golden light rays, HUGE "Happy New Year 2027!"
- *      rising straight out of the box, and vibrant Canvas fireworks exploding across the sky!
- *   5. (10.8s – 12.2s) Smooth fade-out & clean DOM unmount.
+ * Automated Festival Animation Overlay with Santa Voice & SFX
+ * - Replays on every load / refresh for active festivals (plus ?festival= preview param).
+ * - New Year / 31st & Christmas Sequence (~12.8s):
+ *   1. (0.0s – 3.5s) Large 3D Royal Horse Carriage glides in SLOWLY with Santa seated
+ *      DEEP INSIDE the tufted velvet cab (3-layer sandwich behind the ornate golden door!)
+ *      accompanied by shimmering sleigh bells & Santa's "Ho! Ho! Ho!"
+ *   2. (3.5s – 4.6s) Carriage halts; Santa smoothly steps/hops down beside the carriage door
+ *   3. (4.9s – 6.0s) Santa pulls out the ornate crimson-and-gold Gift Box to center stage
+ *      (arcs from Santa's side, bounces & shakes with glowing anticipation!)
+ *   4. (6.0s – 11.4s) Gift Box BURSTS OPEN with golden light rays, confetti fountain,
+ *      HUGE "Happy New Year 2027!" rising out of the box, multi-color Canvas fireworks,
+ *      synced firework boom SFX, and Santa's jolly "Ho! Ho! Ho! Happy New Year 2027!"
+ *   5. (11.4s – 12.8s) Smooth fade-out & clean DOM unmount.
  */
 
 const NEWYEAR_ASSETS = [
   '/images/festivals/royal-carriage.webp',
+  '/images/festivals/carriage-door-fg.webp',
   '/images/festivals/santa-claus.webp',
   '/images/festivals/gift-box-closed.webp',
   '/images/festivals/gift-box-open.webp',
@@ -84,13 +100,18 @@ function DiyaSvg({ delay = '0s' }) {
 export default function FestivalOverlay() {
   const [festival, setFestival] = useState(null);
   const [phase, setPhase] = useState('idle'); // 'idle' | 'playing' | 'fading' | 'done'
-  // Winter sequence stage: 'riding' | 'stepping' | 'santa_ready' | 'gift_drop' | 'gift_open'
-  const [winterStage, setWinterStage] = useState('riding');
+  const [winterStage, setWinterStage] = useState('riding'); // 'riding' | 'stepping' | 'santa_ready' | 'gift_drop' | 'gift_open'
   const [showGreeting, setShowGreeting] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
+  const [audioOn, setAudioOn] = useState(false);
+  const [muted, setMuted] = useState(false);
 
   const canvasRef = useRef(null);
   const timersRef = useRef([]);
+  const bellIntervalRef = useRef(null);
+  const festivalRef = useRef(null);
+
+  festivalRef.current = festival;
 
   const addTimer = (fn, ms) => {
     const id = setTimeout(fn, ms);
@@ -98,9 +119,49 @@ export default function FestivalOverlay() {
     return id;
   };
 
-  const dismiss = () => {
+  const handleToggleSound = async (e) => {
+    e?.stopPropagation();
+    if (!audioOn) {
+      const ok = await unlockFestivalAudio();
+      setFestivalMuted(false);
+      setMuted(false);
+      setAudioOn(ok);
+      if (ok && festivalRef.current && (festivalRef.current.id === 'newyear' || festivalRef.current.id === 'christmas')) {
+        speakSanta(`Ho! Ho! Ho! ${festivalRef.current.title}`);
+        playMagicSparkle();
+      }
+      return;
+    }
+
+    const nextMuted = !muted;
+    setMuted(nextMuted);
+    setFestivalMuted(nextMuted);
+    if (!nextMuted && festivalRef.current && (festivalRef.current.id === 'newyear' || festivalRef.current.id === 'christmas')) {
+      speakSanta(`Ho! Ho! Ho! ${festivalRef.current.title}`);
+    }
+  };
+
+  const handleUnlockOnOverlayClick = async () => {
+    if (!audioOn && !muted) {
+      const ok = await unlockFestivalAudio();
+      if (ok) {
+        setAudioOn(true);
+        if (festivalRef.current && (festivalRef.current.id === 'newyear' || festivalRef.current.id === 'christmas')) {
+          speakSanta(`Ho! Ho! Ho! ${festivalRef.current.title}`);
+        }
+      }
+    }
+  };
+
+  const dismiss = (e) => {
+    e?.stopPropagation();
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
+    if (bellIntervalRef.current) {
+      clearInterval(bellIntervalRef.current);
+      bellIntervalRef.current = null;
+    }
+    stopAllFestivalAudio();
     setPhase('fading');
     const id = setTimeout(() => {
       setPhase('done');
@@ -108,18 +169,15 @@ export default function FestivalOverlay() {
     timersRef.current.push(id);
   };
 
-  // Detect active festival on EVERY load/refresh (no sessionStorage block per user request)
+  // Detect active festival on EVERY load/refresh
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const { festival: detected, isPreview: previewFlag } = getActiveFestival();
     if (!detected) return;
 
-    // Preload 3D WebP assets immediately while IntroSplash plays so animations have zero flicker
+    // Preload 3D WebP assets immediately during IntroSplash so zero flicker
     if (detected.id === 'newyear' || detected.id === 'christmas') {
       NEWYEAR_ASSETS.forEach((src) => {
         const img = new Image();
@@ -130,39 +188,72 @@ export default function FestivalOverlay() {
     setFestival(detected);
     setIsPreview(previewFlag);
 
-    // Launch seamlessly as IntroSplash finishes wiping up
+    // Attempt early audio unlock on load
+    unlockFestivalAudio().then((ok) => {
+      setAudioOn(ok);
+    });
+
     addTimer(() => {
       setPhase('playing');
       setWinterStage('riding');
       setShowGreeting(false);
 
       if (detected.id === 'newyear' || detected.id === 'christmas') {
-        // 1. (0.0s -> 3.4s) Carriage glides in SLOWLY with Santa seated inside
-        // 2. (3.4s -> 4.6s) Carriage stops, Santa hops/steps down gracefully
-        addTimer(() => setWinterStage('stepping'), 3400);
-        addTimer(() => setWinterStage('santa_ready'), 4450);
-        // 3. (4.7s -> 5.75s) Big royal crimson-gold gift box pops out & shakes with golden glow
-        addTimer(() => setWinterStage('gift_drop'), 4700);
-        // 4. (5.75s+) Gift box BURSTS OPEN -> golden rays + huge "Happy New Year" + fireworks!
+        // Sleigh bells while carriage rides in slowly (0.0s -> 3.5s)
+        bellIntervalRef.current = setInterval(() => {
+          if (isFestivalAudioRunning()) playSleighBellJingle();
+        }, 420);
+
+        // Santa calls out "Ho! Ho! Ho!" as carriage approaches center
+        addTimer(() => {
+          speakSanta('Ho! Ho! Ho!');
+        }, 1700);
+
+        // Stop bells & Santa hops/steps cleanly out of the velvet cab seat onto ground
+        addTimer(() => {
+          if (bellIntervalRef.current) {
+            clearInterval(bellIntervalRef.current);
+            bellIntervalRef.current = null;
+          }
+          setWinterStage('stepping');
+          playMagicSparkle();
+        }, 3500);
+
+        addTimer(() => setWinterStage('santa_ready'), 4550);
+
+        // Santa pulls out the ornate crimson-and-gold Gift Box from beside him to center stage!
+        addTimer(() => {
+          setWinterStage('gift_drop');
+          playMagicSparkle();
+        }, 4900);
+
+        // Gift Box BURSTS OPEN -> Golden light rays + HUGE "Happy New Year 2027!" + Fireworks + Santa Laugh!
         addTimer(() => {
           setWinterStage('gift_open');
           setShowGreeting(true);
-        }, 5750);
+          playGiftOpenFanfare();
+          speakSanta(`Ho! Ho! Ho! ${detected.title}`);
+        }, 6050);
       } else {
         addTimer(() => setShowGreeting(true), 450);
       }
 
       addTimer(() => setPhase('fading'), detected.fadeStartMs);
-      addTimer(() => setPhase('done'), detected.durationMs);
+      addTimer(() => {
+        stopAllFestivalAudio();
+        setPhase('done');
+      }, detected.durationMs);
     }, FESTIVAL_INTRO_DELAY_MS);
 
     return () => {
       timersRef.current.forEach(clearTimeout);
       timersRef.current = [];
+      if (bellIntervalRef.current) clearInterval(bellIntervalRef.current);
+      stopAllFestivalAudio();
     };
   }, []);
 
-  // HTML5 Canvas Particle Engine (Fireworks, Gift Confetti Burst, Holi Gulal, Tricolor/Navratri)
+  // HTML5 Canvas Particle Engine (Fireworks, Gift Confetti, Holi Gulal, Tricolor/Navratri)
   useEffect(() => {
     if (phase !== 'playing' && phase !== 'fading') return;
     if (!festival) return;
@@ -194,10 +285,11 @@ export default function FestivalOverlay() {
     const tricolorColors = ['#FF9933', '#FFFFFF', '#138808', '#FDE047'];
     const navratriColors = ['#F59E0B', '#F97316', '#EC4899', '#FDE047', '#EF4444'];
 
-    const spawnFireworkBurst = (x, y, scale = 1) => {
+    const spawnFireworkBurst = (x, y, scale = 1, withSound = false) => {
+      if (withSound) playFireworkBoom(Math.min(scale, 1.1));
       const baseColor = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
       const secondary = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
-      const count = Math.round((width < 640 ? 44 : 72) * scale);
+      const count = Math.round((width < 640 ? 44 : 74) * scale);
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
         const speed = (Math.random() * 5.2 + 2.0) * scale;
@@ -220,7 +312,7 @@ export default function FestivalOverlay() {
       const cx = width * 0.5;
       const cy = height * (width < 640 ? 0.62 : 0.6);
       const colors = ['#FDE047', '#FBBF24', '#FFFFFF', '#EF4444', '#22D3EE', '#F472B6', '#34D399'];
-      for (let i = 0; i < (width < 640 ? 75 : 130); i++) {
+      for (let i = 0; i < (width < 640 ? 80 : 140); i++) {
         const spread = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
         const speed = Math.random() * 11 + 5;
         particles.push({
@@ -239,7 +331,7 @@ export default function FestivalOverlay() {
           type: 'confetti',
         });
       }
-      spawnFireworkBurst(cx, cy - height * 0.14, 1.35);
+      spawnFireworkBurst(cx, cy - height * 0.14, 1.35, true);
     };
 
     const launchRocket = () => {
@@ -301,7 +393,7 @@ export default function FestivalOverlay() {
       }
     };
 
-    // Subtle falling snow/gold sparkles from start during winter scene
+    // Subtle falling snow/gold sparkles
     const ambientSnow = [];
     if (festival.id === 'newyear' || festival.id === 'christmas') {
       const snowCount = width < 640 ? 28 : 55;
@@ -321,43 +413,40 @@ export default function FestivalOverlay() {
     let holiInterval;
 
     if (festival.id === 'newyear' || festival.id === 'christmas') {
-      // Gentle welcome burst when Santa arrives, HUGE explosion when Gift Box opens at 5.75s!
       const t1 = setTimeout(() => {
-        spawnFireworkBurst(width * 0.22, height * 0.25, 0.9);
-        spawnFireworkBurst(width * 0.78, height * 0.23, 0.9);
-      }, 3600);
+        spawnFireworkBurst(width * 0.22, height * 0.24, 0.9, true);
+        spawnFireworkBurst(width * 0.78, height * 0.22, 0.9, false);
+      }, 3750);
       const t2 = setTimeout(() => {
         spawnGiftFountain();
-        spawnFireworkBurst(width * 0.2, height * 0.22, 1.15);
-        spawnFireworkBurst(width * 0.8, height * 0.22, 1.15);
+        spawnFireworkBurst(width * 0.18, height * 0.2, 1.15, true);
+        spawnFireworkBurst(width * 0.82, height * 0.2, 1.15, false);
         launchRocket();
         fireworkInterval = setInterval(() => {
           launchRocket();
-          if (Math.random() > 0.3) {
+          if (Math.random() > 0.35) {
             spawnFireworkBurst(
               width * (0.14 + Math.random() * 0.72),
-              height * (0.12 + Math.random() * 0.36),
-              0.9 + Math.random() * 0.35
+              height * (0.12 + Math.random() * 0.35),
+              0.9 + Math.random() * 0.35,
+              true
             );
           }
-        }, 560);
-      }, 5750);
+        }, 580);
+      }, 6050);
       timersRef.current.push(t1, t2);
     } else if (festival.id === 'diwali') {
-      spawnFireworkBurst(width * 0.3, height * 0.25);
-      spawnFireworkBurst(width * 0.7, height * 0.22);
+      spawnFireworkBurst(width * 0.3, height * 0.25, 1, true);
+      spawnFireworkBurst(width * 0.7, height * 0.22, 1, false);
       fireworkInterval = setInterval(() => {
         launchRocket();
-        spawnFireworkBurst(width * (0.16 + Math.random() * 0.68), height * (0.12 + Math.random() * 0.32));
+        spawnFireworkBurst(width * (0.16 + Math.random() * 0.68), height * (0.12 + Math.random() * 0.32), 1, true);
       }, 680);
     } else if (festival.id === 'holi') {
       spawnHoliSplash(width * 0.22, height * 0.35);
       spawnHoliSplash(width * 0.78, height * 0.4);
       holiInterval = setInterval(() => {
-        spawnHoliSplash(
-          width * (0.12 + Math.random() * 0.76),
-          height * (0.15 + Math.random() * 0.68)
-        );
+        spawnHoliSplash(width * (0.12 + Math.random() * 0.76), height * (0.15 + Math.random() * 0.68));
       }, 520);
     } else if (festival.id === 'navratri') {
       spawnConfettiBatch(navratriColors, width < 640 ? 48 : 85);
@@ -368,7 +457,6 @@ export default function FestivalOverlay() {
     const render = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // Draw gentle drifting snow / golden dust
       for (const s of ambientSnow) {
         s.y += s.vy;
         s.x += s.vx;
@@ -385,7 +473,6 @@ export default function FestivalOverlay() {
         ctx.restore();
       }
 
-      // Draw expanding Holi gulal clouds
       for (let i = splashClouds.length - 1; i >= 0; i--) {
         const c = splashClouds[i];
         c.radius += (c.maxRadius - c.radius) * 0.08;
@@ -407,7 +494,6 @@ export default function FestivalOverlay() {
         ctx.restore();
       }
 
-      // Draw rising firework rockets
       for (let i = rockets.length - 1; i >= 0; i--) {
         const r = rockets[i];
         r.y += r.vy;
@@ -434,12 +520,11 @@ export default function FestivalOverlay() {
         });
 
         if (r.y <= r.targetY) {
-          spawnFireworkBurst(r.x, r.y, 1.05);
+          spawnFireworkBurst(r.x, r.y, 1.05, true);
           rockets.splice(i, 1);
         }
       }
 
-      // Draw sparks, droplets & confetti
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
@@ -521,6 +606,7 @@ export default function FestivalOverlay() {
     <div
       role="presentation"
       aria-label={festival.title}
+      onClick={handleUnlockOnOverlayClick}
       className={`fixed inset-0 z-[99990] overflow-hidden select-none transition-opacity duration-700 ${
         phase === 'fading' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
@@ -532,18 +618,45 @@ export default function FestivalOverlay() {
       {/* Interactive Canvas Layer for Fireworks, Gift Confetti, Splashes */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-20" />
 
-      {/* Skip Button (Top Right) */}
-      <button
-        type="button"
-        onClick={dismiss}
-        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-50 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-navy-950/80 hover:bg-navy-950 text-white text-xs font-bold border border-white/25 backdrop-blur-md shadow-lg transition-all cursor-pointer"
-        aria-label="Skip festival animation"
-      >
-        <span>{isPreview ? 'Close Preview' : 'Skip'}</span>
-        <X className="w-3.5 h-3.5" />
-      </button>
+      {/* Top-Right Controls: Santa Voice Toggle + Skip */}
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-50 flex items-center gap-2">
+        {(isWinterScene || isDiwaliScene) && (
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border backdrop-blur-md shadow-lg transition-all cursor-pointer ${
+              audioOn && !muted
+                ? 'bg-emerald-600/85 hover:bg-emerald-600 text-white border-emerald-300/40'
+                : 'bg-amber-400 hover:bg-amber-300 text-navy-950 border-amber-200 animate-pulse'
+            }`}
+            aria-label={audioOn && !muted ? 'Mute Santa voice' : 'Play Santa voice'}
+          >
+            {audioOn && !muted ? (
+              <>
+                <Volume2 className="w-3.5 h-3.5" />
+                <span>Sound On</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="w-3.5 h-3.5" />
+                <span>Tap for Santa Voice</span>
+              </>
+            )}
+          </button>
+        )}
 
-      {/* Center Greeting Headline — Pops HUGE right out of the open Gift Box for New Year! */}
+        <button
+          type="button"
+          onClick={dismiss}
+          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-navy-950/80 hover:bg-navy-950 text-white text-xs font-bold border border-white/25 backdrop-blur-md shadow-lg transition-all cursor-pointer"
+          aria-label="Skip festival animation"
+        >
+          <span>{isPreview ? 'Close Preview' : 'Skip'}</span>
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      {/* HUGE Center Greeting — Erupts straight out of the Open Gift Box! */}
       <div
         className={`absolute inset-x-0 flex flex-col items-center justify-center text-center px-4 z-40 pointer-events-none ${
           isWinterScene
@@ -580,11 +693,11 @@ export default function FestivalOverlay() {
       </div>
 
       {/* ====================================================== */}
-      {/* SCENE 1: NEW YEAR / 31st & CHRISTMAS (Real 3D Artwork) */}
+      {/* SCENE 1: NEW YEAR / 31st & CHRISTMAS (3-Layer Seated Santa!) */}
       {/* ====================================================== */}
       {isWinterScene && (
         <>
-          {/* Twinkling Stars */}
+          {/* Twinkling Night Stars */}
           <div className="absolute inset-0 pointer-events-none z-0">
             {[
               ['7%', '12%', '0s'], ['18%', '24%', '0.4s'], ['31%', '8%', '0.9s'],
@@ -600,48 +713,60 @@ export default function FestivalOverlay() {
             ))}
           </div>
 
-          {/* Warm Glowing Horizon Line (Golden Ground Stage) */}
+          {/* Warm Glowing Horizon Line */}
           <div className="absolute bottom-[6%] sm:bottom-[8%] inset-x-0 h-[3px] bg-gradient-to-r from-transparent via-amber-300/85 to-transparent shadow-[0_0_24px_rgba(251,191,36,0.9)] z-10 pointer-events-none" />
           <div className="absolute bottom-0 inset-x-0 h-[8%] bg-gradient-to-t from-navy-950/90 to-transparent z-0 pointer-events-none" />
 
           {/* LARGE 3D Royal Horse Carriage gliding in SLOWLY */}
           <div
-            className={`absolute bottom-[6.2%] sm:bottom-[8.2%] left-1/2 z-10 pointer-events-none transition-all duration-700 ${
+            className={`absolute bottom-[6.2%] sm:bottom-[8.2%] left-1/2 z-10 pointer-events-none ${
               winterStage === 'gift_open' || winterStage === 'gift_drop'
                 ? 'fest-carriage-settle-back'
                 : 'fest-carriage-slow-ride'
             }`}
           >
             <div className={`relative ${winterStage === 'riding' ? 'fest-carriage-trot' : ''}`}>
-              {/* Subtle warm ground contact glow beneath wheels & hooves */}
+              {/* Ground contact warm glow */}
               <div className="absolute -bottom-2 left-[6%] right-[6%] h-6 rounded-full bg-amber-400/20 blur-xl pointer-events-none" />
 
-              {/* Santa seated inside the carriage cab while it rides in */}
-              {winterStage === 'riding' && (
-                <div
-                  className="absolute left-[14.5%] top-[-8%] w-[14%] z-10 overflow-hidden"
-                  style={{ height: '48%' }}
-                >
-                  <img
-                    src="/images/festivals/santa-claus.webp"
-                    alt=""
-                    draggable="false"
-                    className="w-full h-auto drop-shadow-[0_4px_12px_rgba(0,0,0,0.4)] fest-santa-cab-bob"
-                  />
-                </div>
-              )}
-
-              {/* Crisp 3D Royal Carriage & White Stallion */}
+              {/* LAYER 1 (BACK): Full 3D Carriage + Tufted Velvet Seat Backrest + Stallion */}
               <img
                 src="/images/festivals/royal-carriage.webp"
                 alt="Royal festive horse carriage"
                 draggable="false"
-                className="relative z-20 w-[88vw] max-w-[430px] sm:max-w-[660px] md:max-w-[780px] lg:max-w-[880px] xl:max-w-[940px] h-auto drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)]"
+                className="relative z-10 w-[90vw] max-w-[440px] sm:max-w-[680px] md:max-w-[800px] lg:max-w-[900px] xl:max-w-[960px] h-auto drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)]"
               />
+
+              {/* LAYER 2 (MIDDLE): Santa Seated DEEPLY ON the tufted red velvet seat! */}
+              {winterStage === 'riding' && (
+                <img
+                  src="/images/festivals/santa-claus.webp"
+                  alt="Santa Claus riding inside royal carriage"
+                  draggable="false"
+                  className="absolute z-20 pointer-events-none fest-santa-cab-bob"
+                  style={{
+                    left: '15.45%',
+                    top: '-0.8%',
+                    width: '14.36%',
+                    height: 'auto',
+                  }}
+                />
+              )}
+
+              {/* LAYER 3 (FRONT): Exact Foreground Carriage Door & Gold Rim covering Santa's lap/legs */}
+              {winterStage === 'riding' && (
+                <img
+                  src="/images/festivals/carriage-door-fg.webp"
+                  alt=""
+                  aria-hidden="true"
+                  draggable="false"
+                  className="absolute inset-0 w-full h-full z-30 pointer-events-none"
+                />
+              )}
             </div>
           </div>
 
-          {/* 3D Santa Claus stepping down gracefully & standing large beside the carriage */}
+          {/* Santa stepping OUT of the cab seat & standing proudly beside the carriage */}
           {winterStage !== 'riding' && (
             <div
               className={`absolute bottom-[6.2%] sm:bottom-[8.2%] left-1/2 z-30 pointer-events-none ${
@@ -659,10 +784,9 @@ export default function FestivalOverlay() {
             </div>
           )}
 
-          {/* GIANT Royal Gift Box emerging & BURSTING OPEN with golden light rays! */}
+          {/* Santa pulls out the GIANT Gift Box -> shakes -> BURSTS OPEN with golden rays! */}
           {(winterStage === 'gift_drop' || winterStage === 'gift_open') && (
             <div className="absolute bottom-[5.8%] sm:bottom-[7.5%] left-1/2 -translate-x-1/2 z-30 flex flex-col items-center pointer-events-none">
-              {/* Massive Golden Radial Light Flare Shooting Out When Opened */}
               {winterStage === 'gift_open' && (
                 <>
                   <div className="absolute -top-24 sm:-top-40 w-[260px] sm:w-[440px] h-[280px] sm:h-[440px] rounded-full bg-gradient-to-t from-amber-400/55 via-yellow-200/30 to-transparent blur-2xl animate-pulse pointer-events-none" />
@@ -675,14 +799,14 @@ export default function FestivalOverlay() {
                   src="/images/festivals/gift-box-closed.webp"
                   alt="Royal New Year gift box"
                   draggable="false"
-                  className="relative z-10 w-[150px] xs:w-[180px] sm:w-[225px] md:w-[260px] h-auto drop-shadow-[0_20px_40px_rgba(251,191,36,0.4)] fest-gift-drop-shake"
+                  className="relative z-10 w-[150px] xs:w-[180px] sm:w-[225px] md:w-[265px] h-auto drop-shadow-[0_20px_40px_rgba(251,191,36,0.45)] fest-gift-pull-out"
                 />
               ) : (
                 <img
                   src="/images/festivals/gift-box-open.webp"
                   alt="Open New Year gift box glowing with golden light"
                   draggable="false"
-                  className="relative z-10 w-[170px] xs:w-[205px] sm:w-[255px] md:w-[295px] h-auto drop-shadow-[0_0_50px_rgba(253,224,71,0.7)] fest-gift-open-pop"
+                  className="relative z-10 w-[170px] xs:w-[205px] sm:w-[255px] md:w-[295px] h-auto drop-shadow-[0_0_50px_rgba(253,224,71,0.75)] fest-gift-open-pop"
                 />
               )}
             </div>
@@ -749,22 +873,20 @@ export default function FestivalOverlay() {
 
       {/* Scoped Keyframe Animations */}
       <style>{`
-        /* 1. Slow, majestic Royal Carriage entrance (3.4s) */
+        /* 1. Slow, majestic Royal Carriage entrance (3.5s) */
         @keyframes festCarriageSlowRide {
           0% {
             transform: translateX(-140vw);
-            opacity: 0.9;
+            opacity: 0.92;
           }
-          12% {
-            opacity: 1;
-          }
+          10% { opacity: 1; }
           100% {
             transform: translateX(-50%);
             opacity: 1;
           }
         }
         .fest-carriage-slow-ride {
-          animation: festCarriageSlowRide 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+          animation: festCarriageSlowRide 3.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .fest-carriage-settle-back {
           transform: translateX(-50%) scale(0.95);
@@ -786,23 +908,23 @@ export default function FestivalOverlay() {
 
         @keyframes festSantaCabBob {
           0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-4px); }
+          50% { transform: translateY(-2.5px); }
         }
         .fest-santa-cab-bob {
           animation: festSantaCabBob 0.55s ease-in-out infinite;
         }
 
-        /* 2. Santa steps down from carriage cab onto the stage floor */
+        /* 2. Santa hops cleanly OUT of the carriage cab onto the golden ground beside the door */
         @keyframes festSantaStepDown {
           0% {
-            transform: translate(-290px, -110px) scale(0.75);
-            opacity: 0.95;
+            transform: translate(-310px, -145px) scale(0.72);
+            opacity: 0.98;
           }
-          45% {
-            transform: translate(-330px, -145px) scale(0.96);
+          42% {
+            transform: translate(-340px, -170px) scale(0.92);
             opacity: 1;
           }
-          85% {
+          82% {
             transform: translate(-370px, 6px) scale(1.04, 0.94);
             opacity: 1;
           }
@@ -825,41 +947,61 @@ export default function FestivalOverlay() {
 
         @media (max-width: 900px) {
           @keyframes festSantaStepDown {
-            0% { transform: translate(-185px, -85px) scale(0.78); opacity: 0.95; }
-            45% { transform: translate(-215px, -112px) scale(0.96); opacity: 1; }
-            100% { transform: translate(-245px, 0) scale(1, 1); opacity: 1; }
+            0% { transform: translate(-205px, -108px) scale(0.75); opacity: 0.98; }
+            42% { transform: translate(-230px, -128px) scale(0.94); opacity: 1; }
+            100% { transform: translate(-255px, 0) scale(1, 1); opacity: 1; }
           }
           @keyframes festSantaStandWave {
-            0%, 100% { transform: translate(-245px, 0) rotate(-1.5deg); }
-            50% { transform: translate(-245px, -6px) rotate(1.5deg); }
+            0%, 100% { transform: translate(-255px, 0) rotate(-1.5deg); }
+            50% { transform: translate(-255px, -6px) rotate(1.5deg); }
           }
         }
 
         @media (max-width: 639px) {
           @keyframes festSantaStepDown {
-            0% { transform: translate(-105px, -52px) scale(0.78); opacity: 0.95; }
-            45% { transform: translate(-128px, -72px) scale(0.96); opacity: 1; }
-            100% { transform: translate(-145px, 0) scale(1, 1); opacity: 1; }
+            0% { transform: translate(-112px, -66px) scale(0.76); opacity: 0.98; }
+            42% { transform: translate(-130px, -84px) scale(0.94); opacity: 1; }
+            100% { transform: translate(-150px, 0) scale(1, 1); opacity: 1; }
           }
           @keyframes festSantaStandWave {
-            0%, 100% { transform: translate(-145px, 0) rotate(-1.5deg); }
-            50% { transform: translate(-145px, -5px) rotate(1.5deg); }
+            0%, 100% { transform: translate(-150px, 0) rotate(-1.5deg); }
+            50% { transform: translate(-150px, -5px) rotate(1.5deg); }
           }
         }
 
-        /* 3. Royal Gift Box Drops In & Shakes with Anticipation */
-        @keyframes festGiftDropShake {
-          0% { transform: translateY(-90px) scale(0.25); opacity: 0; }
-          32% { transform: translateY(8px) scale(1.12, 0.9); opacity: 1; }
-          45% { transform: translateY(-4px) scale(0.98, 1.04); opacity: 1; }
-          58% { transform: rotate(-6deg) scale(1.03); }
-          68% { transform: rotate(6deg) scale(1.06); }
-          78% { transform: rotate(-8deg) scale(1.08); }
-          88% { transform: rotate(8deg) scale(1.1); }
-          100% { transform: rotate(0deg) scale(1.12); }
+        /* 3. Gift Box pulls straight OUT from Santa's side -> arcs to center -> shakes! */
+        @keyframes festGiftPullOut {
+          0% {
+            transform: translate(-220px, -30px) scale(0.22) rotate(-14deg);
+            opacity: 0;
+          }
+          32% {
+            transform: translate(-45px, -68px) scale(0.88) rotate(6deg);
+            opacity: 1;
+          }
+          50% {
+            transform: translate(0, 6px) scale(1.08, 0.92) rotate(0deg);
+            opacity: 1;
+          }
+          62% { transform: translate(0, 0) rotate(-6deg) scale(1.04); }
+          72% { transform: translate(0, 0) rotate(6deg) scale(1.07); }
+          82% { transform: translate(0, 0) rotate(-8deg) scale(1.1); }
+          92% { transform: translate(0, 0) rotate(8deg) scale(1.12); }
+          100% { transform: translate(0, 0) rotate(0deg) scale(1.14); }
         }
-        .fest-gift-drop-shake {
-          animation: festGiftDropShake 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        .fest-gift-pull-out {
+          animation: festGiftPullOut 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @media (max-width: 639px) {
+          @keyframes festGiftPullOut {
+            0% { transform: translate(-110px, -24px) scale(0.22) rotate(-14deg); opacity: 0; }
+            35% { transform: translate(-20px, -48px) scale(0.88) rotate(6deg); opacity: 1; }
+            52% { transform: translate(0, 5px) scale(1.08, 0.92); opacity: 1; }
+            68% { transform: rotate(-6deg) scale(1.05); }
+            82% { transform: rotate(7deg) scale(1.09); }
+            100% { transform: rotate(0deg) scale(1.12); }
+          }
         }
 
         /* 4. Open Gift Box Pops Up with Radiance */
