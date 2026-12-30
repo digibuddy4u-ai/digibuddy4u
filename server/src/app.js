@@ -38,8 +38,17 @@ app.use(
   })
 );
 
-// Request body parsers
-app.use(express.json({ limit: '2mb' }));
+// Request body parsers (preserve exact raw bytes for Meta webhook HMAC signature verification)
+app.use(
+  express.json({
+    limit: '2mb',
+    verify: (req, _res, buf) => {
+      if (req.originalUrl && req.originalUrl.startsWith('/api/whatsapp/webhook')) {
+        req.rawBody = Buffer.from(buf);
+      }
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
 // Logging in development
