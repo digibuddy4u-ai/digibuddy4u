@@ -421,11 +421,24 @@ function FallbackCubeGrid({ onNavigate }) {
   );
 }
 
-export default function HeroServicesCube3D({ explodeStateRef }) {
+export default function HeroServicesCube3D({
+  explodeStateRef,
+  activeBlockId = null,
+  onBlockHover = null,
+}) {
   const containerRef = useRef(null);
   const navigate = useNavigate();
   const [hoveredBlock, setHoveredBlock] = useState(null);
   const [webglFailed, setWebglFailed] = useState(false);
+
+  const activeBlockRef = useRef(activeBlockId);
+  const onBlockHoverRef = useRef(onBlockHover);
+  useEffect(() => {
+    activeBlockRef.current = activeBlockId;
+  }, [activeBlockId]);
+  useEffect(() => {
+    onBlockHoverRef.current = onBlockHover;
+  }, [onBlockHover]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -683,6 +696,7 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
       if (hoveredIndex !== -1) {
         hoveredIndex = -1;
         setHoveredBlock(null);
+        onBlockHoverRef.current?.(null);
       }
     };
 
@@ -751,15 +765,22 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
         const nextIdx = hits.length > 0 ? hits[0].object.userData.blockIndex : -1;
         if (nextIdx !== hoveredIndex) {
           hoveredIndex = nextIdx;
-          setHoveredBlock(nextIdx >= 0 ? CUBE_BLOCKS[nextIdx] : null);
+          const blk = nextIdx >= 0 ? CUBE_BLOCKS[nextIdx] : null;
+          setHoveredBlock(blk);
+          onBlockHoverRef.current?.(blk ? blk.id : null);
           renderer.domElement.style.cursor = nextIdx >= 0 ? 'pointer' : 'grab';
         }
       }
 
+      // External typography hover sync (expands matching cube block even when cursor is on text!)
+      const extId = activeBlockRef.current;
+      const extIdx = extId ? CUBE_BLOCKS.findIndex((b) => b.id === extId) : -1;
+      const visualActiveIdx = hoveredIndex >= 0 ? hoveredIndex : extIdx;
+
       blockStates.forEach((st, idx) => {
-        const isHovered = idx === hoveredIndex;
-        st.hoverScale += ((isHovered ? 1.075 : 1) - st.hoverScale) * 0.14;
-        st.hoverOffset += ((isHovered ? 0.14 : 0) - st.hoverOffset) * 0.14;
+        const isHovered = idx === visualActiveIdx;
+        st.hoverScale += ((isHovered ? 1.11 : 1) - st.hoverScale) * 0.14;
+        st.hoverOffset += ((isHovered ? 0.19 : 0) - st.hoverOffset) * 0.14;
 
         const spread = 1 + st.assemblyOffset * 1.1 + explode * 1.05 + st.hoverOffset;
         st.group.position.copy(st.basePos).multiplyScalar(spread);
@@ -812,27 +833,28 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
     return <FallbackCubeGrid onNavigate={navigate} />;
   }
 
+  // Subtle compact height fits centered editorial composition with zero clipping
   return (
     <div className="relative w-full h-full flex flex-col items-center justify-center">
       <div
         ref={containerRef}
-        className="w-full h-[380px] sm:h-[460px] lg:h-[520px] xl:h-[560px] cursor-grab active:cursor-grabbing select-none"
+        className="w-full h-[300px] sm:h-[380px] lg:h-[460px] xl:h-[500px] cursor-grab active:cursor-grabbing select-none"
         role="img"
         aria-label="Interactive glossy ceramic 3D Digital Services Cube wrapped in electric-blue and golden-yellow fluid ribbons. Drag to rotate, click any block to explore its service."
       />
-      <div className="h-8 flex items-center justify-center -mt-3 relative z-20">
+      <div className="h-7 flex items-center justify-center -mt-2 relative z-20">
         {hoveredBlock ? (
           <button
             type="button"
             onClick={() => navigate(hoveredBlock.route)}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold shadow-lg"
+            className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-navy-900 text-white text-[11px] font-bold shadow-lg"
           >
-            <span className="w-2 h-2 rounded-full bg-accent-yellow" />
+            <span className="w-1.5 h-1.5 rounded-full bg-accent-yellow" />
             <span>{hoveredBlock.label}</span>
-            <ArrowRight className="w-3.5 h-3.5 text-accent-yellow" />
+            <ArrowRight className="w-3 h-3 text-accent-yellow" />
           </button>
         ) : (
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
             Drag to rotate &middot; Click any block
           </span>
         )}
