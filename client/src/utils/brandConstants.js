@@ -4,7 +4,7 @@ export const BRAND = {
   email: 'info@digibuddy4u.com',
   phone: '+91 63524 78028',
   phoneRaw: '916352478028',
-  address: 'India',
+  address: 'Office 716, 7th Floor, Shivalik Shilp, Sanidhya, Ahmedabad, Gujarat 380058',
   whatsappUrl: 'https://wa.me/916352478028?text=Hi%20DigiBuddy4U%2C%20I%20would%20like%20to%20discuss%20growing%20my%20brand%20online.',
   socials: {
     instagram: 'https://www.instagram.com/digibuddy4u?rpxt=ODVrbzFxMjZpcGNr',

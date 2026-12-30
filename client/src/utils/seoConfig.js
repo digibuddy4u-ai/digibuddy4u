@@ -80,8 +80,10 @@ export function getProfessionalServiceSchema() {
     telephone: BRAND.phone,
     address: {
       '@type': 'PostalAddress',
+      streetAddress: 'Office 716, 7th Floor, Shivalik Shilp, Sanidhya',
       addressLocality: 'Ahmedabad',
       addressRegion: 'Gujarat',
+      postalCode: '380058',
       addressCountry: 'IN',
     },
     areaServed: [

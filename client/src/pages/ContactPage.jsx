@@ -20,11 +20,15 @@ export default function ContactPage() {
 
   const rawAddress = (settings.address || '').trim();
   const isSpecificAddress = Boolean(rawAddress && rawAddress.toLowerCase() !== 'india');
-  const displayLocation = isSpecificAddress ? rawAddress : 'Ahmedabad, Gujarat, India';
-  const encodedLocation = encodeURIComponent(displayLocation);
-  const mapEmbedUrl = `https://www.google.com/maps?q=${encodedLocation}&z=${isSpecificAddress ? 15 : 12}&output=embed`;
-  const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodedLocation}`;
-  const mapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedLocation}`;
+  const displayLocation = isSpecificAddress ? rawAddress : BRAND.address;
+  const mapQuery =
+    displayLocation === BRAND.address
+      ? 'Shivalik Shilp, Sanidhya, Ahmedabad, Gujarat 380058'
+      : displayLocation;
+  const encodedMapQuery = encodeURIComponent(mapQuery);
+  const mapEmbedUrl = `https://www.google.com/maps?q=${encodedMapQuery}&z=16&output=embed`;
+  const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodedMapQuery}`;
+  const mapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedMapQuery}`;
 
   return (
     <>

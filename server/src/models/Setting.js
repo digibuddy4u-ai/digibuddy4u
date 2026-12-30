@@ -34,7 +34,7 @@ const settingSchema = new mongoose.Schema(
     },
     address: {
       type: String,
-      default: 'India',
+      default: 'Office 716, 7th Floor, Shivalik Shilp, Sanidhya, Ahmedabad, Gujarat 380058',
       trim: true,
     },
     socials: {
