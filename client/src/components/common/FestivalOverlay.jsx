@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { X, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import {
   getActiveFestival,
@@ -98,6 +99,7 @@ function DiyaSvg({ delay = '0s' }) {
 }
 
 export default function FestivalOverlay() {
+  const location = useLocation();
   const [festival, setFestival] = useState(null);
   const [phase, setPhase] = useState('idle'); // 'idle' | 'playing' | 'fading' | 'done'
   const [winterStage, setWinterStage] = useState('riding'); // 'riding' | 'stepping' | 'santa_ready' | 'gift_drop' | 'gift_open'
@@ -176,6 +178,12 @@ export default function FestivalOverlay() {
 
     const { festival: detected, isPreview: previewFlag } = getActiveFestival();
     if (!detected) return;
+
+    // Only play on the homepage ("/") — never interrupt inner pages like /packages, /services, /about, etc.
+    // (Preview URL ?festival=... still works from any page for testing.)
+    if (!previewFlag && location.pathname !== '/') {
+      return;
+    }
 
     // Preload 3D WebP assets immediately during IntroSplash so zero flicker
     if (detected.id === 'newyear' || detected.id === 'christmas') {
@@ -591,16 +599,16 @@ export default function FestivalOverlay() {
 
   const backdropStyle =
     festival.theme === 'night'
-      ? 'radial-gradient(ellipse at 50% 42%, rgba(12, 24, 54, 0.78) 0%, rgba(4, 12, 32, 0.92) 100%)'
+      ? 'radial-gradient(ellipse at 50% 35%, #0F234A 0%, #07142C 60%, #020817 100%)'
       : festival.theme === 'diwali'
-      ? 'radial-gradient(ellipse at 50% 40%, rgba(67, 20, 7, 0.62) 0%, rgba(15, 23, 42, 0.86) 100%)'
+      ? 'radial-gradient(ellipse at 50% 38%, #3B1206 0%, #16091E 65%, #06030D 100%)'
       : festival.theme === 'sky'
-      ? 'linear-gradient(180deg, rgba(14, 165, 233, 0.55) 0%, rgba(56, 189, 248, 0.28) 60%, rgba(254, 249, 195, 0.34) 100%)'
+      ? 'linear-gradient(180deg, #0284C7 0%, #38BDF8 55%, #BAE6FD 82%, #FEF3C7 100%)'
       : festival.theme === 'holi'
-      ? 'radial-gradient(circle at center, rgba(255, 255, 255, 0.35) 0%, rgba(241, 245, 249, 0.45) 100%)'
+      ? 'radial-gradient(circle at center, #FFFFFF 0%, #F1F5F9 100%)'
       : festival.theme === 'navratri'
-      ? 'radial-gradient(ellipse at center, rgba(88, 28, 135, 0.58) 0%, rgba(15, 23, 42, 0.76) 100%)'
-      : 'radial-gradient(ellipse at center, rgba(15, 23, 42, 0.44) 0%, rgba(7, 26, 56, 0.62) 100%)';
+      ? 'radial-gradient(ellipse at center, #4C1D95 0%, #1E1B4B 65%, #09061A 100%)'
+      : 'radial-gradient(ellipse at center, #0F234A 0%, #07142C 100%)';
 
   return (
     <div
@@ -612,7 +620,6 @@ export default function FestivalOverlay() {
       }`}
       style={{
         background: backdropStyle,
-        backdropFilter: festival.theme === 'sky' || festival.theme === 'holi' ? 'blur(2px)' : 'blur(4px)',
       }}
     >
       {/* Interactive Canvas Layer for Fireworks, Gift Confetti, Splashes */}
