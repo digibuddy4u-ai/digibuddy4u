@@ -7,297 +7,319 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { ArrowRight } from 'lucide-react';
 
 /**
- * 8 tactile rounded modular blocks forming a complete 2×2×2 DigiBuddy4U Cube.
- * Each block maps directly to a real existing /services/:slug route.
+ * 8 large, glossy ceramic-white rounded 3D blocks forming a bold 2×2×2 cube
+ * crowned with glossy DigiBuddy4U Electric Blue liquid paint drips (inspired by
+ * tactile studio 3D editorial sculptures). Each block links to a real service page.
  */
 const CUBE_BLOCKS = [
   {
-    id: 'smm',
-    label: 'Social Media Marketing',
-    shortLabel: 'Social Media',
-    route: '/services/social-media-marketing',
-    pos: [0.54, 0.54, 0.54],
-    bg: '#FFFFFF',
-    fg: '#071A38',
-    accent: '#0866F5',
-    icon: 'instagram',
-    border: '#E2E8F0',
-  },
-  {
-    id: 'perf',
-    label: 'Performance Marketing',
-    shortLabel: 'Paid Ads',
+    id: 'meta',
+    label: 'Performance Marketing & Meta Ads',
+    shortLabel: 'Meta',
     route: '/services/performance-marketing',
-    pos: [-0.54, 0.54, 0.54],
-    bg: '#0866F5',
-    fg: '#FFFFFF',
-    accent: '#FFC629',
-    icon: 'chart',
-    border: '#0B5CE5',
+    pos: [-0.52, 0.52, 0.52],
+    tint: '#F5F9FF',
+    icon: 'meta',
+    accent: '#0866F5',
   },
   {
-    id: 'creative',
-    label: 'Creative & Video Production',
-    shortLabel: 'Reels & Video',
+    id: 'google',
+    label: 'SEO & Google Ads',
+    shortLabel: 'Google',
+    route: '/services/seo-online-presence',
+    pos: [0.52, 0.52, 0.52],
+    tint: '#FFFFFF',
+    icon: 'google',
+    accent: '#4285F4',
+  },
+  {
+    id: 'instagram',
+    label: 'Social Media Marketing',
+    shortLabel: 'Instagram',
+    route: '/services/social-media-marketing',
+    pos: [-0.52, -0.52, 0.52],
+    tint: '#FAF7F5',
+    icon: 'instagram',
+    accent: '#E1306C',
+  },
+  {
+    id: 'facebook',
+    label: 'Social & Meta Campaigns',
+    shortLabel: 'facebook',
+    route: '/services/social-media-marketing',
+    pos: [0.52, -0.52, 0.52],
+    tint: '#F2F6FC',
+    icon: 'facebook',
+    accent: '#1877F2',
+  },
+  {
+    id: 'whatsapp',
+    label: 'AI & WhatsApp Automation',
+    shortLabel: 'WhatsApp',
+    route: '/services/ai-business-automation',
+    pos: [0.52, 0.52, -0.52],
+    tint: '#F4FBF6',
+    icon: 'whatsapp',
+    accent: '#25D366',
+  },
+  {
+    id: 'youtube',
+    label: 'Video Production & Reels',
+    shortLabel: 'Reels',
     route: '/services/video-production-content-creation',
-    pos: [0.54, -0.54, 0.54],
-    bg: '#FFC629',
-    fg: '#071A38',
-    accent: '#071A38',
-    icon: 'video',
-    border: '#EAB308',
+    pos: [-0.52, 0.52, -0.52],
+    tint: '#FFFDF5',
+    icon: 'youtube',
+    accent: '#EF4444',
   },
   {
     id: 'web',
-    label: 'Website Development',
+    label: 'Website Design & Development',
     shortLabel: 'Websites',
     route: '/services/website-development',
-    pos: [-0.54, -0.54, 0.54],
-    bg: '#071A38',
-    fg: '#FFFFFF',
-    accent: '#18D5E8',
-    icon: 'globe',
-    border: '#0C254E',
-  },
-  {
-    id: 'seo',
-    label: 'SEO & Online Presence',
-    shortLabel: 'SEO & Maps',
-    route: '/services/seo-online-presence',
-    pos: [0.54, 0.54, -0.54],
-    bg: '#E6FBFC',
-    fg: '#071A38',
+    pos: [0.52, -0.52, -0.52],
+    tint: '#F4F8FF',
+    icon: 'web',
     accent: '#0866F5',
-    icon: 'search',
-    border: '#BAE6FD',
   },
   {
     id: 'software',
-    label: 'Software Development',
+    label: 'Custom Software & Apps',
     shortLabel: 'Software',
     route: '/services/custom-software-development',
-    pos: [-0.54, 0.54, -0.54],
-    bg: '#071A38',
-    fg: '#FFFFFF',
-    accent: '#FFC629',
+    pos: [-0.52, -0.52, -0.52],
+    tint: '#F5F7FB',
     icon: 'code',
-    border: '#0C254E',
-  },
-  {
-    id: 'branding',
-    label: 'Branding & Creative Design',
-    shortLabel: 'Branding',
-    route: '/services/branding-creative-design',
-    pos: [0.54, -0.54, -0.54],
-    bg: '#0866F5',
-    fg: '#FFFFFF',
-    accent: '#FFFFFF',
-    icon: 'spark',
-    border: '#1D4ED8',
-  },
-  {
-    id: 'ai',
-    label: 'AI & Business Automation',
-    shortLabel: 'AI & Auto',
-    route: '/services/ai-business-automation',
-    pos: [-0.54, -0.54, -0.54],
-    bg: '#FFFFFF',
-    fg: '#071A38',
-    accent: '#0866F5',
-    icon: 'bolt',
-    border: '#E2E8F0',
+    accent: '#071A38',
   },
 ];
 
 /**
- * Generates crisp 512×512 glossy vector service-face textures using Canvas 2D
- * so icons stay razor sharp across high-DPR displays with zero external image fetches.
+ * Generates ultra-crisp 512×512 ceramic-matte + glossy logo tile textures
+ * with authentic recognizable brand marks on clean off-white porcelain blocks.
  */
-function createBlockFaceTexture(block) {
+function createPlatformFaceTexture(block, variant = 'logo') {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
 
-  // Solid base coat
-  ctx.fillStyle = block.bg;
+  // Ceramic soft white base
+  ctx.fillStyle = block.tint;
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle top-left studio sheen gradient
-  const sheen = ctx.createLinearGradient(0, 0, size, size);
-  sheen.addColorStop(0, 'rgba(255,255,255,0.22)');
-  sheen.addColorStop(0.5, 'rgba(255,255,255,0.0)');
-  sheen.addColorStop(1, 'rgba(7,26,56,0.10)');
-  ctx.fillStyle = sheen;
-  ctx.fillRect(0, 0, size, size);
-
-  // Soft inner bevel frame
-  ctx.strokeStyle = block.border;
-  ctx.globalAlpha = 0.35;
-  ctx.lineWidth = 6;
-  const pad = 28;
-  const r = 56;
-  ctx.beginPath();
-  ctx.roundRect(pad, pad, size - pad * 2, size - pad * 2, r);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-
-  // Draw centered crisp icon
-  ctx.save();
-  ctx.translate(size / 2, size / 2 - 24);
-  ctx.strokeStyle = block.fg;
-  ctx.fillStyle = block.accent;
-  ctx.lineWidth = 22;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  switch (block.icon) {
-    case 'instagram': {
-      // Modern rounded camera square + lens + dot
-      const grad = ctx.createLinearGradient(-85, 85, 85, -85);
-      grad.addColorStop(0, '#F59E0B');
-      grad.addColorStop(0.5, '#EC4899');
-      grad.addColorStop(1, '#6366F1');
-      ctx.strokeStyle = grad;
-      ctx.beginPath();
-      ctx.roundRect(-84, -84, 168, 168, 46);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, 0, 40, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(46, -46, 13, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    }
-    case 'chart': {
-      // Ascending growth bars + arrow
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      ctx.beginPath();
-      ctx.roundRect(-78, 18, 34, 62, 10);
-      ctx.roundRect(-24, -18, 34, 98, 10);
-      ctx.fill();
-      ctx.fillStyle = '#FFC629';
-      ctx.beginPath();
-      ctx.roundRect(30, -56, 34, 136, 10);
-      ctx.fill();
-      ctx.strokeStyle = '#FFC629';
-      ctx.lineWidth = 18;
-      ctx.beginPath();
-      ctx.moveTo(-76, -18);
-      ctx.lineTo(-10, -64);
-      ctx.lineTo(54, -92);
-      ctx.stroke();
-      break;
-    }
-    case 'video': {
-      // Crisp play reel rounded card
-      ctx.fillStyle = '#071A38';
-      ctx.beginPath();
-      ctx.roundRect(-86, -68, 172, 136, 34);
-      ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.moveTo(-22, -36);
-      ctx.lineTo(38, 0);
-      ctx.lineTo(-22, 36);
-      ctx.closePath();
-      ctx.fill();
-      break;
-    }
-    case 'globe': {
-      // Clean modern globe wireframe
-      ctx.strokeStyle = '#18D5E8';
-      ctx.lineWidth = 18;
-      ctx.beginPath();
-      ctx.arc(0, 0, 78, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 36, 78, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(-76, 0);
-      ctx.lineTo(76, 0);
-      ctx.stroke();
-      break;
-    }
-    case 'search': {
-      // Clean bold magnifying glass + Google-inspired blue/yellow highlight
-      ctx.strokeStyle = '#0866F5';
-      ctx.lineWidth = 24;
-      ctx.beginPath();
-      ctx.arc(-16, -16, 56, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.strokeStyle = '#FFC629';
-      ctx.beginPath();
-      ctx.moveTo(26, 26);
-      ctx.lineTo(76, 76);
-      ctx.stroke();
-      break;
-    }
-    case 'code': {
-      // Crisp < /> brackets
-      ctx.strokeStyle = '#FFC629';
-      ctx.lineWidth = 20;
-      ctx.beginPath();
-      ctx.moveTo(-40, -48);
-      ctx.lineTo(-86, 0);
-      ctx.lineTo(-40, 48);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(40, -48);
-      ctx.lineTo(86, 0);
-      ctx.lineTo(40, 48);
-      ctx.stroke();
-      ctx.strokeStyle = '#18D5E8';
-      ctx.beginPath();
-      ctx.moveTo(18, -64);
-      ctx.lineTo(-18, 64);
-      ctx.stroke();
-      break;
-    }
-    case 'spark': {
-      // Four-point creative star sparkle
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.moveTo(0, -82);
-      ctx.quadraticCurveTo(10, -10, 82, 0);
-      ctx.quadraticCurveTo(10, 10, 0, 82);
-      ctx.quadraticCurveTo(-10, 10, -82, 0);
-      ctx.quadraticCurveTo(-10, -10, 0, -82);
-      ctx.fill();
-      ctx.fillStyle = '#FFC629';
-      ctx.beginPath();
-      ctx.arc(54, -52, 16, 0, Math.PI * 2);
-      ctx.fill();
-      break;
-    }
-    case 'bolt':
-    default: {
-      // Crisp electric automation lightning bolt
-      ctx.fillStyle = '#0866F5';
-      ctx.beginPath();
-      ctx.moveTo(14, -84);
-      ctx.lineTo(-56, 8);
-      ctx.lineTo(-4, 8);
-      ctx.lineTo(-18, 84);
-      ctx.lineTo(56, -12);
-      ctx.lineTo(4, -12);
-      ctx.closePath();
-      ctx.fill();
-      break;
-    }
+  // Subtle realistic stone/ceramic micro-speckle for tactile depth
+  ctx.fillStyle = 'rgba(7, 26, 56, 0.025)';
+  for (let i = 0; i < 420; i += 1) {
+    const x = (i * 97) % size;
+    const y = (i * 173 + (i % 7) * 31) % size;
+    const s = 1 + (i % 3);
+    ctx.fillRect(x, y, s, s);
   }
-  ctx.restore();
 
-  // Bottom crisp service label
-  ctx.fillStyle = block.fg;
-  ctx.font = '800 50px Poppins, Inter, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(block.shortLabel, size / 2, size - 96);
+  // Soft studio vignette around bevel edges
+  const vig = ctx.createRadialGradient(size / 2, size / 2, 120, size / 2, size / 2, 360);
+  vig.addColorStop(0, 'rgba(255,255,255,0)');
+  vig.addColorStop(1, 'rgba(7,26,56,0.08)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, size, size);
+
+  if (variant === 'wordmark') {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (block.icon === 'google') {
+      const letters = [
+        { c: 'G', color: '#4285F4' },
+        { c: 'o', color: '#EA4335' },
+        { c: 'o', color: '#FBBC05' },
+        { c: 'g', color: '#4285F4' },
+        { c: 'l', color: '#34A853' },
+        { c: 'e', color: '#EA4335' },
+      ];
+      ctx.font = '700 104px Poppins, Inter, sans-serif';
+      const totalW = letters.reduce((acc, l) => acc + ctx.measureText(l.c).width, 0);
+      let curX = size / 2 - totalW / 2;
+      ctx.textAlign = 'left';
+      letters.forEach((l) => {
+        ctx.fillStyle = l.color;
+        ctx.fillText(l.c, curX, size / 2);
+        curX += ctx.measureText(l.c).width;
+      });
+    } else if (block.icon === 'facebook') {
+      ctx.fillStyle = '#1877F2';
+      ctx.font = '800 84px Poppins, Inter, sans-serif';
+      ctx.fillText('facebook', size / 2, size / 2);
+    } else {
+      ctx.fillStyle = block.accent;
+      ctx.font = '800 92px Poppins, Inter, sans-serif';
+      ctx.fillText(block.shortLabel, size / 2, size / 2);
+    }
+  } else {
+    ctx.save();
+    ctx.translate(size / 2, size / 2);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    switch (block.icon) {
+      case 'meta': {
+        // Authentic Meta infinity ribbon mark
+        const g = ctx.createLinearGradient(-130, 0, 130, 0);
+        g.addColorStop(0, '#0064E0');
+        g.addColorStop(0.5, '#0866F5');
+        g.addColorStop(1, '#18D5E8');
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 34;
+        ctx.beginPath();
+        ctx.moveTo(0, 14);
+        ctx.bezierCurveTo(-56, -98, -148, -72, -138, 22);
+        ctx.bezierCurveTo(-130, 92, -48, 88, 0, 14);
+        ctx.bezierCurveTo(48, -60, 130, -92, 138, -10);
+        ctx.bezierCurveTo(148, 88, 56, 98, 0, 14);
+        ctx.stroke();
+        break;
+      }
+      case 'google': {
+        // Crisp 4-color Google G mark
+        const r = 112;
+        const lw = 44;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'butt';
+        ctx.strokeStyle = '#EA4335';
+        ctx.beginPath();
+        ctx.arc(0, 0, r, -Math.PI * 0.78, -Math.PI * 0.16);
+        ctx.stroke();
+        ctx.strokeStyle = '#FBBC05';
+        ctx.beginPath();
+        ctx.arc(0, 0, r, Math.PI * 0.82, Math.PI * 1.24);
+        ctx.stroke();
+        ctx.strokeStyle = '#34A853';
+        ctx.beginPath();
+        ctx.arc(0, 0, r, Math.PI * 0.22, Math.PI * 0.84);
+        ctx.stroke();
+        ctx.strokeStyle = '#4285F4';
+        ctx.beginPath();
+        ctx.arc(0, 0, r, -Math.PI * 0.04, Math.PI * 0.24);
+        ctx.stroke();
+        ctx.fillStyle = '#4285F4';
+        ctx.fillRect(0, -22, r + lw / 2 - 4, 44);
+        break;
+      }
+      case 'instagram': {
+        // Iconic Instagram rounded camera mark
+        const grad = ctx.createLinearGradient(-120, 120, 120, -120);
+        grad.addColorStop(0, '#FEDA75');
+        grad.addColorStop(0.28, '#FA7E1E');
+        grad.addColorStop(0.55, '#D62976');
+        grad.addColorStop(0.8, '#962FBF');
+        grad.addColorStop(1, '#4F5BD5');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 28;
+        ctx.beginPath();
+        ctx.roundRect(-118, -118, 236, 236, 62);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 56, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(68, -68, 17, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      case 'facebook': {
+        // Iconic blue circle with bold white lowercase f
+        ctx.fillStyle = '#1877F2';
+        ctx.beginPath();
+        ctx.arc(0, 0, 128, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 220px Poppins, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('f', 12, 34);
+        break;
+      }
+      case 'whatsapp': {
+        // Crisp green WhatsApp bubble + phone glyph
+        ctx.fillStyle = '#25D366';
+        ctx.beginPath();
+        ctx.arc(0, -4, 120, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-88, 66);
+        ctx.lineTo(-114, 124);
+        ctx.lineTo(-42, 102);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 22;
+        ctx.beginPath();
+        ctx.arc(0, -4, 62, 0.45, Math.PI * 1.15);
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(-40, -34, 16, 0, Math.PI * 2);
+        ctx.arc(38, 32, 16, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      case 'youtube': {
+        // Bold red rounded play reel badge
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath();
+        ctx.roundRect(-132, -92, 264, 184, 48);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(-30, -48);
+        ctx.lineTo(54, 0);
+        ctx.lineTo(-30, 48);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      }
+      case 'web': {
+        // Electric blue crisp globe mark
+        ctx.strokeStyle = '#0866F5';
+        ctx.lineWidth = 22;
+        ctx.beginPath();
+        ctx.arc(0, 0, 112, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 52, 112, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-110, 0);
+        ctx.lineTo(110, 0);
+        ctx.stroke();
+        break;
+      }
+      case 'code':
+      default: {
+        // Navy + Yellow < /> mark
+        ctx.strokeStyle = '#071A38';
+        ctx.lineWidth = 26;
+        ctx.beginPath();
+        ctx.moveTo(-54, -64);
+        ctx.lineTo(-118, 0);
+        ctx.lineTo(-54, 64);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(54, -64);
+        ctx.lineTo(118, 0);
+        ctx.lineTo(54, 64);
+        ctx.stroke();
+        ctx.strokeStyle = '#FFC629';
+        ctx.beginPath();
+        ctx.moveTo(22, -88);
+        ctx.lineTo(-22, 88);
+        ctx.stroke();
+        break;
+      }
+    }
+    ctx.restore();
+  }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -305,14 +327,117 @@ function createBlockFaceTexture(block) {
   return texture;
 }
 
+/**
+ * Builds the signature glossy liquid paint crown & organic drips pouring over
+ * the top seams of the 2×2×2 cube (in DigiBuddy4U Electric Blue #0866F5).
+ */
+function buildLiquidCrown(track) {
+  const crown = new THREE.Group();
+
+  const paintMat = track(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x0866f5,
+      emissive: 0x03225e,
+      emissiveIntensity: 0.14,
+      metalness: 0.08,
+      roughness: 0.05,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      reflectivity: 1.0,
+      envMapIntensity: 1.5,
+    })
+  );
+
+  // Soft glossy central puddle crossing the top 4-block seam
+  const puddleA = new THREE.Mesh(track(new RoundedBoxGeometry(1.96, 0.2, 0.44, 5, 0.095)), paintMat);
+  puddleA.position.set(0, 1.06, 0);
+  crown.add(puddleA);
+
+  const puddleB = new THREE.Mesh(track(new RoundedBoxGeometry(0.44, 0.2, 1.96, 5, 0.095)), paintMat);
+  puddleB.position.set(0, 1.06, 0);
+  crown.add(puddleB);
+
+  const centerHub = new THREE.Mesh(track(new THREE.CylinderGeometry(0.42, 0.46, 0.21, 36)), paintMat);
+  centerHub.position.set(0, 1.06, 0);
+  crown.add(centerHub);
+
+  // Organic thick dripping tendrils hanging down the 4 sides + glossy droplet tips
+  const drips = [
+    // Front seam drips (dramatic center & flanking drips matching reference!)
+    { pts: [[0, 1.06, 0.96], [0, 0.72, 1.05], [0, 0.2, 1.06], [0, -0.55, 1.07]], r: 0.092, dropR: 0.135 },
+    { pts: [[-0.22, 1.04, 0.95], [-0.24, 0.56, 1.05], [-0.22, 0.12, 1.05]], r: 0.058, dropR: 0.092 },
+    { pts: [[0.22, 1.04, 0.95], [0.24, 0.68, 1.04], [0.22, 0.36, 1.05]], r: 0.05, dropR: 0.08 },
+    // Right seam drip
+    { pts: [[0.96, 1.06, 0], [1.05, 0.65, 0], [1.06, -0.1, 0], [1.06, -0.82, 0]], r: 0.088, dropR: 0.13 },
+    { pts: [[0.95, 1.04, 0.22], [1.05, 0.58, 0.24], [1.05, 0.2, 0.22]], r: 0.052, dropR: 0.085 },
+    // Left seam drip
+    { pts: [[-0.96, 1.06, 0], [-1.05, 0.62, 0], [-1.06, -0.22, 0]], r: 0.085, dropR: 0.125 },
+    // Back seam drip
+    { pts: [[0, 1.06, -0.96], [0, 0.65, -1.05], [0, -0.18, -1.06]], r: 0.08, dropR: 0.118 },
+    // Detached juicy golden-yellow splash droplet hovering near the main front drip
+    { floating: true, pos: [0.0, -0.92, 1.06], r: 0.072, color: 0xffc629 },
+  ];
+
+  const yellowDropMat = track(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xffc629,
+      metalness: 0.2,
+      roughness: 0.06,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      envMapIntensity: 1.4,
+    })
+  );
+
+  drips.forEach((d) => {
+    if (d.floating) {
+      const droplet = new THREE.Mesh(track(new THREE.SphereGeometry(d.r, 24, 24)), yellowDropMat);
+      droplet.scale.set(0.88, 1.32, 0.88);
+      droplet.position.set(...d.pos);
+      droplet.userData.isFloatingDrop = true;
+      droplet.userData.baseY = d.pos[1];
+      crown.add(droplet);
+      return;
+    }
+
+    const curve = new THREE.CatmullRomCurve3(d.pts.map((p) => new THREE.Vector3(...p)));
+    const tube = new THREE.Mesh(track(new THREE.TubeGeometry(curve, 24, d.r, 16, false)), paintMat);
+    crown.add(tube);
+
+    const end = d.pts[d.pts.length - 1];
+    const bulb = new THREE.Mesh(track(new THREE.SphereGeometry(d.dropR, 24, 24)), paintMat);
+    bulb.scale.set(0.92, 1.25, 0.92);
+    bulb.position.set(end[0], end[1] - d.dropR * 0.35, end[2]);
+    crown.add(bulb);
+  });
+
+  // Subtle glossy cyan rim highlight strip on top center
+  const shineDot = new THREE.Mesh(
+    track(new RoundedBoxGeometry(0.18, 0.07, 0.65, 4, 0.03)),
+    track(
+      new THREE.MeshPhysicalMaterial({
+        color: 0x18d5e8,
+        roughness: 0.04,
+        clearcoat: 1,
+        transparent: true,
+        opacity: 0.85,
+      })
+    )
+  );
+  shineDot.position.set(-0.08, 1.15, 0.2);
+  crown.add(shineDot);
+
+  return crown;
+}
+
 function createContactShadowTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
-  const grad = ctx.createRadialGradient(256, 256, 24, 256, 256, 230);
-  grad.addColorStop(0, 'rgba(7, 26, 56, 0.22)');
-  grad.addColorStop(0.45, 'rgba(8, 102, 245, 0.09)');
+  const grad = ctx.createRadialGradient(256, 256, 28, 256, 256, 232);
+  grad.addColorStop(0, 'rgba(7, 26, 56, 0.28)');
+  grad.addColorStop(0.45, 'rgba(8, 102, 245, 0.12)');
   grad.addColorStop(0.8, 'rgba(7, 26, 56, 0.02)');
   grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = grad;
@@ -320,22 +445,20 @@ function createContactShadowTexture() {
   return new THREE.CanvasTexture(canvas);
 }
 
-/**
- * Lightweight interactive fallback grid rendered when WebGL is unavailable.
- */
 function FallbackCubeGrid({ onNavigate }) {
   return (
-    <div className="w-full max-w-[380px] mx-auto grid grid-cols-2 gap-3 p-4">
+    <div className="w-full max-w-[420px] mx-auto grid grid-cols-2 gap-3 p-4">
       {CUBE_BLOCKS.slice(0, 6).map((b) => (
         <button
           key={b.id}
           type="button"
           onClick={() => onNavigate(b.route)}
-          style={{ backgroundColor: b.bg, color: b.fg, borderColor: b.border }}
-          className="rounded-3xl border p-5 text-left shadow-md hover:scale-[1.03] transition-transform flex flex-col justify-between min-h-[108px]"
+          className="rounded-3xl bg-white border border-slate-200 p-5 text-left shadow-md hover:border-primary transition-all flex flex-col justify-between min-h-[112px]"
         >
-          <span className="text-xs font-bold opacity-80">{b.shortLabel}</span>
-          <span className="font-heading font-extrabold text-sm leading-tight">{b.label}</span>
+          <span className="text-xs font-extrabold" style={{ color: b.accent }}>
+            {b.shortLabel}
+          </span>
+          <span className="font-heading font-bold text-sm text-navy-900 leading-tight">{b.label}</span>
         </button>
       ))}
     </div>
@@ -377,7 +500,7 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w0, h0, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.09;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
 
@@ -389,234 +512,195 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
 
     const scene = new THREE.Scene();
 
-    // Procedural studio HDR-like softbox reflections
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envRT = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = envRT.texture;
     roomEnv.dispose();
 
+    // Closer camera framing for BIG, commanding sculptural presence!
     const camera = new THREE.PerspectiveCamera(34, w0 / h0, 0.1, 40);
-    camera.position.set(0, 0.15, 6.9);
+    camera.position.set(0, 0.25, 5.85);
 
-    // Balanced bright gallery 3-point lighting
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xe8eff9, 0.96));
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xe8eff8, 1.0));
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.25);
-    keyLight.position.set(5, 6, 6);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.35);
+    keyLight.position.set(4.5, 6.5, 6);
     scene.add(keyLight);
 
-    const rimCyan = new THREE.DirectionalLight(0x18d5e8, 1.1);
+    const rimCyan = new THREE.DirectionalLight(0x18d5e8, 1.05);
     rimCyan.position.set(-5, 2.5, -4);
     scene.add(rimCyan);
 
-    const rimYellow = new THREE.DirectionalLight(0xffc629, 0.95);
-    rimYellow.position.set(4, -3, 3);
+    const rimYellow = new THREE.DirectionalLight(0xffc629, 0.85);
+    rimYellow.position.set(4, -3.5, 3);
     scene.add(rimYellow);
 
-    // Master rotating cube cluster group
     const cluster = new THREE.Group();
     scene.add(cluster);
 
     const disposables = [];
-    const track = (item) => {
-      disposables.push(item);
-      return item;
+    const track = (x) => {
+      disposables.push(x);
+      return x;
     };
 
-    // Single shared high-precision rounded cube geometry for optimal GPU instancing
-    const blockGeo = track(new RoundedBoxGeometry(0.96, 0.96, 0.96, 5, 0.15));
-    const facePlaneGeo = track(new THREE.PlaneGeometry(0.76, 0.76));
+    const blockGeo = track(new RoundedBoxGeometry(0.98, 0.98, 0.98, 6, 0.17));
+    const facePlaneGeo = track(new THREE.PlaneGeometry(0.74, 0.74));
 
     const blockMeshes = [];
     const blockStates = [];
-    const assemblyAnim = { progress: prefersReducedMotion ? 1 : 0 };
+    const assemblyState = { t: prefersReducedMotion ? 1 : 0 };
 
-    // Build all 8 modular rounded blocks with icons on ALL outward faces
     CUBE_BLOCKS.forEach((data, idx) => {
       const group = new THREE.Group();
 
-      const mat = track(
+      const ceramicMat = track(
         new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color(data.bg),
-          metalness: data.bg === '#071A38' ? 0.25 : 0.12,
-          roughness: 0.14,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.05,
-          reflectivity: 1.0,
-          envMapIntensity: 1.25,
-        })
-      );
-
-      const coreMesh = new THREE.Mesh(blockGeo, mat);
-      coreMesh.userData = { blockIndex: idx, block: data };
-      group.add(coreMesh);
-      blockMeshes.push(coreMesh);
-
-      // Apply crisp service face icon texture cleanly to all 3 outward-facing sides of this octant
-      const tex = track(createBlockFaceTexture(data));
-      const decalMat = track(
-        new THREE.MeshStandardMaterial({
-          map: tex,
-          roughness: 0.22,
+          color: new THREE.Color(data.tint),
           metalness: 0.05,
-          transparent: false,
+          roughness: 0.2,
+          clearcoat: 0.92,
+          clearcoatRoughness: 0.09,
+          reflectivity: 0.95,
+          envMapIntensity: 1.15,
         })
       );
+
+      const core = new THREE.Mesh(blockGeo, ceramicMat);
+      core.userData = { blockIndex: idx, block: data };
+      group.add(core);
+      blockMeshes.push(core);
+
+      const logoTex = track(createPlatformFaceTexture(data, 'logo'));
+      const wordTex = track(createPlatformFaceTexture(data, 'wordmark'));
+
+      const logoMat = track(new THREE.MeshStandardMaterial({ map: logoTex, roughness: 0.24, metalness: 0.02 }));
+      const wordMat = track(new THREE.MeshStandardMaterial({ map: wordTex, roughness: 0.24, metalness: 0.02 }));
 
       const sx = Math.sign(data.pos[0]);
       const sy = Math.sign(data.pos[1]);
       const sz = Math.sign(data.pos[2]);
 
-      const addFace = (pos, rot) => {
-        const plane = new THREE.Mesh(facePlaneGeo, decalMat);
-        plane.position.set(pos[0], pos[1], pos[2]);
-        plane.rotation.set(rot[0], rot[1], rot[2]);
-        plane.userData = { blockIndex: idx, block: data };
-        group.add(plane);
-        blockMeshes.push(plane);
+      const addFace = (pos, rot, mat) => {
+        const p = new THREE.Mesh(facePlaneGeo, mat);
+        p.position.set(...pos);
+        p.rotation.set(...rot);
+        p.userData = { blockIndex: idx, block: data };
+        group.add(p);
+        blockMeshes.push(p);
       };
 
-      // Front/Back (Z), Left/Right (X), Top/Bottom (Y) outward faces
-      addFace([0, 0, sz * 0.483], sz > 0 ? [0, 0, 0] : [0, Math.PI, 0]);
-      addFace([sx * 0.483, 0, 0], [0, sx > 0 ? Math.PI / 2 : -Math.PI / 2, 0]);
-      addFace([0, sy * 0.483, 0], [sy > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0]);
+      // Alternate crisp logo icon & wordmark across front/side/top just like the tactile reference!
+      const frontIsWord = data.id === 'facebook';
+      const sideIsWord = data.id === 'google';
+      addFace([0, 0, sz * 0.493], sz > 0 ? [0, 0, 0] : [0, Math.PI, 0], frontIsWord ? wordMat : logoMat);
+      addFace([sx * 0.493, 0, 0], [0, sx > 0 ? Math.PI / 2 : -Math.PI / 2, 0], sideIsWord ? wordMat : logoMat);
+      addFace([0, sy * 0.493, 0], [sy > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0], data.id === 'meta' ? wordMat : logoMat);
 
-      // Start position spread gently outward for smooth assembly on load
-      const state = {
+      const st = {
         basePos: new THREE.Vector3(...data.pos),
         hoverScale: 1,
         hoverOffset: 0,
         assemblyOffset: prefersReducedMotion ? 0 : 1,
-        scatterTilt: new THREE.Vector3(
-          (Math.random() - 0.5) * 0.85,
-          (Math.random() - 0.5) * 0.85,
-          (Math.random() - 0.5) * 0.65
+        tilt: new THREE.Vector3(
+          (Math.random() - 0.5) * 0.7,
+          (Math.random() - 0.5) * 0.7,
+          (Math.random() - 0.5) * 0.5
         ),
         group,
         data,
       };
-      group.position.copy(state.basePos);
+      group.position.copy(st.basePos);
       cluster.add(group);
-      blockStates.push(state);
+      blockStates.push(st);
     });
 
-    // Minimalist floating brand accent spheres (pure gallery polish, zero clutter)
-    const accentSpheres = [];
-    const sphereConfigs = [
-      { pos: [1.75, 1.35, -0.3], r: 0.12, hex: 0xffc629, speed: 0.9 },
-      { pos: [-1.85, -1.05, 0.4], r: 0.095, hex: 0x18d5e8, speed: 1.15 },
-      { pos: [-1.62, 1.3, -0.6], r: 0.08, hex: 0x0866f5, speed: 0.8 },
-    ];
-    sphereConfigs.forEach((cfg) => {
-      const mesh = new THREE.Mesh(
-        track(new THREE.SphereGeometry(cfg.r, 24, 24)),
-        track(
-          new THREE.MeshPhysicalMaterial({
-            color: cfg.hex,
-            metalness: 0.35,
-            roughness: 0.12,
-            clearcoat: 1,
-          })
-        )
-      );
-      mesh.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
-      scene.add(mesh);
-      accentSpheres.push({ mesh, cfg });
+    // Signature glossy blue melting paint crown across the cube seams!
+    const liquidCrown = buildLiquidCrown(track);
+    cluster.add(liquidCrown);
+
+    // Floating glossy yellow/cyan micro-accents
+    const floatingDrops = [];
+    liquidCrown.traverse((obj) => {
+      if (obj.userData?.isFloatingDrop) floatingDrops.push(obj);
     });
 
-    // Soft studio contact shadow underneath the cube
     const shadowTex = track(createContactShadowTexture());
-    const shadowGeo = track(new THREE.PlaneGeometry(4.4, 4.4));
-    const shadowMat = track(
-      new THREE.MeshBasicMaterial({
-        map: shadowTex,
-        transparent: true,
-        depthWrite: false,
-        opacity: 0.8,
-      })
+    const shadowPlane = new THREE.Mesh(
+      track(new THREE.PlaneGeometry(4.6, 4.6)),
+      track(
+        new THREE.MeshBasicMaterial({
+          map: shadowTex,
+          transparent: true,
+          depthWrite: false,
+          opacity: 0.85,
+        })
+      )
     );
-    const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
     shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.set(0, -1.95, 0);
+    shadowPlane.position.set(0, -1.85, 0);
     scene.add(shadowPlane);
 
-    // Smooth page-load GSAP block assembly animation
     if (!prefersReducedMotion) {
-      gsap.to(assemblyAnim, {
-        progress: 1,
-        duration: 1.2,
-        ease: 'back.out(1.25)',
-      });
+      gsap.to(assemblyState, { t: 1, duration: 1.15, ease: 'power3.out' });
       blockStates.forEach((st, i) => {
         gsap.to(st, {
           assemblyOffset: 0,
           duration: 1.15,
-          delay: 0.04 + i * 0.055,
+          delay: 0.03 + i * 0.05,
           ease: 'back.out(1.2)',
         });
       });
     }
 
-    // Raycaster + interactive hover, drag-rotation, and click-to-navigate
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2(-10, -10);
     let hoveredIndex = -1;
 
-    const dragState = {
-      active: false,
-      moved: false,
-      lastX: 0,
-      lastY: 0,
-      velX: 0,
-      velY: 0,
-      rotOffsetX: 0,
-      rotOffsetY: 0,
-    };
-
+    const drag = { active: false, moved: false, lx: 0, ly: 0, vx: 0, vy: 0, rx: 0, ry: 0 };
     const mouseTarget = { x: 0, y: 0 };
     const mouseCurrent = { x: 0, y: 0 };
 
-    const updatePointer = (e) => {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    const updateNDC = (e) => {
+      const r = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - r.top) / r.height) * 2 + 1;
       mouseTarget.x = Math.max(-1, Math.min(1, pointerNDC.x));
       mouseTarget.y = Math.max(-1, Math.min(1, pointerNDC.y));
     };
 
-    const onPointerDown = (e) => {
-      dragState.active = true;
-      dragState.moved = false;
-      dragState.lastX = e.clientX;
-      dragState.lastY = e.clientY;
+    const onDown = (e) => {
+      drag.active = true;
+      drag.moved = false;
+      drag.lx = e.clientX;
+      drag.ly = e.clientY;
     };
 
-    const onPointerMove = (e) => {
-      updatePointer(e);
-      if (dragState.active) {
-        const dx = e.clientX - dragState.lastX;
-        const dy = e.clientY - dragState.lastY;
-        if (Math.abs(dx) + Math.abs(dy) > 3) dragState.moved = true;
-        dragState.rotOffsetY += dx * 0.0085;
-        dragState.rotOffsetX += dy * 0.0085;
-        dragState.velY = dx * 0.004;
-        dragState.velX = dy * 0.004;
-        dragState.lastX = e.clientX;
-        dragState.lastY = e.clientY;
+    const onMove = (e) => {
+      updateNDC(e);
+      if (drag.active) {
+        const dx = e.clientX - drag.lx;
+        const dy = e.clientY - drag.ly;
+        if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+        drag.ry += dx * 0.0085;
+        drag.rx += dy * 0.0085;
+        drag.vy = dx * 0.004;
+        drag.vx = dy * 0.004;
+        drag.lx = e.clientX;
+        drag.ly = e.clientY;
       }
     };
 
-    const onPointerUp = () => {
-      if (dragState.active && !dragState.moved && hoveredIndex >= 0) {
-        const target = CUBE_BLOCKS[hoveredIndex];
-        if (target?.route) navigate(target.route);
+    const onUp = () => {
+      if (drag.active && !drag.moved && hoveredIndex >= 0) {
+        navigate(CUBE_BLOCKS[hoveredIndex].route);
       }
-      dragState.active = false;
+      drag.active = false;
     };
 
-    const onPointerLeave = () => {
-      dragState.active = false;
+    const onLeave = () => {
+      drag.active = false;
       pointerNDC.set(-10, -10);
       mouseTarget.x = 0;
       mouseTarget.y = 0;
@@ -626,17 +710,16 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
       }
     };
 
-    renderer.domElement.addEventListener('pointerdown', onPointerDown);
-    renderer.domElement.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerup', onPointerUp);
-    renderer.domElement.addEventListener('pointerleave', onPointerLeave);
+    renderer.domElement.addEventListener('pointerdown', onDown);
+    renderer.domElement.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onUp);
+    renderer.domElement.addEventListener('pointerleave', onLeave);
 
-    // Responsive sizing
-    let baseScale = 1;
+    let baseScale = 1.15;
     const fitSize = () => {
       const { width, height } = getSize();
       camera.aspect = width / height;
-      baseScale = width < 380 ? 0.72 : width < 520 ? 0.84 : width < 900 ? 0.94 : 1.02;
+      baseScale = width < 380 ? 0.78 : width < 520 ? 0.92 : width < 900 ? 1.04 : 1.18;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     };
@@ -644,14 +727,10 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
     const ro = new ResizeObserver(fitSize);
     ro.observe(container);
 
-    // Pause GPU loop when offscreen
     let isVisible = true;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-      },
-      { rootMargin: '120px 0px' }
-    );
+    const io = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting;
+    }, { rootMargin: '120px 0px' });
     io.observe(container);
 
     const clock = new THREE.Clock();
@@ -661,36 +740,38 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
     const renderFrame = (elapsed) => {
       const explode = Math.max(0, Math.min(1, explodeStateRef?.current?.value ?? 0));
 
-      // Damped mouse parallax
       mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.06;
       mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.06;
 
-      // Apply gentle momentum decay after drag
-      if (!dragState.active) {
-        dragState.rotOffsetY += dragState.velY;
-        dragState.rotOffsetX += dragState.velX;
-        dragState.velX *= 0.92;
-        dragState.velY *= 0.92;
+      if (!drag.active) {
+        drag.ry += drag.vy;
+        drag.rx += drag.vx;
+        drag.vx *= 0.92;
+        drag.vy *= 0.92;
       }
 
-      // Continuous slow studio rotation + mouse steering
-      const autoY = prefersReducedMotion ? -0.58 : -0.55 + elapsed * 0.24;
-      const autoX = prefersReducedMotion ? 0.42 : 0.38 + Math.sin(elapsed * 0.35) * 0.1;
+      // Iconic isometric 3/4 starting angle just like the reference image!
+      const autoY = prefersReducedMotion ? -0.62 : -0.62 + Math.sin(elapsed * 0.34) * 0.28 + elapsed * 0.08;
+      const autoX = prefersReducedMotion ? 0.44 : 0.44 + Math.sin(elapsed * 0.28) * 0.08;
 
-      cluster.rotation.y = autoY + dragState.rotOffsetY + mouseCurrent.x * 0.32;
-      cluster.rotation.x = Math.max(
-        -1.15,
-        Math.min(1.15, autoX + dragState.rotOffsetX - mouseCurrent.y * 0.22)
-      );
+      cluster.rotation.y = autoY + drag.ry + mouseCurrent.x * 0.34;
+      cluster.rotation.x = Math.max(-1.1, Math.min(1.1, autoX + drag.rx - mouseCurrent.y * 0.2));
 
-      // Gentle vertical levitation
-      const floatY = prefersReducedMotion ? 0 : Math.sin(elapsed * 0.9) * 0.09;
-      cluster.position.y = floatY;
-      cluster.position.x = mouseCurrent.x * 0.12;
+      const floatY = prefersReducedMotion ? 0 : Math.sin(elapsed * 0.95) * 0.08;
+      cluster.position.y = floatY - 0.08;
       cluster.scale.setScalar(baseScale);
 
-      // Hover raycast
-      if (!dragState.active && pointerNDC.x > -2) {
+      // Liquid crown smoothly lifts/fades gently when blocks separate on scroll or load
+      const crownVisibility = Math.max(0, assemblyState.t * (1 - explode * 1.15));
+      liquidCrown.scale.setScalar(0.92 + crownVisibility * 0.08);
+      liquidCrown.position.y = (1 - crownVisibility) * 0.85 + explode * 0.65;
+      liquidCrown.visible = crownVisibility > 0.04;
+
+      floatingDrops.forEach((drop) => {
+        drop.position.y = drop.userData.baseY + Math.sin(elapsed * 2.1) * 0.09;
+      });
+
+      if (!drag.active && pointerNDC.x > -2) {
         raycaster.setFromCamera(pointerNDC, camera);
         const hits = raycaster.intersectObjects(blockMeshes, false);
         const nextIdx = hits.length > 0 ? hits[0].object.userData.blockIndex : -1;
@@ -701,42 +782,29 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
         }
       }
 
-      // Animate individual blocks: assembly + hover expansion + scroll explode separation
       blockStates.forEach((st, idx) => {
         const isHovered = idx === hoveredIndex;
-        const targetScale = isHovered ? 1.11 : 1.0;
-        const targetHoverOff = isHovered ? 0.22 : 0;
+        st.hoverScale += ((isHovered ? 1.09 : 1) - st.hoverScale) * 0.14;
+        st.hoverOffset += ((isHovered ? 0.16 : 0) - st.hoverOffset) * 0.14;
 
-        st.hoverScale += (targetScale - st.hoverScale) * 0.14;
-        st.hoverOffset += (targetHoverOff - st.hoverOffset) * 0.14;
-
-        const spreadFactor = 1 + st.assemblyOffset * 1.45 + explode * 1.15 + st.hoverOffset;
-        st.group.position.copy(st.basePos).multiplyScalar(spreadFactor);
-        st.group.scale.setScalar(st.hoverScale * (1 - st.assemblyOffset * 0.18));
-
+        const spread = 1 + st.assemblyOffset * 1.35 + explode * 1.15 + st.hoverOffset;
+        st.group.position.copy(st.basePos).multiplyScalar(spread);
+        st.group.scale.setScalar(st.hoverScale);
         st.group.rotation.set(
-          st.scatterTilt.x * (st.assemblyOffset + explode * 0.55),
-          st.scatterTilt.y * (st.assemblyOffset + explode * 0.55),
-          st.scatterTilt.z * (st.assemblyOffset + explode * 0.4)
+          st.tilt.x * (st.assemblyOffset + explode * 0.55),
+          st.tilt.y * (st.assemblyOffset + explode * 0.55),
+          st.tilt.z * (st.assemblyOffset + explode * 0.4)
         );
       });
 
-      // Float subtle accent beads
-      accentSpheres.forEach(({ mesh, cfg }, i) => {
-        mesh.position.y = cfg.pos[1] * baseScale + Math.sin(elapsed * cfg.speed + i * 2) * 0.14;
-        mesh.position.x = cfg.pos[0] * baseScale + mouseCurrent.x * 0.22;
-      });
-
-      // Soft contact shadow responds to levitation and explode state
-      const sScale = (1 - floatY * 0.35 + explode * 0.22) * baseScale;
+      const sScale = (1 - floatY * 0.35 + explode * 0.25) * baseScale;
       shadowPlane.scale.set(sScale, sScale, 1);
-      shadowMat.opacity = Math.max(0.2, 0.78 - explode * 0.45 - floatY * 0.4);
+      shadowPlane.material.opacity = Math.max(0.18, 0.85 - explode * 0.5);
 
       renderer.render(scene, camera);
     };
 
     renderFrame(0);
-
     if (!prefersReducedMotion) {
       const tick = () => {
         if (disposed) return;
@@ -752,11 +820,10 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
       if (rafId !== null) cancelAnimationFrame(rafId);
       io.disconnect();
       ro.disconnect();
-      renderer.domElement.removeEventListener('pointerdown', onPointerDown);
-      renderer.domElement.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      renderer.domElement.removeEventListener('pointerleave', onPointerLeave);
-
+      renderer.domElement.removeEventListener('pointerdown', onDown);
+      renderer.domElement.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      renderer.domElement.removeEventListener('pointerleave', onLeave);
       disposables.forEach((d) => d?.dispose?.());
       envRT.dispose();
       pmrem.dispose();
@@ -775,18 +842,16 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
     <div className="relative w-full h-full flex flex-col items-center justify-center">
       <div
         ref={containerRef}
-        className="w-full h-[330px] sm:h-[400px] lg:h-[460px] xl:h-[500px] cursor-grab active:cursor-grabbing select-none"
+        className="w-full h-[390px] sm:h-[470px] lg:h-[540px] xl:h-[600px] cursor-grab active:cursor-grabbing select-none"
         role="img"
-        aria-label="Interactive 3D modular Digital Services Cube. Hover to preview services, drag to rotate, click any block to open its service page."
+        aria-label="Interactive 3D modular Digital Services Cube with glossy blue liquid crown. Drag to rotate, click any block to explore its service."
       />
-
-      {/* Sleek Live Service Label Pill on Hover */}
-      <div className="h-9 flex items-center justify-center -mt-2 relative z-20">
+      <div className="h-9 flex items-center justify-center -mt-3 relative z-20">
         {hoveredBlock ? (
           <button
             type="button"
             onClick={() => navigate(hoveredBlock.route)}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold shadow-lg border border-white/10 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-navy-900 text-white text-xs font-bold shadow-lg"
           >
             <span className="w-2 h-2 rounded-full bg-accent-yellow" />
             <span>{hoveredBlock.label}</span>

@@ -104,9 +104,9 @@ export default function HeroSection() {
         className="relative bg-white text-navy-950 pt-6 pb-8 sm:pt-10 sm:pb-12 lg:pt-8 lg:pb-10 overflow-x-clip"
       >
         <div className="site-container relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-12 items-center lg:min-h-[calc(100vh-156px)] lg:max-h-[760px]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 xl:gap-10 items-center lg:min-h-[calc(100vh-140px)] lg:max-h-[780px]">
             {/* LEFT COLUMN — Bold Impactful Typography & CTAs */}
-            <div className="lg:col-span-6 flex flex-col items-start text-left">
+            <div className="lg:col-span-5 flex flex-col items-start text-left">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-primary mb-4">
                 <span className="inline-flex items-center gap-1" aria-hidden="true">
                   <span className="w-2 h-2 rounded-full bg-primary" />
@@ -177,11 +177,11 @@ export default function HeroSection() {
             </div>
 
             {/* RIGHT COLUMN — Large Interactive 3D Modular Digital Services Cube */}
-            <div className="lg:col-span-6 w-full flex items-center justify-center">
+            <div className="lg:col-span-7 w-full flex items-center justify-center">
               <Suspense
                 fallback={
-                  <div className="w-full h-[330px] sm:h-[400px] lg:h-[460px] flex items-center justify-center">
-                    <div className="w-44 h-44 rounded-3xl bg-primary-light/60 animate-pulse" />
+                  <div className="w-full h-[390px] sm:h-[470px] lg:h-[540px] flex items-center justify-center">
+                    <div className="w-56 h-56 rounded-3xl bg-primary-light/60 animate-pulse" />
                   </div>
                 }
               >
