@@ -14,88 +14,81 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useSiteSettings } from '../context/SiteSettingsContext';
-import ServiceCardVisual from '../components/services/ServiceCardVisuals';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Exactly six flagship service categories — clean, visual-first, minimal editorial copy
+// Exactly six flagship service categories with full-bleed luxury 3D editorial artwork
 const SERVICES_DECK = [
   {
     id: 'social-media-marketing',
     slug: 'social-media-marketing',
-    visualType: 'social',
+    image: '/images/services/svc-social.webp',
     icon: Share2,
     title: 'Social Media Marketing',
     summary: 'Consistent reels, curated feeds, and storytelling that turn attention into loyal buyers.',
-    gradient: 'linear-gradient(155deg, #191342 0%, #241C63 55%, #0B1948 100%)',
-    ambient: 'rgba(24, 213, 232, 0.24)',
+    ambient: 'rgba(24, 213, 232, 0.28)',
     accent: '#18D5E8',
-    border: 'rgba(24, 213, 232, 0.35)',
+    border: 'rgba(24, 213, 232, 0.4)',
     restTilt: -4,
   },
   {
     id: 'website-development',
     slug: 'website-development',
-    visualType: 'website',
+    image: '/images/services/svc-website.webp',
     icon: Layout,
     title: 'Website Development',
     summary: 'Fast, responsive, luxury web experiences engineered to convert visitors into enquiries.',
-    gradient: 'linear-gradient(155deg, #07204D 0%, #0A3A82 55%, #051636 100%)',
-    ambient: 'rgba(8, 102, 245, 0.28)',
+    ambient: 'rgba(8, 102, 245, 0.34)',
     accent: '#38BDF8',
-    border: 'rgba(56, 189, 248, 0.35)',
+    border: 'rgba(56, 189, 248, 0.4)',
     restTilt: 3.5,
   },
   {
     id: 'performance-marketing',
     slug: 'performance-marketing',
-    visualType: 'performance',
+    image: '/images/services/svc-performance.webp',
     icon: TrendingUp,
     title: 'Performance Marketing',
     summary: 'Precision Meta and Google Ads crafted for high-intent leads and measurable growth.',
-    gradient: 'linear-gradient(155deg, #081C40 0%, #103275 55%, #06122B 100%)',
-    ambient: 'rgba(255, 198, 41, 0.22)',
+    ambient: 'rgba(255, 198, 41, 0.26)',
     accent: '#FFC629',
-    border: 'rgba(255, 198, 41, 0.36)',
+    border: 'rgba(255, 198, 41, 0.4)',
     restTilt: -3,
   },
   {
     id: 'seo-online-presence',
     slug: 'seo-online-presence',
-    visualType: 'seo',
+    image: '/images/services/svc-seo.webp',
     icon: Search,
     title: 'SEO & Local SEO',
     summary: 'Search authority and Google Maps visibility that keep your brand on page one.',
-    gradient: 'linear-gradient(155deg, #042532 0%, #084D5F 55%, #041724 100%)',
-    ambient: 'rgba(52, 211, 153, 0.22)',
+    ambient: 'rgba(52, 211, 153, 0.26)',
     accent: '#34D399',
-    border: 'rgba(52, 211, 153, 0.35)',
+    border: 'rgba(52, 211, 153, 0.4)',
     restTilt: 4,
   },
   {
     id: 'video-production-content-creation',
     slug: 'video-production-content-creation',
-    visualType: 'creative-ai',
+    image: '/images/services/svc-creative-ai.webp',
     icon: Video,
     title: 'Creative & AI Production',
     summary: 'Cinema-grade shoots fused with AI video reels, motion graphics, and bold visual identity.',
-    gradient: 'linear-gradient(155deg, #24104A 0%, #3A1A78 55%, #120B30 100%)',
-    ambient: 'rgba(167, 139, 250, 0.28)',
+    ambient: 'rgba(167, 139, 250, 0.3)',
     accent: '#C084FC',
-    border: 'rgba(192, 132, 252, 0.35)',
+    border: 'rgba(192, 132, 252, 0.4)',
     restTilt: -3.5,
   },
   {
     id: 'custom-software-development',
     slug: 'custom-software-development',
-    visualType: 'software',
+    image: '/images/services/svc-software.webp',
     icon: Cpu,
     title: 'Software & App Development',
     summary: 'Custom web platforms, mobile apps, and smart automations built to scale your operations.',
-    gradient: 'linear-gradient(155deg, #05132E 0%, #0B326B 55%, #030B1D 100%)',
-    ambient: 'rgba(24, 213, 232, 0.25)',
+    ambient: 'rgba(24, 213, 232, 0.3)',
     accent: '#18D5E8',
-    border: 'rgba(24, 213, 232, 0.35)',
+    border: 'rgba(24, 213, 232, 0.4)',
     restTilt: 3,
   },
 ];
@@ -120,7 +113,7 @@ function EditorialServiceCard({ service, index, isActive, registerRef }) {
       el.style.transform = `perspective(1200px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
       if (glowRef.current) {
         glowRef.current.style.opacity = '1';
-        glowRef.current.style.background = `radial-gradient(360px circle at ${x}px ${y}px, ${service.ambient}, transparent 68%)`;
+        glowRef.current.style.background = `radial-gradient(380px circle at ${x}px ${y}px, ${service.ambient}, transparent 68%)`;
       }
     },
     [isActive, service.ambient]
@@ -138,7 +131,7 @@ function EditorialServiceCard({ service, index, isActive, registerRef }) {
   return (
     <article
       ref={(el) => registerRef(el, index)}
-      className="svc-deck-card flex-shrink-0 w-[82vw] xs:w-[76vw] sm:w-[390px] lg:w-[410px] xl:w-[440px] h-[490px] sm:h-[520px] xl:h-[550px] snap-center will-change-transform"
+      className="svc-deck-card flex-shrink-0 w-[82vw] xs:w-[76vw] sm:w-[390px] lg:w-[415px] xl:w-[445px] h-[500px] sm:h-[530px] xl:h-[565px] snap-center will-change-transform"
       style={{ transformStyle: 'preserve-3d' }}
     >
       <Link
@@ -146,51 +139,75 @@ function EditorialServiceCard({ service, index, isActive, registerRef }) {
         ref={innerRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="group relative flex flex-col justify-between h-full w-full rounded-[32px] p-7 sm:p-8 overflow-hidden transition-[transform,box-shadow,border-color] duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+        className="group relative flex flex-col justify-between h-full w-full rounded-[32px] p-6 sm:p-8 overflow-hidden bg-[#050C1F] transition-[transform,box-shadow,border-color] duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
         style={{
-          backgroundImage: service.gradient,
-          border: `1px solid ${service.border}`,
+          border: `1px solid ${isActive ? service.border : 'rgba(255,255,255,0.14)'}`,
           boxShadow: isActive
-            ? `0 38px 90px -18px rgba(0,0,0,0.9), 0 0 60px -20px ${service.ambient}, inset 0 1px 0 rgba(255,255,255,0.22)`
-            : `0 24px 60px -20px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.1)`,
+            ? `0 40px 95px -18px rgba(0,0,0,0.95), 0 0 70px -18px ${service.ambient}, inset 0 1px 0 rgba(255,255,255,0.28)`
+            : `0 24px 60px -20px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.12)`,
         }}
       >
+        {/* Full-Bleed Luxury 3D Editorial Artwork with Subtle Live Ken Burns Motion */}
+        <img
+          src={service.image}
+          alt={service.title}
+          loading={index < 2 ? 'eager' : 'lazy'}
+          decoding="async"
+          draggable="false"
+          className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none transition-transform duration-700 ${
+            isActive ? 'svc-ken-burns' : 'scale-105'
+          }`}
+        />
+
+        {/* Cinematic Gradient Scrim for Razor-Sharp Typography Readability */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(3,7,18,0.42) 0%, rgba(3,7,18,0.06) 36%, rgba(3,7,18,0.52) 68%, rgba(3,7,18,0.94) 100%)',
+          }}
+        />
+
+        {/* Sweeping Subtle Glass Light Sheen on Active Card */}
+        {isActive && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-y-20 w-28 bg-gradient-to-r from-transparent via-white/15 to-transparent skew-x-[-20deg] svc-glass-sheen z-10"
+          />
+        )}
+
         {/* Dynamic Cursor Spotlight */}
         <div
           ref={glowRef}
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 z-0"
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 z-10"
         />
 
         {/* Subtle Top Edge Light */}
         <div
-          className="pointer-events-none absolute top-0 left-10 right-10 h-[1.5px] opacity-75 group-hover:opacity-100 transition-opacity"
+          className="pointer-events-none absolute top-0 left-10 right-10 h-[1.5px] opacity-85 z-20"
           style={{ background: `linear-gradient(90deg, transparent, ${service.accent}, transparent)` }}
         />
 
-        {/* Top: Crisp Iconic White Circle Badge (Studio 909 signature look) */}
-        <div className="relative z-10 flex items-center justify-between">
-          <div className="w-12 h-12 rounded-full bg-white text-navy-950 flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.35)] group-hover:scale-110 transition-transform duration-300">
+        {/* Top: Clean Iconic White Circle Badge + Arrow */}
+        <div className="relative z-20 flex items-center justify-between">
+          <div className="w-12 h-12 rounded-full bg-white text-navy-950 flex items-center justify-center shadow-[0_10px_28px_rgba(0,0,0,0.45)] group-hover:scale-110 transition-transform duration-300">
             <Icon className="w-5 h-5" />
           </div>
           <span
-            className="w-9 h-9 rounded-full border border-white/20 bg-white/[0.08] flex items-center justify-center text-white group-hover:bg-white group-hover:text-navy-950 transition-all duration-300"
+            className="w-9 h-9 rounded-full border border-white/25 bg-black/30 backdrop-blur-md flex items-center justify-center text-white group-hover:bg-white group-hover:text-navy-950 transition-all duration-300"
             aria-hidden="true"
           >
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </span>
         </div>
 
-        {/* Middle: Generous Full-Bleed Animated Visual */}
-        <div className="relative z-10 flex-1 flex items-center justify-center my-2">
-          <ServiceCardVisual type={service.visualType} />
-        </div>
-
-        {/* Bottom: Clean Editorial Title & Single Concise Sentence */}
-        <div className="relative z-10 space-y-2.5">
-          <h3 className="font-heading text-2xl sm:text-[1.75rem] xl:text-[2rem] font-black uppercase tracking-tight leading-[1.06] text-white">
+        {/* Bottom: Clean Bold Editorial Title & One Concise Sentence */}
+        <div className="relative z-20 space-y-2.5 mt-auto">
+          <h3 className="font-heading text-2xl sm:text-[1.85rem] xl:text-[2.1rem] font-black uppercase tracking-tight leading-[1.04] text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.75)]">
             {service.title}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-200/85 leading-relaxed font-medium line-clamp-2">
+          <p className="text-xs sm:text-sm text-slate-100/90 leading-relaxed font-medium line-clamp-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]">
             {service.summary}
           </p>
         </div>
@@ -226,7 +243,6 @@ export default function ServicesOverviewSection() {
       const count = cards.length;
       if (!count) return;
 
-      // Helper to compute exact track X so card `i` lands DEAD CENTER in the viewport
       const getCenterX = (index) => {
         const vw = wrapper.clientWidth;
         const card = cards[index];
@@ -236,9 +252,9 @@ export default function ServicesOverviewSection() {
 
       const startX = () => getCenterX(0);
       const endX = () => getCenterX(count - 1);
-      const totalDistance = () => Math.max(window.innerHeight * 3.8, Math.abs(startX() - endX()) * 1.45);
+      const totalDistance = () =>
+        Math.max(window.innerHeight * 3.8, Math.abs(startX() - endX()) * 1.45);
 
-      // Apply initial fan & perspective state immediately so Card 1 starts razor-sharp center
       const applyDeckTransforms = (progress) => {
         const activeFloat = progress * (count - 1);
         const roundedIdx = Math.min(count - 1, Math.max(0, Math.round(activeFloat)));
@@ -249,16 +265,16 @@ export default function ServicesOverviewSection() {
         }
 
         cards.forEach((card, i) => {
-          const offset = i - activeFloat; // 0 = center, -1 = left neighbor, +1 = right neighbor
+          const offset = i - activeFloat;
           const absOff = Math.abs(offset);
           const clamped = Math.max(-2.2, Math.min(2.2, offset));
 
-          // Studio 909 signature alternating slight tilt that straightens crisp in center focus
-          const rotateZ = clamped === 0 ? 0 : clamped * 5 + (SERVICES_DECK[i].restTilt * Math.min(absOff, 1));
+          const rotateZ =
+            clamped === 0 ? 0 : clamped * 5 + SERVICES_DECK[i].restTilt * Math.min(absOff, 1);
           const rotateY = Math.max(-24, Math.min(24, clamped * -18));
           const scale = absOff < 0.01 ? 1.06 : Math.max(0.8, 1.06 - absOff * 0.17);
           const yShift = Math.min(36, absOff * absOff * 14);
-          const opacity = Math.max(0.28, 1 - absOff * 0.44);
+          const opacity = Math.max(0.32, 1 - absOff * 0.42);
 
           gsap.set(card, {
             rotateZ,
@@ -292,14 +308,8 @@ export default function ServicesOverviewSection() {
         },
       });
 
-      // Smooth linear glide from Card 0 dead-center → Card 5 dead-center
-      tl.fromTo(
-        track,
-        { x: startX },
-        { x: endX, ease: 'none', duration: 1 }
-      );
+      tl.fromTo(track, { x: startX }, { x: endX, ease: 'none', duration: 1 });
 
-      // Cinematic unpin exit transition veil fading into the pure white section below
       const exitVeil = section.querySelector('.svc-cinematic-exit');
       if (exitVeil) {
         gsap.fromTo(
@@ -330,7 +340,7 @@ export default function ServicesOverviewSection() {
     return () => mm.revert();
   }, []);
 
-  // Track active card during native swipe on mobile / tablet (< 1024px)
+  // Track active card on mobile/tablet swipe
   useEffect(() => {
     const wrapper = trackWrapperRef.current;
     if (!wrapper) return;
@@ -371,12 +381,31 @@ export default function ServicesOverviewSection() {
       aria-label="Our Services 3D Showcase"
       className="relative w-full bg-[#03060F] text-white overflow-hidden lg:h-screen lg:flex lg:flex-col lg:justify-center py-16 sm:py-20 lg:py-0"
     >
-      {/* Dynamic Ambient Spotlight shifting smoothly to match centered card */}
+      {/* Cinematic Flowing Aurora Ribbon Backdrop (brand-matched electric blue, cyan, violet & amber) */}
       <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[780px] h-[540px] rounded-full blur-[150px] transition-all duration-700"
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-[20%] left-[-10%] w-[120%] h-[70%] opacity-60 blur-[95px] svc-aurora-drift"
+        style={{
+          background:
+            'radial-gradient(ellipse at 28% 45%, rgba(8, 102, 245, 0.55) 0%, transparent 55%), radial-gradient(ellipse at 72% 40%, rgba(124, 58, 237, 0.48) 0%, transparent 55%), radial-gradient(ellipse at 50% 60%, rgba(24, 213, 232, 0.28) 0%, transparent 50%)',
+        }}
+      />
+      {/* Dynamic Center Spotlight shifting smoothly to active card's signature accent */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[860px] h-[560px] rounded-full blur-[160px] transition-all duration-700"
         style={{ background: activeService.ambient }}
       />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,#03060F_92%)]" />
+      {/* Subtle Blueprint Dot Grid for Depth */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_50%,#000_35%,transparent_100%)]"
+      />
+      {/* Soft Edge Vignette */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_32%,#03060F_95%)]"
+      />
 
       {/* Minimal Editorial Heading */}
       <div className="relative z-20 text-center px-4 mb-6 sm:mb-8 lg:mb-6 pt-2 lg:pt-12">
@@ -446,92 +475,29 @@ export default function ServicesOverviewSection() {
         className="svc-cinematic-exit pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-white via-white/45 to-transparent opacity-0 z-30"
       />
 
-      {/* Scoped Continuous Luxury Motion Keyframes */}
+      {/* Scoped Luxury Motion Keyframes */}
       <style>{`
-        @keyframes svcLevitate {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
+        @keyframes svcKenBurns {
+          0% { transform: scale(1.03) translate3d(0, 0, 0); }
+          50% { transform: scale(1.11) translate3d(-1.5%, -1.5%, 0); }
+          100% { transform: scale(1.03) translate3d(0, 0, 0); }
         }
-        @keyframes svcOrbitA {
-          0%, 100% { transform: translate(0, 0) rotate(-4deg); }
-          50% { transform: translate(8px, -12px) rotate(6deg); }
+        @keyframes svcGlassSheen {
+          0% { transform: translateX(-180%) skewX(-20deg); opacity: 0; }
+          30% { opacity: 0.7; }
+          65%, 100% { transform: translateX(360%) skewX(-20deg); opacity: 0; }
         }
-        @keyframes svcOrbitB {
-          0%, 100% { transform: translate(0, 0) rotate(3deg); }
-          50% { transform: translate(-7px, -9px) rotate(-6deg); }
-        }
-        @keyframes svcOrbitC {
-          0%, 100% { transform: translate(0, 0) rotate(-3deg); }
-          50% { transform: translate(-8px, 9px) rotate(6deg); }
-        }
-        @keyframes svcRingSpin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @keyframes svcRingSpinRev {
-          from { transform: rotate(360deg); }
-          to { transform: rotate(0deg); }
-        }
-        @keyframes svcPulsePop {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.18); }
-        }
-        @keyframes svcBrowserBreathe {
-          0%, 100% { width: 235px; }
-          50% { width: 205px; }
-        }
-        @keyframes svcScanline {
-          0% { transform: translateX(-140%) skewX(-20deg); }
-          100% { transform: translateX(340%) skewX(-20deg); }
-        }
-        @keyframes svcTileGlow {
-          0%, 100% { opacity: 0.5; }
-          50% { opacity: 1; }
-        }
-        @keyframes svcBarBreathe {
-          0%, 100% { transform: scaleY(0.86); }
-          50% { transform: scaleY(1.06); }
-        }
-        @keyframes svcCurveDraw {
-          0% { stroke-dashoffset: 380; }
-          55%, 100% { stroke-dashoffset: 0; }
-        }
-        @keyframes svcTypingBar {
-          0%, 100% { width: 42%; opacity: 0.6; }
-          50% { width: 72%; opacity: 1; }
-        }
-        @keyframes svcRankFloat {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-5px); }
-        }
-        @keyframes svcFlareGlide {
-          0% { transform: translateX(-100%) rotate(-12deg); opacity: 0; }
-          35% { opacity: 0.85; }
-          70%, 100% { transform: translateX(100%) rotate(-12deg); opacity: 0; }
+        @keyframes svcAuroraDrift {
+          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+          50% { transform: translate3d(3%, 4%, 0) scale(1.08); }
         }
 
-        .svc-levitate { animation: svcLevitate 4.4s ease-in-out infinite; }
-        .svc-orbit-a { animation: svcOrbitA 5.2s ease-in-out infinite; }
-        .svc-orbit-b { animation: svcOrbitB 5.8s ease-in-out infinite; }
-        .svc-orbit-c { animation: svcOrbitC 5.4s ease-in-out infinite; }
-        .svc-ring-spin { animation: svcRingSpin 18s linear infinite; }
-        .svc-ring-spin-rev { animation: svcRingSpinRev 12s linear infinite; }
-        .svc-pulse-pop { animation: svcPulsePop 2s ease-in-out infinite; }
-        .svc-browser-breathe { animation: svcBrowserBreathe 5.6s ease-in-out infinite; }
-        .svc-scanline { animation: svcScanline 3.4s ease-in-out infinite; }
-        .svc-tile-glow { animation: svcTileGlow 2.4s ease-in-out infinite; }
-        .svc-bar-breathe { animation: svcBarBreathe 2.8s ease-in-out infinite; }
-        .svc-curve-draw { stroke-dasharray: 380; animation: svcCurveDraw 4.2s ease-in-out infinite; }
-        .svc-typing-bar { animation: svcTypingBar 3.2s ease-in-out infinite; }
-        .svc-rank-float { animation: svcRankFloat 2.8s ease-in-out infinite; }
-        .svc-flare-glide { animation: svcFlareGlide 5s ease-in-out infinite; }
+        .svc-ken-burns { animation: svcKenBurns 11s ease-in-out infinite; }
+        .svc-glass-sheen { animation: svcGlassSheen 5.5s ease-in-out infinite; }
+        .svc-aurora-drift { animation: svcAuroraDrift 12s ease-in-out infinite; }
 
         @media (prefers-reduced-motion: reduce) {
-          .svc-levitate, .svc-orbit-a, .svc-orbit-b, .svc-orbit-c,
-          .svc-ring-spin, .svc-ring-spin-rev, .svc-pulse-pop,
-          .svc-browser-breathe, .svc-scanline, .svc-tile-glow,
-          .svc-bar-breathe, .svc-curve-draw, .svc-typing-bar,
-          .svc-rank-float, .svc-flare-glide {
+          .svc-ken-burns, .svc-glass-sheen, .svc-aurora-drift {
             animation: none !important;
           }
         }
