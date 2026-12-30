@@ -1,76 +1,71 @@
-import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Lazy-load Three.js Digital Services Cube so headline LCP paints instantly
+// Lazy-load interactive 3D cube so kinetic headline paints immediately
 const HeroServicesCube3D = lazy(() => import('../components/hero/HeroServicesCube3D'));
 
-// Dynamic typewriter phrases for the hero headline
-const HERO_TYPEWRITER_PHRASES = [
-  'Deliver Real Results',
-  'Build Powerful Brands',
-  'Turn Clicks Into Customers',
-  'Create Digital Experiences',
-  'Drive Business Growth',
-  'Make Brands Stand Out',
-  'Turn Ideas Into Reality',
-  'Grow Your Business',
+const HEADLINE_TOP = ['WE', "DON'T", 'JUST', 'MARKET.'];
+const HEADLINE_ACCENT = ['WE', 'BUILD', 'BRANDS'];
+
+const FLOATING_TAGS = [
+  {
+    label: 'Reels & Video',
+    className: 'hidden sm:inline-flex top-8 left-2 lg:-left-2',
+    dot: 'bg-accent-yellow',
+    delay: 0,
+  },
+  {
+    label: 'Meta & Google Ads',
+    className: 'hidden sm:inline-flex top-16 right-2 lg:right-0',
+    dot: 'bg-primary',
+    delay: 0.6,
+  },
+  {
+    label: 'SEO & Maps',
+    className: 'hidden sm:inline-flex bottom-20 left-2 lg:left-0',
+    dot: 'bg-cyan-accent',
+    delay: 1.1,
+  },
+  {
+    label: 'Web & Software',
+    className: 'hidden sm:inline-flex bottom-14 right-3 lg:right-1',
+    dot: 'bg-navy-900',
+    delay: 1.6,
+  },
 ];
 
 export default function HeroSection() {
   const sectionRef = useRef(null);
   const explodeStateRef = useRef({ value: 0 });
+  const magneticBtnRef = useRef(null);
+  const magneticInnerRef = useRef(null);
 
-  const [typewriterIndex, setTypewriterIndex] = useState(0);
-  const [typewriterText, setTypewriterText] = useState(HERO_TYPEWRITER_PHRASES[0]);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  // Smooth mouse-responsive parallax for background mesh & subtle grid
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const smoothX = useSpring(mx, { stiffness: 120, damping: 24 });
+  const smoothY = useSpring(my, { stiffness: 120, damping: 24 });
+  const meshX = useTransform(smoothX, [-0.5, 0.5], [-24, 24]);
+  const meshY = useTransform(smoothY, [-0.5, 0.5], [-18, 18]);
+  const gridX = useTransform(smoothX, [-0.5, 0.5], [10, -10]);
+  const gridY = useTransform(smoothY, [-0.5, 0.5], [8, -8]);
 
-  // Reduced motion preference listener
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReducedMotion(mq.matches);
-    const onChange = (e) => setPrefersReducedMotion(e.matches);
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
+  const handleHeroPointerMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - rect.left) / rect.width - 0.5);
+    my.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
 
-  // Typewriter loop
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      setTypewriterText(HERO_TYPEWRITER_PHRASES[0]);
-      return;
-    }
-
-    const currentPhrase = HERO_TYPEWRITER_PHRASES[typewriterIndex];
-    let timeoutId;
-
-    if (!isDeleting) {
-      if (typewriterText.length < currentPhrase.length) {
-        timeoutId = setTimeout(() => {
-          setTypewriterText(currentPhrase.slice(0, typewriterText.length + 1));
-        }, 70);
-      } else {
-        timeoutId = setTimeout(() => setIsDeleting(true), 2000);
-      }
-    } else if (typewriterText.length > 0) {
-      timeoutId = setTimeout(() => {
-        setTypewriterText(currentPhrase.slice(0, typewriterText.length - 1));
-      }, 38);
-    } else {
-      timeoutId = setTimeout(() => {
-        setIsDeleting(false);
-        setTypewriterIndex((prev) => (prev + 1) % HERO_TYPEWRITER_PHRASES.length);
-      }, 300);
-    }
-
-    return () => clearTimeout(timeoutId);
-  }, [typewriterText, isDeleting, typewriterIndex, prefersReducedMotion]);
+  const handleHeroPointerLeave = () => {
+    mx.set(0);
+    my.set(0);
+  };
 
   // Scroll-driven block separation fed directly to the 3D cube (zero React re-renders)
   useEffect(() => {
@@ -97,122 +92,263 @@ export default function HeroSection() {
     return () => mm.revert();
   }, []);
 
+  // Magnetic hover pull for primary CTA button
+  useEffect(() => {
+    const btn = magneticBtnRef.current;
+    const inner = magneticInnerRef.current;
+    if (!btn || !inner) return;
+
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const hasFinePointer = window.matchMedia?.('(pointer: fine)').matches;
+    if (prefersReduced || !hasFinePointer) return;
+
+    const bx = gsap.quickTo(btn, 'x', { duration: 0.35, ease: 'power3.out' });
+    const by = gsap.quickTo(btn, 'y', { duration: 0.35, ease: 'power3.out' });
+    const ix = gsap.quickTo(inner, 'x', { duration: 0.35, ease: 'power3.out' });
+    const iy = gsap.quickTo(inner, 'y', { duration: 0.35, ease: 'power3.out' });
+
+    const onMove = (e) => {
+      const rect = btn.getBoundingClientRect();
+      const rx = e.clientX - (rect.left + rect.width / 2);
+      const ry = e.clientY - (rect.top + rect.height / 2);
+      bx(rx * 0.25);
+      by(ry * 0.25);
+      ix(rx * 0.12);
+      iy(ry * 0.12);
+    };
+
+    const onLeave = () => {
+      bx(0);
+      by(0);
+      ix(0);
+      iy(0);
+    };
+
+    btn.addEventListener('pointermove', onMove);
+    btn.addEventListener('pointerleave', onLeave);
+    return () => {
+      btn.removeEventListener('pointermove', onMove);
+      btn.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
+
   return (
     <>
       <section
         ref={sectionRef}
-        className="relative bg-white text-navy-950 pt-4 pb-6 sm:pt-6 sm:pb-8 lg:pt-4 lg:pb-6 overflow-x-clip"
+        onPointerMove={handleHeroPointerMove}
+        onPointerLeave={handleHeroPointerLeave}
+        className="relative bg-white text-navy-950 pt-3 pb-4 sm:pt-5 sm:pb-6 lg:pt-3 lg:pb-5 overflow-x-clip"
       >
+        {/* Faint Architectural Grid with Edge Fade & Subtle Parallax */}
+        <motion.div
+          aria-hidden="true"
+          style={{
+            x: gridX,
+            y: gridY,
+            backgroundImage:
+              'linear-gradient(to right, rgba(7,26,56,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(7,26,56,0.045) 1px, transparent 1px)',
+            backgroundSize: '52px 52px',
+            maskImage: 'radial-gradient(ellipse 78% 72% at 62% 50%, #000 35%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 78% 72% at 62% 50%, #000 35%, transparent 100%)',
+          }}
+          className="pointer-events-none absolute inset-0"
+        />
+
+        {/* Subtle Animated Blue & Golden-Yellow Gradient Mesh Behind the 3D Cube */}
+        <motion.div
+          aria-hidden="true"
+          style={{ x: meshX, y: meshY }}
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <div className="hero-mesh-blue absolute right-[8%] top-[8%] w-[26rem] h-[26rem] rounded-full bg-primary/[0.09] blur-[95px]" />
+          <div className="hero-mesh-yellow absolute right-[20%] bottom-[6%] w-[18rem] h-[18rem] rounded-full bg-accent-yellow/[0.11] blur-[85px]" />
+          <div className="absolute right-[3%] bottom-[18%] w-[16rem] h-[16rem] rounded-full bg-cyan-accent/[0.08] blur-[80px]" />
+        </motion.div>
+
         <div className="site-container relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-4 xl:gap-8 items-center lg:min-h-[calc(100vh-124px)] lg:max-h-[700px]">
-            {/* LEFT COLUMN — Bold Impactful Typography & CTAs */}
-            <div className="lg:col-span-5 flex flex-col items-start text-left">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-primary mb-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 xl:gap-8 items-center">
+            {/* LEFT COLUMN — Bold Kinetic Typography & Magnetic CTAs */}
+            <div className="lg:col-span-6 flex flex-col items-start text-left py-4 sm:py-6 lg:py-8">
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-navy-900/75 mb-4"
+              >
                 <span className="inline-flex items-center gap-1" aria-hidden="true">
                   <span className="w-2 h-2 rounded-full bg-primary" />
                   <span className="w-1.5 h-1.5 rounded-full bg-accent-yellow" />
                 </span>
-                <span>Ahmedabad &middot; Gujarat &middot; India</span>
-              </div>
+                <span>Creative &amp; Tech Agency &middot; Ahmedabad</span>
+              </motion.div>
 
-              <h1 className="text-3xl xs:text-4xl sm:text-5xl lg:text-[3.45rem] xl:text-[4.25rem] font-extrabold font-heading text-navy-950 leading-[1.06] tracking-[-0.035em] max-w-2xl grid break-words">
-                {/* Invisible sizers prevent layout shift across all 8 typewriter phrases */}
-                {HERO_TYPEWRITER_PHRASES.map((phrase) => (
-                  <span
-                    key={phrase}
-                    className="invisible pointer-events-none select-none col-start-1 row-start-1 text-left break-words"
-                    aria-hidden="true"
-                  >
-                    <span>We </span>
-                    <span>{phrase}</span>
-                    <span className="inline-block w-[3px] sm:w-[4px] ml-1.5" />
-                  </span>
-                ))}
-
-                <span className="col-start-1 row-start-1 text-left break-words" aria-hidden="true">
-                  <span className="text-navy-950">We </span>
-                  <span className="text-primary inline">
-                    {typewriterText}
-                    {!prefersReducedMotion && (
-                      <span
-                        className="inline-block w-[3px] sm:w-[4px] h-[0.82em] bg-primary ml-1.5 align-baseline animate-pulse"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </span>
+              {/* Kinetic Word-by-Word Reveal Headline */}
+              <h1 className="font-heading font-black uppercase tracking-[-0.04em] leading-[0.98] text-[2.35rem] xs:text-[2.75rem] sm:text-5xl lg:text-[3.45rem] xl:text-[4.15rem] text-navy-950 max-w-2xl">
+                <span className="sr-only">
+                  We Don&apos;t Just Market. We Build Brands. DigiBuddy4U Digital Marketing Agency in Ahmedabad.
                 </span>
 
-                <span className="sr-only">
-                  DigiBuddy4U Digital Marketing Agency and Website Development Company in Ahmedabad: We Deliver Real Results, Build Powerful Brands, Turn Clicks Into Customers, Create Digital Experiences, Drive Business Growth, Make Brands Stand Out, Turn Ideas Into Reality, and Grow Your Business.
+                <span aria-hidden="true" className="block">
+                  {HEADLINE_TOP.map((word, idx) => (
+                    <span
+                      key={word}
+                      className="inline-block overflow-hidden mr-[0.26em] align-bottom"
+                    >
+                      <motion.span
+                        initial={{ y: '108%', opacity: 0 }}
+                        animate={{ y: '0%', opacity: 1 }}
+                        transition={{
+                          duration: 0.62,
+                          delay: 0.05 + idx * 0.06,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="inline-block"
+                      >
+                        {word}
+                      </motion.span>
+                    </span>
+                  ))}
+                </span>
+
+                <span aria-hidden="true" className="block mt-1">
+                  {HEADLINE_ACCENT.map((word, idx) => (
+                    <span
+                      key={word}
+                      className="inline-block overflow-hidden mr-[0.26em] align-bottom"
+                    >
+                      <motion.span
+                        initial={{ y: '108%', opacity: 0 }}
+                        animate={{ y: '0%', opacity: 1 }}
+                        transition={{
+                          duration: 0.65,
+                          delay: 0.32 + idx * 0.07,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="inline-block text-primary"
+                      >
+                        {word}
+                      </motion.span>
+                    </span>
+                  ))}
+                  <span className="inline-block overflow-hidden align-bottom -ml-[0.2em]">
+                    <motion.span
+                      initial={{ y: '108%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      transition={{
+                        duration: 0.65,
+                        delay: 0.54,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="inline-block text-accent-yellow"
+                    >
+                      .
+                    </motion.span>
+                  </span>
                 </span>
               </h1>
 
-              {/* Signature Yellow Accent Bar */}
-              <div className="w-24 sm:w-32 h-2 bg-accent-yellow rounded-full mt-4 sm:mt-5" />
+              {/* Short, Confident Supporting Description */}
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.52, ease: [0.22, 1, 0.36, 1] }}
+                className="text-sm sm:text-base lg:text-[17px] text-slate-600 max-w-md mt-4 sm:mt-5 mb-6 leading-relaxed"
+              >
+                Social media, Meta ads, reels, high-speed websites, and custom software—built in Ahmedabad for brands ready to stand out.
+              </motion.p>
 
-              {/* Business Description */}
-              <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 max-w-lg mt-4 sm:mt-5 mb-6 sm:mb-7 leading-relaxed">
-                As a dedicated digital marketing agency in Ahmedabad, we help brands stand out with strategic social media marketing, Meta ads, creative reels, high-performing websites, and innovative IT solutions.
-              </p>
-
-              {/* CTA Action Buttons */}
-              <div className="flex flex-col xs:flex-row flex-wrap items-stretch xs:items-center gap-3 sm:gap-3.5 w-full sm:w-auto">
+              {/* Magnetic Primary CTA + Secondary CTA */}
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.62, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col xs:flex-row flex-wrap items-stretch xs:items-center gap-3 w-full sm:w-auto"
+              >
                 <Link
+                  ref={magneticBtnRef}
                   to="/contact"
-                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-navy-900 hover:bg-primary text-white pl-6 pr-2.5 py-2.5 rounded-full font-heading font-bold text-sm sm:text-base transition-all duration-250 shadow-[0_12px_28px_-10px_rgba(7,26,56,0.45)] hover:shadow-[0_16px_34px_-10px_rgba(8,102,245,0.5)] hover:-translate-y-0.5"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-navy-900 hover:bg-primary text-white pl-6 pr-2.5 py-2.5 rounded-full font-heading font-bold text-sm sm:text-[15px] transition-colors duration-300 shadow-[0_14px_30px_-10px_rgba(7,26,56,0.45)] hover:shadow-[0_18px_36px_-10px_rgba(8,102,245,0.5)] will-change-transform"
                 >
-                  <span>Start your project</span>
-                  <span className="w-8 h-8 rounded-full bg-accent-yellow text-navy-950 flex items-center justify-center transition-transform duration-300 group-hover:rotate-[-45deg]">
-                    <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
+                  <span
+                    ref={magneticInnerRef}
+                    className="inline-flex items-center gap-3 will-change-transform"
+                  >
+                    <span>Let&apos;s Build Your Brand</span>
+                    <span className="w-8 h-8 rounded-full bg-accent-yellow text-navy-950 flex items-center justify-center transition-transform duration-300 group-hover:rotate-[-45deg]">
+                      <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
+                    </span>
                   </span>
                 </Link>
 
                 <Link
-                  to="/services"
-                  className="w-full sm:w-auto inline-flex items-center justify-center bg-white text-primary hover:bg-primary-light px-6 py-3.5 rounded-full font-heading font-bold text-sm sm:text-base border-2 border-primary/25 hover:border-primary transition-all duration-200 hover:-translate-y-0.5"
+                  to="/portfolio"
+                  className="w-full sm:w-auto inline-flex items-center justify-center bg-white/90 text-navy-900 hover:text-primary hover:bg-primary-light px-6 py-3 rounded-full font-heading font-bold text-sm sm:text-[15px] border border-slate-200 hover:border-primary/40 transition-all duration-200"
                 >
-                  Explore Services
+                  Explore Our Work
                 </Link>
-              </div>
+              </motion.div>
             </div>
 
-            {/* RIGHT COLUMN — Large Interactive 3D Modular Digital Services Cube */}
-            <div className="lg:col-span-7 w-full flex items-center justify-center">
-              <Suspense
-                fallback={
-                  <div className="w-full h-[390px] sm:h-[470px] lg:h-[540px] flex items-center justify-center">
-                    <div className="w-56 h-56 rounded-3xl bg-primary-light/60 animate-pulse" />
-                  </div>
-                }
-              >
-                <HeroServicesCube3D explodeStateRef={explodeStateRef} />
-              </Suspense>
+            {/* RIGHT COLUMN — Preserved Interactive 3D Cube + Lightweight Floating Labels */}
+            <div className="lg:col-span-6 relative w-full flex items-center justify-center">
+              {/* Subtle Floating Service Labels */}
+              {FLOATING_TAGS.map((tag) => (
+                <motion.span
+                  key={tag.label}
+                  aria-hidden="true"
+                  animate={{ y: [0, -7, 0] }}
+                  transition={{
+                    duration: 3.8,
+                    delay: tag.delay,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                  className={`pointer-events-none absolute z-20 items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-[0_10px_24px_-10px_rgba(7,26,56,0.16)] text-[11px] font-bold text-navy-900 ${tag.className}`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${tag.dot}`} />
+                  <span>{tag.label}</span>
+                </motion.span>
+              ))}
+
+              <div className="w-full max-w-[540px] mx-auto">
+                <Suspense
+                  fallback={
+                    <div className="w-full h-[360px] sm:h-[440px] lg:h-[480px] flex items-center justify-center">
+                      <div className="w-48 h-48 rounded-3xl bg-primary-light/60 animate-pulse" />
+                    </div>
+                  }
+                >
+                  <HeroServicesCube3D explodeStateRef={explodeStateRef} />
+                </Suspense>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Tilted Animated Marquee Ribbon */}
-      <div className="overflow-hidden py-4 sm:py-5 bg-white" aria-hidden="true">
-        <div className="bg-primary text-white -rotate-1 sm:-rotate-1.5 -mx-8 py-3 sm:py-3.5 overflow-hidden shadow-md">
+      {/* Compact Tilted Animated Marquee Ribbon */}
+      <div className="overflow-hidden py-3 sm:py-3.5 bg-white" aria-hidden="true">
+        <div className="bg-primary text-white -rotate-1 sm:-rotate-1.5 -mx-8 py-2.5 sm:py-3 overflow-hidden shadow-md">
           <div className="flex w-max animate-[ribbonScroll_32s_linear_infinite] will-change-transform transform-gpu">
             {Array.from({ length: 4 }).map((_, blockIdx) => (
               <div key={blockIdx} className="flex items-center gap-8 sm:gap-12 pl-8 sm:pl-12">
-                <span className="flex items-center gap-8 sm:gap-12 whitespace-nowrap uppercase font-heading font-extrabold text-lg sm:text-2xl tracking-wide">
+                <span className="flex items-center gap-8 sm:gap-12 whitespace-nowrap uppercase font-heading font-extrabold text-base sm:text-xl tracking-wide">
                   <span>Social Media</span>
-                  <span className="text-[#FFC629] text-base">&#10022;</span>
+                  <span className="text-[#FFC629] text-sm">&#10022;</span>
                   <span className="stroke-text">Performance Ads</span>
-                  <span className="text-[#FFC629] text-base">&#10022;</span>
+                  <span className="text-[#FFC629] text-sm">&#10022;</span>
                   <span>SEO &amp; Content</span>
-                  <span className="text-[#FFC629] text-base">&#10022;</span>
+                  <span className="text-[#FFC629] text-sm">&#10022;</span>
                   <span className="stroke-text">Branding</span>
-                  <span className="text-[#FFC629] text-base">&#10022;</span>
+                  <span className="text-[#FFC629] text-sm">&#10022;</span>
                   <span>Websites</span>
-                  <span className="text-[#FFC629] text-base">&#10022;</span>
+                  <span className="text-[#FFC629] text-sm">&#10022;</span>
                   <span className="stroke-text">Custom Software</span>
-                  <span className="text-[#FFC629] text-base">&#10022;</span>
+                  <span className="text-[#FFC629] text-sm">&#10022;</span>
                   <span>Mobile Apps</span>
-                  <span className="text-[#FFC629] text-base">&#10022;</span>
+                  <span className="text-[#FFC629] text-sm">&#10022;</span>
                 </span>
               </div>
             ))}
@@ -222,15 +358,21 @@ export default function HeroSection() {
 
       <style>{`
         @keyframes ribbonScroll {
-          to {
-            transform: translateX(-50%);
-          }
+          to { transform: translateX(-50%); }
         }
+        @keyframes heroMeshDrift {
+          0%, 100% { transform: translate(0, 0) scale(1); }
+          50% { transform: translate(-18px, 14px) scale(1.06); }
+        }
+        .hero-mesh-blue { animation: heroMeshDrift 11s ease-in-out infinite; }
+        .hero-mesh-yellow { animation: heroMeshDrift 13s ease-in-out infinite reverse; }
         .stroke-text {
           color: transparent;
-          -webkit-text-stroke: 1.5px #FFFFFF;
+          -webkit-text-stroke: 1.4px #FFFFFF;
         }
         @media (prefers-reduced-motion: reduce) {
+          .hero-mesh-blue,
+          .hero-mesh-yellow,
           .animate-\\[ribbonScroll_32s_linear_infinite\\] {
             animation: none !important;
             transform: none !important;
