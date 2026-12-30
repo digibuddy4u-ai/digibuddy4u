@@ -32,7 +32,7 @@ import {
 import Logo from '../common/Logo';
 import { BRAND, NAV_LINKS } from '../../utils/brandConstants';
 import { FALLBACK_SERVICES } from '../../utils/servicesCatalog';
-import { groupServicesByDivision, NAV_SHORT_LABELS } from '../../utils/serviceEnhancements';
+import { groupServicesByDivision } from '../../utils/serviceEnhancements';
 import { api } from '../../utils/api';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { useAddonCart } from '../../context/AddonCartContext';
@@ -92,6 +92,7 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const [mobileDivisionOpen, setMobileDivisionOpen] = useState('digital-marketing');
   const [servicesData, setServicesData] = useState([]);
 
   const closeTimerRef = useRef(null);
@@ -168,7 +169,7 @@ export default function Navbar() {
 
   const scheduleMegaClose = () => {
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = setTimeout(() => setMegaOpen(false), 180);
+    closeTimerRef.current = setTimeout(() => setMegaOpen(false), 240);
   };
 
   const isLinkActive = (link) => {
@@ -338,154 +339,152 @@ export default function Navbar() {
           </div>
 
           {/* ==========================================================
-              WIDE ANIMATED 3-DIVISION MEGA MENU (Desktop — No Nested Flyouts)
+              WIDE CENTERED 3-DIVISION MEGA MENU (Flex-centered, Zero Transform Conflict)
              ========================================================== */}
           <AnimatePresence>
             {megaOpen && (
-              <motion.div
+              <div
                 id="services-mega-menu"
                 role="region"
                 aria-label="Services Mega Menu"
-                initial={{ opacity: 0, y: 10, scale: 0.985 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 8, scale: 0.985 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                onMouseEnter={openMega}
-                onMouseLeave={scheduleMegaClose}
-                className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[min(1140px,calc(100vw-3rem))] z-50"
+                className="hidden lg:flex justify-center absolute left-0 right-0 top-full z-50 pointer-events-none"
               >
-                <div className="bg-white rounded-3xl border border-slate-200/90 shadow-[0_28px_70px_-18px_rgba(7,26,56,0.18)] overflow-hidden">
-                  {/* 3 Open Editorial Columns */}
-                  <div className="grid grid-cols-12 divide-x divide-slate-100 p-7 xl:p-8 gap-0">
-                    {divisionGroups.map((group, groupIdx) => {
-                      const theme = DIVISION_ACCENT[group.accent] || DIVISION_ACCENT.blue;
-                      // Give Technology & Automation (7 items) slightly wider column with 2 sub-columns on xl
-                      const isTech = group.id === 'technology-automation';
-                      const colSpan = isTech ? 'col-span-5' : groupIdx === 0 ? 'col-span-3' : 'col-span-4';
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  onMouseEnter={openMega}
+                  onMouseLeave={scheduleMegaClose}
+                  className="w-full max-w-[1300px] pt-3 px-2 xl:px-4 pointer-events-auto"
+                >
+                  <div className="bg-white rounded-3xl border border-slate-200/90 shadow-[0_28px_70px_-18px_rgba(7,26,56,0.18)] overflow-hidden">
+                    {/* 3 Balanced Open Columns — Full Official Service Names, Zero Truncation */}
+                    <div className="grid grid-cols-3 divide-x divide-slate-100 px-6 lg:px-7 xl:px-9 py-7 xl:py-8">
+                      {divisionGroups.map((group, groupIdx) => {
+                        const theme = DIVISION_ACCENT[group.accent] || DIVISION_ACCENT.blue;
 
-                      return (
-                        <div
-                          key={group.id}
-                          className={`${colSpan} ${
-                            groupIdx === 0 ? 'pr-6' : groupIdx === 1 ? 'px-6' : 'pl-6'
-                          }`}
-                        >
-                          {/* Division Header */}
-                          <div className="mb-4 pb-3 border-b border-slate-100">
-                            <div className="flex items-center gap-2">
-                              <span className={`w-2 h-2 rounded-full ${theme.dot}`} aria-hidden="true" />
+                        return (
+                          <div
+                            key={group.id}
+                            className={`min-w-0 ${
+                              groupIdx === 0
+                                ? 'pr-5 lg:pr-6 xl:pr-8'
+                                : groupIdx === 1
+                                ? 'px-5 lg:px-6 xl:px-8'
+                                : 'pl-5 lg:pl-6 xl:pl-8'
+                            }`}
+                          >
+                            {/* Clean Division Header */}
+                            <div className="flex items-center gap-2.5 pb-3.5 mb-3.5 border-b border-slate-100">
                               <span
-                                className={`font-heading font-bold text-[11px] uppercase tracking-[0.18em] ${theme.label}`}
-                              >
+                                className={`w-2 h-2 rounded-full flex-shrink-0 ${theme.dot}`}
+                                aria-hidden="true"
+                              />
+                              <span className="font-heading font-bold text-xs uppercase tracking-[0.16em] text-navy-900">
                                 {group.label}
                               </span>
                             </div>
-                            <p className="text-[12px] text-content-muted mt-1 leading-snug">
-                              {group.tagline}
-                            </p>
-                          </div>
 
-                          {/* Direct Service Links (No Secondary Dropdowns!) */}
-                          <ul
-                            className={`m-0 p-0 list-none ${
-                              isTech ? 'grid grid-cols-2 gap-x-2 gap-y-1' : 'space-y-1'
-                            }`}
-                          >
-                            {group.services.map((svc, idx) => {
-                              const Icon = getServiceIcon(svc.icon);
-                              const isCurrent = location.pathname === `/services/${svc.slug}`;
-                              const shortTitle = NAV_SHORT_LABELS[svc.slug] || svc.title;
-                              return (
-                                <motion.li
-                                  key={svc.slug}
-                                  initial={{ opacity: 0, y: 6 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  transition={{
-                                    duration: 0.2,
-                                    delay: 0.03 + groupIdx * 0.035 + idx * 0.018,
-                                    ease: 'easeOut',
-                                  }}
-                                >
-                                  <Link
-                                    to={`/services/${svc.slug}`}
-                                    onClick={() => setMegaOpen(false)}
-                                    className={`group flex items-center gap-2.5 p-2 rounded-xl transition-all duration-200 ${
-                                      isCurrent ? 'bg-primary-light/70' : theme.hoverRow
-                                    }`}
+                            {/* All Service Links Displayed Directly With Full Names */}
+                            <ul className="m-0 p-0 list-none space-y-1">
+                              {group.services.map((svc, idx) => {
+                                const Icon = getServiceIcon(svc.icon);
+                                const isCurrent = location.pathname === `/services/${svc.slug}`;
+                                return (
+                                  <motion.li
+                                    key={svc.slug}
+                                    initial={{ opacity: 0, y: 5 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{
+                                      duration: 0.18,
+                                      delay: 0.02 + groupIdx * 0.03 + idx * 0.015,
+                                      ease: 'easeOut',
+                                    }}
                                   >
-                                    <span
-                                      className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-all duration-200 group-hover:scale-105 ${theme.iconBg}`}
+                                    <Link
+                                      to={`/services/${svc.slug}`}
+                                      onClick={() => setMegaOpen(false)}
+                                      className={`group flex items-center gap-3 px-2.5 py-2 rounded-xl transition-all duration-200 hover:bg-primary-light/70 ${
+                                        isCurrent ? 'bg-primary-light/80' : ''
+                                      }`}
                                     >
-                                      <Icon className="w-4 h-4 transition-transform duration-200 group-hover:-rotate-3" />
-                                    </span>
-                                    <span className="min-w-0 flex-1">
                                       <span
-                                        className={`block text-[13px] font-semibold leading-tight truncate transition-colors ${
+                                        className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-all duration-200 ${
+                                          isCurrent
+                                            ? 'bg-primary text-white'
+                                            : 'bg-primary-light/75 text-primary group-hover:bg-primary group-hover:text-white'
+                                        }`}
+                                      >
+                                        <Icon className="w-4 h-4" />
+                                      </span>
+                                      <span
+                                        className={`flex-1 min-w-0 text-[13.5px] font-semibold leading-snug whitespace-normal break-words transition-colors ${
                                           isCurrent
                                             ? 'text-primary'
                                             : 'text-navy-900 group-hover:text-primary'
                                         }`}
                                       >
-                                        {shortTitle}
+                                        {svc.title}
                                       </span>
-                                    </span>
-                                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-hover:text-primary transition-all duration-200 flex-shrink-0" />
-                                  </Link>
-                                </motion.li>
-                              );
-                            })}
-                          </ul>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Clean Mega-Menu Footer Strip */}
-                  <div className="bg-surface-light/80 border-t border-slate-100 px-7 xl:px-8 py-4 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-6 text-xs font-semibold">
-                      <Link
-                        to="/services"
-                        onClick={() => setMegaOpen(false)}
-                        className="inline-flex items-center gap-1.5 text-navy-900 hover:text-primary transition-colors group"
-                      >
-                        <span>Explore All {activeServices.length} Services</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-primary transition-transform group-hover:translate-x-1" />
-                      </Link>
-                      <span className="w-1 h-1 rounded-full bg-slate-300" aria-hidden="true" />
-                      <Link
-                        to="/packages"
-                        onClick={() => setMegaOpen(false)}
-                        className="text-slate-600 hover:text-primary transition-colors"
-                      >
-                        View Packages &amp; Pricing
-                      </Link>
-                      <span className="w-1 h-1 rounded-full bg-slate-300" aria-hidden="true" />
-                      <Link
-                        to="/portfolio"
-                        onClick={() => setMegaOpen(false)}
-                        className="text-slate-600 hover:text-primary transition-colors"
-                      >
-                        Real Client Work
-                      </Link>
+                                      <ArrowUpRight className="w-3.5 h-3.5 text-primary opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 flex-shrink-0" />
+                                    </Link>
+                                  </motion.li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        );
+                      })}
                     </div>
 
-                    <a
-                      href={settings.whatsappUrl || BRAND.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-xs font-bold text-[#1DA851] hover:text-[#15803D] transition-colors"
-                    >
-                      <MessageCircle className="w-4 h-4 fill-current text-[#25D366]" />
-                      <span>Need advice? Chat on WhatsApp</span>
-                    </a>
+                    {/* Clean Mega-Menu Footer Strip */}
+                    <div className="bg-surface-light/80 border-t border-slate-100 px-6 lg:px-7 xl:px-9 py-4 flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
+                        <Link
+                          to="/services"
+                          onClick={() => setMegaOpen(false)}
+                          className="inline-flex items-center gap-1.5 text-navy-900 hover:text-primary transition-colors group"
+                        >
+                          <span>Explore All {activeServices.length} Services</span>
+                          <ArrowRight className="w-3.5 h-3.5 text-primary transition-transform group-hover:translate-x-1" />
+                        </Link>
+                        <span className="w-1 h-1 rounded-full bg-slate-300" aria-hidden="true" />
+                        <Link
+                          to="/packages"
+                          onClick={() => setMegaOpen(false)}
+                          className="text-slate-600 hover:text-primary transition-colors"
+                        >
+                          View Packages &amp; Pricing
+                        </Link>
+                        <span className="w-1 h-1 rounded-full bg-slate-300" aria-hidden="true" />
+                        <Link
+                          to="/portfolio"
+                          onClick={() => setMegaOpen(false)}
+                          className="text-slate-600 hover:text-primary transition-colors"
+                        >
+                          Real Client Work
+                        </Link>
+                      </div>
+
+                      <a
+                        href={settings.whatsappUrl || BRAND.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-xs font-bold text-[#1DA851] hover:text-[#15803D] transition-colors whitespace-nowrap"
+                      >
+                        <MessageCircle className="w-4 h-4 fill-current text-[#25D366]" />
+                        <span>Need advice? Chat on WhatsApp</span>
+                      </a>
+                    </div>
                   </div>
-                </div>
-              </motion.div>
+                </motion.div>
+              </div>
             )}
           </AnimatePresence>
 
           {/* ==========================================================
-              MOBILE FLOATING DRAWER (Single-Level 3-Division Services!)
+              MOBILE FLOATING DRAWER (Expandable Category Accordions)
              ========================================================== */}
           <AnimatePresence>
             {isOpen && (
@@ -524,34 +523,66 @@ export default function Navbar() {
                                 transition={{ duration: 0.24, ease: 'easeOut' }}
                                 className="overflow-hidden"
                               >
-                                <div className="px-2 pb-3 pt-1 space-y-4">
+                                <div className="px-1 pb-3 pt-1.5 space-y-2">
                                   {divisionGroups.map((group) => {
                                     const theme = DIVISION_ACCENT[group.accent] || DIVISION_ACCENT.blue;
+                                    const isDivOpen = mobileDivisionOpen === group.id;
                                     return (
-                                      <div key={group.id}>
-                                        <div className="flex items-center gap-2 px-2 mb-1.5">
-                                          <span className={`w-1.5 h-1.5 rounded-full ${theme.dot}`} />
-                                          <span className={`text-[11px] font-bold uppercase tracking-[0.16em] ${theme.label}`}>
-                                            {group.label}
+                                      <div
+                                        key={group.id}
+                                        className="rounded-2xl border border-slate-200/80 bg-surface-light/50 overflow-hidden"
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setMobileDivisionOpen(isDivOpen ? null : group.id)
+                                          }
+                                          aria-expanded={isDivOpen}
+                                          className="w-full flex items-center justify-between px-3.5 py-2.5 text-left"
+                                        >
+                                          <span className="flex items-center gap-2">
+                                            <span className={`w-2 h-2 rounded-full ${theme.dot}`} />
+                                            <span className="text-xs font-bold uppercase tracking-[0.14em] text-navy-900">
+                                              {group.label}
+                                            </span>
                                           </span>
-                                        </div>
-                                        <div className="space-y-0.5">
-                                          {group.services.map((svc) => {
-                                            const Icon = getServiceIcon(svc.icon);
-                                            const shortTitle = NAV_SHORT_LABELS[svc.slug] || svc.title;
-                                            return (
-                                              <Link
-                                                key={svc.slug}
-                                                to={`/services/${svc.slug}`}
-                                                onClick={() => setIsOpen(false)}
-                                                className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-navy-900 hover:bg-surface-light hover:text-primary transition-colors"
-                                              >
-                                                <Icon className="w-4 h-4 text-slate-400 flex-shrink-0" />
-                                                <span className="truncate">{shortTitle}</span>
-                                              </Link>
-                                            );
-                                          })}
-                                        </div>
+                                          <ChevronDown
+                                            className={`w-4 h-4 transition-transform duration-200 ${
+                                              isDivOpen ? 'rotate-180 text-primary' : 'text-slate-400'
+                                            }`}
+                                          />
+                                        </button>
+
+                                        <AnimatePresence initial={false}>
+                                          {isDivOpen && (
+                                            <motion.div
+                                              initial={{ height: 0, opacity: 0 }}
+                                              animate={{ height: 'auto', opacity: 1 }}
+                                              exit={{ height: 0, opacity: 0 }}
+                                              transition={{ duration: 0.2, ease: 'easeOut' }}
+                                              className="overflow-hidden"
+                                            >
+                                              <div className="bg-white border-t border-slate-100 p-2 space-y-0.5">
+                                                {group.services.map((svc) => {
+                                                  const Icon = getServiceIcon(svc.icon);
+                                                  return (
+                                                    <Link
+                                                      key={svc.slug}
+                                                      to={`/services/${svc.slug}`}
+                                                      onClick={() => setIsOpen(false)}
+                                                      className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium text-navy-900 hover:bg-primary-light/70 hover:text-primary transition-colors"
+                                                    >
+                                                      <Icon className="w-4 h-4 text-primary flex-shrink-0" />
+                                                      <span className="leading-snug whitespace-normal break-words">
+                                                        {svc.title}
+                                                      </span>
+                                                    </Link>
+                                                  );
+                                                })}
+                                              </div>
+                                            </motion.div>
+                                          )}
+                                        </AnimatePresence>
                                       </div>
                                     );
                                   })}
