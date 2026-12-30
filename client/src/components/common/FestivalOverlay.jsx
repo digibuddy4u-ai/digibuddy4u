@@ -625,6 +625,22 @@ export default function FestivalOverlay() {
       {/* Interactive Canvas Layer for Fireworks, Gift Confetti, Splashes */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none z-20" />
 
+      {/* Background DigiBuddy4U Brand Watermark (50% Opacity) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-[36%] sm:top-[38%] -translate-y-1/2 flex items-center justify-center pointer-events-none select-none z-[5] px-4 overflow-hidden"
+      >
+        <div
+          className={`flex items-baseline gap-1 sm:gap-2 md:gap-3 text-5xl xs:text-6xl sm:text-8xl md:text-9xl lg:text-[9rem] xl:text-[10.5rem] font-heading font-black tracking-tight leading-none whitespace-nowrap opacity-50 ${
+            festival.theme === 'holi' ? 'drop-shadow-[0_4px_20px_rgba(7,26,56,0.18)]' : 'drop-shadow-[0_8px_36px_rgba(24,213,232,0.22)]'
+          }`}
+        >
+          <span className={festival.theme === 'holi' ? 'text-navy-950' : 'text-white'}>Digi</span>
+          <span style={{ color: '#FFC629' }}>Buddy</span>
+          <span style={{ color: '#18D5E8' }}>4U</span>
+        </div>
+      </div>
+
       {/* Top-Right Controls: Santa Voice Toggle + Skip */}
       <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-50 flex items-center gap-2">
         {(isWinterScene || isDiwaliScene) && (
