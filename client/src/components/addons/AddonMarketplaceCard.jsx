@@ -3,64 +3,33 @@ import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { Plus, Check, ArrowUpRight } from 'lucide-react';
 
 /**
- * Maps every one of the 17 add-on services to a distinct photorealistic 3D render
- * framing (image source + subtle object position/scale + brand accent tint)
- * so every marketplace card feels like a bespoke tactile 3D studio showcase.
+ * Maps every one of the 17 add-on services to its own unique, high-resolution
+ * 16:10 image stored in `/images/addons/` (commercial photography for shoots/print
+ * and cohesive bright-studio 3D editorial renders for digital & tech services).
  */
-function getService3DMedia(addon) {
+const ADDON_IMAGE_MAP = {
+  'google-profile-setup': '/images/addons/google-profile-setup.webp',
+  'whatsapp-business-setup': '/images/addons/whatsapp-business-setup.webp',
+  'website-basic': '/images/addons/website-basic.webp',
+  'website-advance': '/images/addons/website-advance.webp',
+  'corporate-videos-shoot-on-camera': '/images/addons/corporate-videos-shoot-on-camera.webp',
+  'corporate-videos-shoot-on-iphone': '/images/addons/corporate-videos-shoot-on-iphone.webp',
+  'product-photography': '/images/addons/product-photography.webp',
+  'ugc-videos': '/images/addons/ugc-videos.webp',
+  'ai-reel-editing': '/images/addons/ai-reel-editing.webp',
+  'meta-ads': '/images/addons/meta-ads.webp',
+  'google-ads': '/images/addons/google-ads.webp',
+  'influencer-marketing': '/images/addons/influencer-marketing.webp',
+  'seo-advance-on-page-and-off-page': '/images/addons/seo-advance-on-page-and-off-page.webp',
+  'seo-basic-on-page': '/images/addons/seo-basic-on-page.webp',
+  'logo-design': '/images/addons/logo-design.webp',
+  'business-card-design-and-printing': '/images/addons/business-card-design-and-printing.webp',
+  'catalog-design': '/images/addons/catalog-design.webp',
+};
+
+function getServiceMediaSrc(addon) {
   const slug = addon?.slug || '';
-  if (slug === 'google-profile-setup') {
-    return { src: '/images/services/svc-seo.webp', pos: 'center 35%', tint: 'from-[#0866F5]/35 via-transparent to-[#071A38]/55', tag: 'Maps & Pin' };
-  }
-  if (slug === 'whatsapp-business-setup') {
-    return { src: '/images/services/svc-social.webp', pos: '60% 45%', tint: 'from-[#25D366]/30 via-transparent to-[#071A38]/55', tag: 'WhatsApp API' };
-  }
-  if (slug === 'website-basic') {
-    return { src: '/images/services/svc-website.webp', pos: 'center 40%', tint: 'from-[#0866F5]/35 via-transparent to-[#071A38]/50', tag: 'Responsive Web' };
-  }
-  if (slug === 'website-advance') {
-    return { src: '/images/services/svc-software.webp', pos: '45% 40%', tint: 'from-[#071A38]/40 via-transparent to-[#0866F5]/55', tag: 'Custom Portal' };
-  }
-  if (slug === 'corporate-videos-shoot-on-camera') {
-    return { src: '/images/services/svc-creative-ai.webp', pos: 'center 35%', tint: 'from-[#071A38]/30 via-transparent to-[#FFC629]/35', tag: '4K Cinema' };
-  }
-  if (slug === 'corporate-videos-shoot-on-iphone') {
-    return { src: '/images/services/svc-social.webp', pos: '35% 30%', tint: 'from-[#0866F5]/35 via-transparent to-[#18D5E8]/35', tag: '4K Mobile' };
-  }
-  if (slug === 'product-photography') {
-    return { src: '/images/services/svc-creative-ai.webp', pos: '75% 65%', tint: 'from-[#FFC629]/25 via-transparent to-[#071A38]/55', tag: 'Studio Shoot' };
-  }
-  if (slug === 'ugc-videos') {
-    return { src: '/images/services/svc-social.webp', pos: 'center 65%', tint: 'from-[#18D5E8]/30 via-transparent to-[#071A38]/55', tag: 'Creator Reels' };
-  }
-  if (slug === 'ai-reel-editing') {
-    return { src: '/images/services/svc-creative-ai.webp', pos: '25% 55%', tint: 'from-[#0866F5]/40 via-transparent to-[#071A38]/55', tag: 'AI Studio' };
-  }
-  if (slug === 'meta-ads') {
-    return { src: '/images/services/svc-performance.webp', pos: 'center 35%', tint: 'from-[#0866F5]/38 via-transparent to-[#071A38]/55', tag: 'Meta Ads' };
-  }
-  if (slug === 'google-ads') {
-    return { src: '/images/services/svc-performance.webp', pos: '70% 55%', tint: 'from-[#18D5E8]/30 via-transparent to-[#071A38]/55', tag: 'Google PPC' };
-  }
-  if (slug === 'influencer-marketing') {
-    return { src: '/images/services/svc-social.webp', pos: '50% 25%', tint: 'from-[#FFC629]/28 via-transparent to-[#071A38]/55', tag: 'Influencers' };
-  }
-  if (slug === 'seo-advance-on-page-and-off-page') {
-    return { src: '/images/services/svc-seo.webp', pos: 'center 55%', tint: 'from-[#18D5E8]/30 via-transparent to-[#071A38]/55', tag: 'Full SEO' };
-  }
-  if (slug === 'seo-basic-on-page') {
-    return { src: '/images/services/svc-seo.webp', pos: '30% 25%', tint: 'from-[#0866F5]/32 via-transparent to-[#071A38]/50', tag: 'On-Page' };
-  }
-  if (slug === 'logo-design') {
-    return { src: '/images/services/svc-creative-ai.webp', pos: '60% 25%', tint: 'from-[#FFC629]/30 via-transparent to-[#071A38]/50', tag: 'Identity' };
-  }
-  if (slug === 'business-card-design-and-printing') {
-    return { src: '/images/services/svc-website.webp', pos: '65% 65%', tint: 'from-[#071A38]/35 via-transparent to-[#0866F5]/45', tag: 'Print Kit' };
-  }
-  if (slug === 'catalog-design') {
-    return { src: '/images/services/svc-website.webp', pos: '25% 55%', tint: 'from-[#0866F5]/32 via-transparent to-[#FFC629]/30', tag: 'Editorial' };
-  }
-  return { src: '/images/services/svc-creative-ai.webp', pos: 'center', tint: 'from-[#0866F5]/30 via-transparent to-[#071A38]/50', tag: 'Add-On' };
+  return ADDON_IMAGE_MAP[slug] || '/images/addons/website-basic.webp';
 }
 
 export default function AddonMarketplaceCard({
@@ -70,7 +39,7 @@ export default function AddonMarketplaceCard({
   onViewDetails,
   Icon,
 }) {
-  const media = getService3DMedia(addon);
+  const mediaSrc = getServiceMediaSrc(addon);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -101,21 +70,19 @@ export default function AddonMarketplaceCard({
             : 'border-slate-200/85 hover:border-primary/45 shadow-[0_12px_30px_-18px_rgba(7,26,56,0.14)] hover:shadow-[0_24px_48px_-18px_rgba(7,26,56,0.22)]'
         }`}
       >
-        {/* LARGE 3D VISUAL STAGE */}
+        {/* LARGE 16:10 SERVICE VISUAL STAGE */}
         <button
           type="button"
           onClick={() => onViewDetails(addon)}
-          className="relative aspect-[16/10] w-full overflow-hidden bg-navy-950 text-left focus:outline-none"
+          className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100 text-left focus:outline-none border-b border-slate-100"
           aria-label={`View full details for ${addon.title}`}
         >
           <img
-            src={media.src}
+            src={mediaSrc}
             alt={addon.title}
             loading="lazy"
-            style={{ objectPosition: media.pos }}
-            className="w-full h-full object-cover scale-[1.03] group-hover:scale-[1.1] transition-transform duration-700 ease-out"
+            className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.06]"
           />
-          <div className={`absolute inset-0 bg-gradient-to-t ${media.tint}`} />
 
           {/* Moving specular glare sheen */}
           <motion.div
@@ -124,14 +91,9 @@ export default function AddonMarketplaceCard({
             className="pointer-events-none absolute top-0 bottom-0 w-24 -translate-x-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent -skew-x-12 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           />
 
-          {/* Clean top tag */}
-          <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-navy-950 text-[10px] font-extrabold uppercase tracking-[0.14em] shadow-sm">
-            {addon.badge || media.tag}
-          </span>
-
           {/* Crisp icon badge in bottom corner */}
           {Icon && (
-            <span className="absolute bottom-3 right-3 w-9 h-9 rounded-xl bg-white/90 backdrop-blur-md text-navy-950 flex items-center justify-center shadow-md group-hover:bg-accent-yellow transition-colors">
+            <span className="absolute bottom-3 right-3 w-9 h-9 rounded-xl bg-white/95 backdrop-blur-md text-navy-950 flex items-center justify-center shadow-sm border border-slate-200/70 group-hover:bg-accent-yellow group-hover:border-accent-yellow transition-colors">
               <Icon className="w-4 h-4" />
             </span>
           )}
