@@ -1,6 +1,6 @@
 <svg viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="db_bg_grad" x1="12" y1="22" x2="104" y2="112" gradientUnits="userSpaceOnUse">
+    <linearGradient id="db_bg_grad" x1="14" y1="28" x2="100" y2="112" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#22D3EE"/>
       <stop offset="100%" stop-color="#0284C7"/>
     </linearGradient>
@@ -14,12 +14,12 @@
       <stop offset="100%" stop-color="#B91C1C"/>
     </linearGradient>
     <filter id="cap_shadow" x="-20%" y="-20%" width="145%" height="145%">
-      <feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#071A38" flood-opacity="0.32"/>
+      <feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#071A38" flood-opacity="0.36"/>
     </filter>
   </defs>
 
   <!-- Official Rounded Cyan-to-Blue Brand Square -->
-  <g transform="translate(10, 22) scale(0.88)">
+  <g transform="translate(18, 34) scale(0.76)">
     <rect width="100" height="100" rx="26" fill="url(#db_bg_grad)"/>
     <!-- Golden 4-point Sparkle Star -->
     <path d="M84 15C84 20 87 22.5 91 23.5C87 24.5 84 27 84 32C84 27 81 24.5 77 23.5C81 22.5 84 20 84 15Z" fill="#FDE047"/>
@@ -30,19 +30,14 @@
     <path d="M57 36.5H67V46.5" stroke="url(#db_arrow_grad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 
-  <!-- Seamless Smooth Cute Santa Cap perched cleanly on Top-Left corner -->
-  <g transform="translate(3, -1) rotate(-24, 30, 32)" filter="url(#cap_shadow)">
-    <!-- Single smooth curved red velvet cone + drooping tail -->
+  <!-- Bigger, Bold, Clearly Visible Tilted Santa Cap (zero clipping, crisp at 16x16!) -->
+  <g transform="translate(4, 10) rotate(-20, 36, 36) scale(1.16)" filter="url(#cap_shadow)">
     <path
-      d="M11 33 C14 14, 28 3, 46 6 C59 8, 66 15, 65 25 C60 24, 57 20, 54 18 C47 16, 44 24, 46 33 Z"
+      d="M10 34 C13 13, 28 2, 47 5 C61 8, 68 16, 67 27 C62 26, 58 21, 55 19 C48 17, 45 25, 47 34 Z"
       fill="url(#santa_red_grad)"
     />
-    <!-- Soft highlight shine curve -->
-    <path d="M21 26 C24 14, 34 9, 44 10" stroke="#FECACA" stroke-width="2.4" stroke-linecap="round" opacity="0.58" fill="none"/>
-    <!-- Fluffy white pom-pom at tip -->
-    <circle cx="65" cy="28" r="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
-    <circle cx="62.5" cy="25.5" r="2.4" fill="#F8FAFC"/>
-    <!-- Fluffy white fur brim hugging top-left corner -->
-    <rect x="6" y="29" width="46" height="12.5" rx="6.25" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+    <path d="M20 27 C23 14, 34 8, 45 9" stroke="#FECACA" stroke-width="2.6" stroke-linecap="round" opacity="0.62" fill="none"/>
+    <circle cx="66" cy="30" r="8.8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
+    <rect x="4" y="29" width="49" height="14" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.3"/>
   </g>
 </svg>

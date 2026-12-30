@@ -91,8 +91,8 @@ export default function Logo({
         {showSantaCap && (
           <svg
             viewBox="0 0 80 56"
-            className="absolute -top-[36%] -left-[28%] w-[92%] h-auto pointer-events-none drop-shadow-[0_2px_4px_rgba(7,26,56,0.35)]"
-            style={{ transform: 'rotate(-22deg)' }}
+            className="absolute -top-[48%] -left-[34%] w-[122%] h-auto pointer-events-none drop-shadow-[0_2px_5px_rgba(7,26,56,0.4)] z-10"
+            style={{ transform: 'rotate(-20deg)' }}
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
