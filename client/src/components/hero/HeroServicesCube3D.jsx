@@ -7,9 +7,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { ArrowRight } from 'lucide-react';
 
 /**
- * 8 large, glossy ceramic-white rounded 3D blocks forming a bold 2×2×2 cube
- * crowned with glossy DigiBuddy4U Electric Blue liquid paint drips (inspired by
- * tactile studio 3D editorial sculptures). Each block links to a real service page.
+ * 8 large, tactile cool-stone / off-white rounded 3D blocks forming a crisp
+ * 2×2×2 DigiBuddy4U cube. Higher contrast ceramic tones make every rounded edge,
+ * seam shadow, and vibrant platform logo pop sharply against the pure white page.
  */
 const CUBE_BLOCKS = [
   {
@@ -17,8 +17,8 @@ const CUBE_BLOCKS = [
     label: 'Performance Marketing & Meta Ads',
     shortLabel: 'Meta',
     route: '/services/performance-marketing',
-    pos: [-0.52, 0.52, 0.52],
-    tint: '#F5F9FF',
+    pos: [-0.54, 0.54, 0.54],
+    tint: '#D4DCE8',
     icon: 'meta',
     accent: '#0866F5',
   },
@@ -27,8 +27,8 @@ const CUBE_BLOCKS = [
     label: 'SEO & Google Ads',
     shortLabel: 'Google',
     route: '/services/seo-online-presence',
-    pos: [0.52, 0.52, 0.52],
-    tint: '#FFFFFF',
+    pos: [0.54, 0.54, 0.54],
+    tint: '#DDE3EC',
     icon: 'google',
     accent: '#4285F4',
   },
@@ -37,8 +37,8 @@ const CUBE_BLOCKS = [
     label: 'Social Media Marketing',
     shortLabel: 'Instagram',
     route: '/services/social-media-marketing',
-    pos: [-0.52, -0.52, 0.52],
-    tint: '#FAF7F5',
+    pos: [-0.54, -0.54, 0.54],
+    tint: '#D8CFC8',
     icon: 'instagram',
     accent: '#E1306C',
   },
@@ -47,8 +47,8 @@ const CUBE_BLOCKS = [
     label: 'Social & Meta Campaigns',
     shortLabel: 'facebook',
     route: '/services/social-media-marketing',
-    pos: [0.52, -0.52, 0.52],
-    tint: '#F2F6FC',
+    pos: [0.54, -0.54, 0.54],
+    tint: '#CFD7E3',
     icon: 'facebook',
     accent: '#1877F2',
   },
@@ -57,8 +57,8 @@ const CUBE_BLOCKS = [
     label: 'AI & WhatsApp Automation',
     shortLabel: 'WhatsApp',
     route: '/services/ai-business-automation',
-    pos: [0.52, 0.52, -0.52],
-    tint: '#F4FBF6',
+    pos: [0.54, 0.54, -0.54],
+    tint: '#CFDDD5',
     icon: 'whatsapp',
     accent: '#25D366',
   },
@@ -67,8 +67,8 @@ const CUBE_BLOCKS = [
     label: 'Video Production & Reels',
     shortLabel: 'Reels',
     route: '/services/video-production-content-creation',
-    pos: [-0.52, 0.52, -0.52],
-    tint: '#FFFDF5',
+    pos: [-0.54, 0.54, -0.54],
+    tint: '#E0D9CC',
     icon: 'youtube',
     accent: '#EF4444',
   },
@@ -77,8 +77,8 @@ const CUBE_BLOCKS = [
     label: 'Website Design & Development',
     shortLabel: 'Websites',
     route: '/services/website-development',
-    pos: [0.52, -0.52, -0.52],
-    tint: '#F4F8FF',
+    pos: [0.54, -0.54, -0.54],
+    tint: '#CAD5E6',
     icon: 'web',
     accent: '#0866F5',
   },
@@ -87,8 +87,8 @@ const CUBE_BLOCKS = [
     label: 'Custom Software & Apps',
     shortLabel: 'Software',
     route: '/services/custom-software-development',
-    pos: [-0.52, -0.52, -0.52],
-    tint: '#F5F7FB',
+    pos: [-0.54, -0.54, -0.54],
+    tint: '#C9D2DF',
     icon: 'code',
     accent: '#071A38',
   },
@@ -110,18 +110,19 @@ function createPlatformFaceTexture(block, variant = 'logo') {
   ctx.fillRect(0, 0, size, size);
 
   // Subtle realistic stone/ceramic micro-speckle for tactile depth
-  ctx.fillStyle = 'rgba(7, 26, 56, 0.025)';
-  for (let i = 0; i < 420; i += 1) {
+  ctx.fillStyle = 'rgba(7, 26, 56, 0.055)';
+  for (let i = 0; i < 620; i += 1) {
     const x = (i * 97) % size;
     const y = (i * 173 + (i % 7) * 31) % size;
     const s = 1 + (i % 3);
     ctx.fillRect(x, y, s, s);
   }
 
-  // Soft studio vignette around bevel edges
-  const vig = ctx.createRadialGradient(size / 2, size / 2, 120, size / 2, size / 2, 360);
-  vig.addColorStop(0, 'rgba(255,255,255,0)');
-  vig.addColorStop(1, 'rgba(7,26,56,0.08)');
+  // Richer bevel shading around edges so every face pops sharply
+  const vig = ctx.createRadialGradient(size / 2, size / 2, 100, size / 2, size / 2, 365);
+  vig.addColorStop(0, 'rgba(255,255,255,0.08)');
+  vig.addColorStop(0.65, 'rgba(7,26,56,0.02)');
+  vig.addColorStop(1, 'rgba(7,26,56,0.18)');
   ctx.fillStyle = vig;
   ctx.fillRect(0, 0, size, size);
 
@@ -327,109 +328,6 @@ function createPlatformFaceTexture(block, variant = 'logo') {
   return texture;
 }
 
-/**
- * Builds the signature glossy liquid paint crown & organic drips pouring over
- * the top seams of the 2×2×2 cube (in DigiBuddy4U Electric Blue #0866F5).
- */
-function buildLiquidCrown(track) {
-  const crown = new THREE.Group();
-
-  const paintMat = track(
-    new THREE.MeshPhysicalMaterial({
-      color: 0x0866f5,
-      emissive: 0x03225e,
-      emissiveIntensity: 0.14,
-      metalness: 0.08,
-      roughness: 0.05,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      reflectivity: 1.0,
-      envMapIntensity: 1.5,
-    })
-  );
-
-  // Soft glossy central puddle crossing the top 4-block seam
-  const puddleA = new THREE.Mesh(track(new RoundedBoxGeometry(1.96, 0.2, 0.44, 5, 0.095)), paintMat);
-  puddleA.position.set(0, 1.06, 0);
-  crown.add(puddleA);
-
-  const puddleB = new THREE.Mesh(track(new RoundedBoxGeometry(0.44, 0.2, 1.96, 5, 0.095)), paintMat);
-  puddleB.position.set(0, 1.06, 0);
-  crown.add(puddleB);
-
-  const centerHub = new THREE.Mesh(track(new THREE.CylinderGeometry(0.42, 0.46, 0.21, 36)), paintMat);
-  centerHub.position.set(0, 1.06, 0);
-  crown.add(centerHub);
-
-  // Organic thick dripping tendrils hanging down the 4 sides + glossy droplet tips
-  const drips = [
-    // Front seam drips (dramatic center & flanking drips matching reference!)
-    { pts: [[0, 1.06, 0.96], [0, 0.72, 1.05], [0, 0.2, 1.06], [0, -0.55, 1.07]], r: 0.092, dropR: 0.135 },
-    { pts: [[-0.22, 1.04, 0.95], [-0.24, 0.56, 1.05], [-0.22, 0.12, 1.05]], r: 0.058, dropR: 0.092 },
-    { pts: [[0.22, 1.04, 0.95], [0.24, 0.68, 1.04], [0.22, 0.36, 1.05]], r: 0.05, dropR: 0.08 },
-    // Right seam drip
-    { pts: [[0.96, 1.06, 0], [1.05, 0.65, 0], [1.06, -0.1, 0], [1.06, -0.82, 0]], r: 0.088, dropR: 0.13 },
-    { pts: [[0.95, 1.04, 0.22], [1.05, 0.58, 0.24], [1.05, 0.2, 0.22]], r: 0.052, dropR: 0.085 },
-    // Left seam drip
-    { pts: [[-0.96, 1.06, 0], [-1.05, 0.62, 0], [-1.06, -0.22, 0]], r: 0.085, dropR: 0.125 },
-    // Back seam drip
-    { pts: [[0, 1.06, -0.96], [0, 0.65, -1.05], [0, -0.18, -1.06]], r: 0.08, dropR: 0.118 },
-    // Detached juicy golden-yellow splash droplet hovering near the main front drip
-    { floating: true, pos: [0.0, -0.92, 1.06], r: 0.072, color: 0xffc629 },
-  ];
-
-  const yellowDropMat = track(
-    new THREE.MeshPhysicalMaterial({
-      color: 0xffc629,
-      metalness: 0.2,
-      roughness: 0.06,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      envMapIntensity: 1.4,
-    })
-  );
-
-  drips.forEach((d) => {
-    if (d.floating) {
-      const droplet = new THREE.Mesh(track(new THREE.SphereGeometry(d.r, 24, 24)), yellowDropMat);
-      droplet.scale.set(0.88, 1.32, 0.88);
-      droplet.position.set(...d.pos);
-      droplet.userData.isFloatingDrop = true;
-      droplet.userData.baseY = d.pos[1];
-      crown.add(droplet);
-      return;
-    }
-
-    const curve = new THREE.CatmullRomCurve3(d.pts.map((p) => new THREE.Vector3(...p)));
-    const tube = new THREE.Mesh(track(new THREE.TubeGeometry(curve, 24, d.r, 16, false)), paintMat);
-    crown.add(tube);
-
-    const end = d.pts[d.pts.length - 1];
-    const bulb = new THREE.Mesh(track(new THREE.SphereGeometry(d.dropR, 24, 24)), paintMat);
-    bulb.scale.set(0.92, 1.25, 0.92);
-    bulb.position.set(end[0], end[1] - d.dropR * 0.35, end[2]);
-    crown.add(bulb);
-  });
-
-  // Subtle glossy cyan rim highlight strip on top center
-  const shineDot = new THREE.Mesh(
-    track(new RoundedBoxGeometry(0.18, 0.07, 0.65, 4, 0.03)),
-    track(
-      new THREE.MeshPhysicalMaterial({
-        color: 0x18d5e8,
-        roughness: 0.04,
-        clearcoat: 1,
-        transparent: true,
-        opacity: 0.85,
-      })
-    )
-  );
-  shineDot.position.set(-0.08, 1.15, 0.2);
-  crown.add(shineDot);
-
-  return crown;
-}
-
 function createContactShadowTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -500,7 +398,7 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w0, h0, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.09;
+    renderer.toneMappingExposure = 0.88;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
 
@@ -520,21 +418,22 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
 
     // Closer camera framing for BIG, commanding sculptural presence!
     const camera = new THREE.PerspectiveCamera(34, w0 / h0, 0.1, 40);
-    camera.position.set(0, 0.25, 5.85);
+    camera.position.set(0, 0.2, 5.75);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xe8eff8, 1.0));
+    // Rich sculpted gallery lighting (lower fill for deep shadows & crisp logo contrast)
+    scene.add(new THREE.HemisphereLight(0xf8fafc, 0x64748b, 0.56));
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.35);
-    keyLight.position.set(4.5, 6.5, 6);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+    keyLight.position.set(5, 7, 5.5);
     scene.add(keyLight);
 
-    const rimCyan = new THREE.DirectionalLight(0x18d5e8, 1.05);
-    rimCyan.position.set(-5, 2.5, -4);
-    scene.add(rimCyan);
+    const sideRim = new THREE.DirectionalLight(0x94a3b8, 0.65);
+    sideRim.position.set(-5, 1.5, -4);
+    scene.add(sideRim);
 
-    const rimYellow = new THREE.DirectionalLight(0xffc629, 0.85);
-    rimYellow.position.set(4, -3.5, 3);
-    scene.add(rimYellow);
+    const bottomFill = new THREE.DirectionalLight(0x334155, 0.45);
+    bottomFill.position.set(3, -4, 2);
+    scene.add(bottomFill);
 
     const cluster = new THREE.Group();
     scene.add(cluster);
@@ -550,7 +449,6 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
 
     const blockMeshes = [];
     const blockStates = [];
-    const assemblyState = { t: prefersReducedMotion ? 1 : 0 };
 
     CUBE_BLOCKS.forEach((data, idx) => {
       const group = new THREE.Group();
@@ -558,12 +456,12 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
       const ceramicMat = track(
         new THREE.MeshPhysicalMaterial({
           color: new THREE.Color(data.tint),
-          metalness: 0.05,
-          roughness: 0.2,
-          clearcoat: 0.92,
-          clearcoatRoughness: 0.09,
-          reflectivity: 0.95,
-          envMapIntensity: 1.15,
+          metalness: 0.08,
+          roughness: 0.3,
+          clearcoat: 0.65,
+          clearcoatRoughness: 0.16,
+          reflectivity: 0.78,
+          envMapIntensity: 0.72,
         })
       );
 
@@ -575,8 +473,8 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
       const logoTex = track(createPlatformFaceTexture(data, 'logo'));
       const wordTex = track(createPlatformFaceTexture(data, 'wordmark'));
 
-      const logoMat = track(new THREE.MeshStandardMaterial({ map: logoTex, roughness: 0.24, metalness: 0.02 }));
-      const wordMat = track(new THREE.MeshStandardMaterial({ map: wordTex, roughness: 0.24, metalness: 0.02 }));
+      const logoMat = track(new THREE.MeshStandardMaterial({ map: logoTex, roughness: 0.38, metalness: 0.02 }));
+      const wordMat = track(new THREE.MeshStandardMaterial({ map: wordTex, roughness: 0.38, metalness: 0.02 }));
 
       const sx = Math.sign(data.pos[0]);
       const sy = Math.sign(data.pos[1]);
@@ -616,16 +514,7 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
       blockStates.push(st);
     });
 
-    // Signature glossy blue melting paint crown across the cube seams!
-    const liquidCrown = buildLiquidCrown(track);
-    cluster.add(liquidCrown);
-
-    // Floating glossy yellow/cyan micro-accents
-    const floatingDrops = [];
-    liquidCrown.traverse((obj) => {
-      if (obj.userData?.isFloatingDrop) floatingDrops.push(obj);
-    });
-
+    // Subtle dark studio interior core shadows inside the seams (no paint drips!)
     const shadowTex = track(createContactShadowTexture());
     const shadowPlane = new THREE.Mesh(
       track(new THREE.PlaneGeometry(4.6, 4.6)),
@@ -634,7 +523,7 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
           map: shadowTex,
           transparent: true,
           depthWrite: false,
-          opacity: 0.85,
+          opacity: 0.95,
         })
       )
     );
@@ -643,7 +532,6 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
     scene.add(shadowPlane);
 
     if (!prefersReducedMotion) {
-      gsap.to(assemblyState, { t: 1, duration: 1.15, ease: 'power3.out' });
       blockStates.forEach((st, i) => {
         gsap.to(st, {
           assemblyOffset: 0,
@@ -761,16 +649,6 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
       cluster.position.y = floatY - 0.08;
       cluster.scale.setScalar(baseScale);
 
-      // Liquid crown smoothly lifts/fades gently when blocks separate on scroll or load
-      const crownVisibility = Math.max(0, assemblyState.t * (1 - explode * 1.15));
-      liquidCrown.scale.setScalar(0.92 + crownVisibility * 0.08);
-      liquidCrown.position.y = (1 - crownVisibility) * 0.85 + explode * 0.65;
-      liquidCrown.visible = crownVisibility > 0.04;
-
-      floatingDrops.forEach((drop) => {
-        drop.position.y = drop.userData.baseY + Math.sin(elapsed * 2.1) * 0.09;
-      });
-
       if (!drag.active && pointerNDC.x > -2) {
         raycaster.setFromCamera(pointerNDC, camera);
         const hits = raycaster.intersectObjects(blockMeshes, false);
@@ -844,7 +722,7 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
         ref={containerRef}
         className="w-full h-[390px] sm:h-[470px] lg:h-[540px] xl:h-[600px] cursor-grab active:cursor-grabbing select-none"
         role="img"
-        aria-label="Interactive 3D modular Digital Services Cube with glossy blue liquid crown. Drag to rotate, click any block to explore its service."
+        aria-label="Interactive 3D modular Digital Services Cube. Drag to rotate, click any block to explore its service."
       />
       <div className="h-9 flex items-center justify-center -mt-3 relative z-20">
         {hoveredBlock ? (
