@@ -32,6 +32,7 @@ import { BRAND } from '../utils/brandConstants';
 import { API_URL } from '../utils/api';
 import { PACKAGES_CATALOG } from '../utils/packagesCatalog';
 import { getDeliverableIcon } from '../utils/featureIconHelper';
+import PackagePdfLeadModal from '../components/packages/PackagePdfLeadModal';
 import {
   getOrganizationSchema,
   getPackageSchema,
@@ -51,7 +52,7 @@ export default function PackageDetailPage() {
     PACKAGES_CATALOG[0];
 
   const [pkg, setPkg] = useState(catalogMatch);
-  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [pdfModalOpen, setPdfModalOpen] = useState(false);
 
   // Enquiry Form State
   const [enquiryForm, setEnquiryForm] = useState({
@@ -104,37 +105,10 @@ export default function PackageDetailPage() {
     };
   }, [slug, trackEvent]);
 
-  // Handle PDF Download
-  const handleDownloadPdf = async () => {
-    setDownloadingPdf(true);
-    try {
-      trackEvent?.('package_pdf_download', { slug: pkg.slug, name: pkg.name });
-      const res = await fetch(`${API_URL}/packages/${slug}/pdf`);
-      if (res.ok) {
-        const blob = await res.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `DigiBuddy4U_${pkg.name}_Package.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-        setDownloadingPdf(false);
-        return;
-      }
-    } catch {
-      // Fallback below
-    }
-    setDownloadingPdf(false);
-
-    // Instant WhatsApp brochure dispatch fallback
-    const phone = settings?.phone || BRAND.phone;
-    const cleanPhone = phone.replace(/\D/g, '');
-    const text = encodeURIComponent(
-      `Hi DigiBuddy4U! Please send me the official PDF brochure and scope for the ${pkg.name} Package (${pkg.priceDisplay}).`
-    );
-    window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
+  // Handle PDF Download — Collect Business Name & WhatsApp Number first
+  const handleDownloadPdf = () => {
+    trackEvent?.('package_pdf_download', { slug: pkg.slug, name: pkg.name });
+    setPdfModalOpen(true);
   };
 
   // Handle Enquiry Submit — Always send directly to WhatsApp
@@ -245,11 +219,10 @@ export default function PackageDetailPage() {
               <button
                 type="button"
                 onClick={handleDownloadPdf}
-                disabled={downloadingPdf}
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary text-white font-heading font-bold text-sm hover:bg-primary-hover transition-colors shadow-md w-full sm:w-auto text-center"
               >
                 <Download className="w-4 h-4" />
-                <span>{downloadingPdf ? 'Generating PDF...' : 'Download Official PDF'}</span>
+                <span>Download Official PDF</span>
               </button>
 
               <a
@@ -709,6 +682,13 @@ export default function PackageDetailPage() {
           )}
         </section>
       </div>
+
+      {/* Package PDF Lead Collection Modal */}
+      <PackagePdfLeadModal
+        isOpen={pdfModalOpen}
+        onClose={() => setPdfModalOpen(false)}
+        pkg={pkg}
+      />
     </>
   );
 }

@@ -25,6 +25,7 @@ import AddonsSection from '../components/addons/AddonsSection';
 import PackageEnquiryChoiceModal from '../components/packages/PackageEnquiryChoiceModal';
 import PackageComparisonModal from '../components/packages/PackageComparisonModal';
 import PackageVisualDetailModal from '../components/packages/PackageVisualDetailModal';
+import PackagePdfLeadModal from '../components/packages/PackagePdfLeadModal';
 import {
   getOrganizationSchema,
   getBreadcrumbSchema,
@@ -36,6 +37,7 @@ export default function PackagesPage() {
   const [enquiryModalPkg, setEnquiryModalPkg] = useState(null);
   const [detailModalPkg, setDetailModalPkg] = useState(null);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [pdfModalPkg, setPdfModalPkg] = useState(null);
   const navigate = useNavigate();
 
   const { trackEvent } = useCustomerAuth();
@@ -75,26 +77,9 @@ export default function PackagesPage() {
     openDrawer();
   };
 
-  const handleDownloadPdf = async (pkg) => {
+  const handleDownloadPdf = (pkg) => {
     trackEvent?.('package_page_pdf_download_click', { slug: pkg.slug, name: pkg.name });
-    try {
-      const res = await fetch(`${API_URL}/packages/${pkg.slug}/pdf`);
-      if (res.ok) {
-        const blob = await res.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `DigiBuddy4U_${pkg.name}_Package.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-        return;
-      }
-    } catch {
-      // Fallback straight to detail page
-    }
-    navigate(`/packages/${pkg.slug}`);
+    setPdfModalPkg(pkg);
   };
 
   // Order cleanly: Digital Foundation (One-Time), Foundation (Monthly), Expansion (Popular), Ultimate (Campaign)
@@ -355,6 +340,13 @@ export default function PackagesPage() {
         isOpen={Boolean(enquiryModalPkg)}
         onClose={() => setEnquiryModalPkg(null)}
         pkg={enquiryModalPkg}
+      />
+
+      {/* Package PDF Lead Collection Modal */}
+      <PackagePdfLeadModal
+        isOpen={Boolean(pdfModalPkg)}
+        onClose={() => setPdfModalPkg(null)}
+        pkg={pdfModalPkg}
       />
     </div>
   );

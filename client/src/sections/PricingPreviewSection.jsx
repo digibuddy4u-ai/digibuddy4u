@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import PackageEnquiryChoiceModal from '../components/packages/PackageEnquiryChoiceModal';
+import PackagePdfLeadModal from '../components/packages/PackagePdfLeadModal';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { API_URL } from '../utils/api';
 import { PACKAGES_CATALOG } from '../utils/packagesCatalog';
@@ -217,6 +218,7 @@ function TiltPackageCard({
 export default function PricingPreviewSection() {
   const [packages, setPackages] = useState(PACKAGES_CATALOG);
   const [enquiryModalPkg, setEnquiryModalPkg] = useState(null);
+  const [pdfModalPkg, setPdfModalPkg] = useState(null);
   const navigate = useNavigate();
   const { trackEvent } = useCustomerAuth();
 
@@ -258,27 +260,10 @@ export default function PricingPreviewSection() {
     navigate(`/packages/${pkg.slug}`);
   };
 
-  const handleDownloadPdf = async (pkg, e) => {
+  const handleDownloadPdf = (pkg, e) => {
     e?.stopPropagation();
     trackEvent?.('package_pdf_download_click', { slug: pkg.slug, name: pkg.name });
-    try {
-      const res = await fetch(`${API_URL}/packages/${pkg.slug}/pdf`);
-      if (res.ok) {
-        const blob = await res.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `DigiBuddy4U_${pkg.name}_Package.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-        return;
-      }
-    } catch {
-      // Fallback to enquiry modal
-    }
-    handleEnquire(pkg);
+    setPdfModalPkg(pkg);
   };
 
   const orderedRetainers = ['starter', 'growth', 'premium']
@@ -399,6 +384,13 @@ export default function PricingPreviewSection() {
         isOpen={Boolean(enquiryModalPkg)}
         onClose={() => setEnquiryModalPkg(null)}
         pkg={enquiryModalPkg}
+      />
+
+      {/* Package PDF Lead Collection Modal */}
+      <PackagePdfLeadModal
+        isOpen={Boolean(pdfModalPkg)}
+        onClose={() => setPdfModalPkg(null)}
+        pkg={pdfModalPkg}
       />
     </section>
   );
