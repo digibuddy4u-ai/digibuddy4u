@@ -168,7 +168,7 @@ export default function AboutPage() {
       </div>
 
       {/* 2. Hero Section: Clean White Luxury Canvas with Soft Glowing Ambient Lights */}
-      <section className="bg-white text-navy-950 py-14 sm:py-20 lg:py-24 relative overflow-hidden border-b border-slate-100">
+      <section className="bg-white text-navy-950 py-9 sm:py-11 lg:py-14 relative overflow-hidden border-b border-slate-100">
         {/* Soft Radial Ambient Lights (Subtle, Clean & Bright) */}
         <div className="absolute top-0 right-10 w-[450px] h-[450px] bg-primary/[0.04] rounded-full blur-[90px] pointer-events-none" />
         <div className="absolute top-1/3 left-10 w-[400px] h-[400px] bg-cyan-accent/[0.05] rounded-full blur-[80px] pointer-events-none" />
@@ -301,7 +301,7 @@ export default function AboutPage() {
       </section>
 
       {/* 4. Interactive "Vendor vs. Buddy" Philosophy Comparison */}
-      <section className="py-14 sm:py-20 lg:py-24 bg-surface-light border-b border-slate-200/80">
+      <section className="py-9 sm:py-11 lg:py-14 bg-surface-light border-b border-slate-200/80">
         <div className="site-container max-w-6xl">
           <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
             <Badge variant="blue" size="md" className="mb-3">
@@ -462,7 +462,7 @@ export default function AboutPage() {
       </section>
 
       {/* 5. Interactive "Our 4 Core Growth Engines" (Tabs & Live Interactive Showcase) */}
-      <section className="py-14 sm:py-20 lg:py-24 bg-white border-b border-slate-100 relative overflow-hidden">
+      <section className="py-9 sm:py-11 lg:py-14 bg-white border-b border-slate-100 relative overflow-hidden">
         <div className="site-container max-w-6xl">
           <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
             <Badge variant="blue" size="md" className="mb-3">
@@ -597,7 +597,7 @@ export default function AboutPage() {
       </section>
 
       {/* 6. Real Client Spotlight: RotiWala (The Proof of The Buddy Model) */}
-      <section className="py-14 sm:py-20 lg:py-24 bg-surface-light border-b border-slate-200/80">
+      <section className="py-9 sm:py-11 lg:py-14 bg-surface-light border-b border-slate-200/80">
         <div className="site-container max-w-6xl">
           <div className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-10 lg:p-12 shadow-card-soft">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -699,7 +699,7 @@ export default function AboutPage() {
       </section>
 
       {/* 7. The 4-Step Production Rhythm Roadmap */}
-      <section className="py-14 sm:py-20 lg:py-24 bg-white border-b border-slate-100">
+      <section className="py-9 sm:py-11 lg:py-14 bg-white border-b border-slate-100">
         <div className="site-container max-w-6xl">
           <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
             <Badge variant="blue" size="md" className="mb-3">
@@ -762,7 +762,7 @@ export default function AboutPage() {
       </section>
 
       {/* 8. Our Core Values / Working Code Bento */}
-      <section className="py-14 sm:py-20 lg:py-24 bg-surface-light border-b border-slate-200/80">
+      <section className="py-9 sm:py-11 lg:py-14 bg-surface-light border-b border-slate-200/80">
         <div className="site-container max-w-6xl">
           <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
             <Badge variant="blue" size="md" className="mb-3">
@@ -818,7 +818,7 @@ export default function AboutPage() {
       </section>
 
       {/* 9. Bottom High-Impact CTA Banner (Pure White Luxury Card with Glowing Accents) */}
-      <section className="py-14 sm:py-20 lg:py-24 bg-white relative overflow-hidden">
+      <section className="py-9 sm:py-11 lg:py-14 bg-white relative overflow-hidden">
         {/* Soft Ambient Radiance */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl h-72 bg-gradient-to-r from-primary/10 via-cyan-accent/10 to-accent-yellow/10 rounded-full blur-[100px] pointer-events-none" />
 

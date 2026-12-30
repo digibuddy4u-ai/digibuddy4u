@@ -16,7 +16,7 @@ export default function SectionHeader({
 
   return (
     <div
-      className={`max-w-4xl xl:max-w-5xl ${isCentered ? 'mx-auto text-center' : 'text-left'} mb-8 sm:mb-10 md:mb-12 ${className}`}
+      className={`max-w-4xl xl:max-w-5xl ${isCentered ? 'mx-auto text-center' : 'text-left'} mb-6 sm:mb-7 md:mb-8 ${className}`}
     >
       <h2
         className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.2] font-heading break-words ${

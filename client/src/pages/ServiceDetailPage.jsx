@@ -347,12 +347,12 @@ export default function ServiceDetailPage() {
       />
 
       {/* ============================================================
-          1. EDITORIAL HERO WITH SERVICE-SPECIFIC INTERACTIVE 3D VISUAL
+          1. COMPACT EDITORIAL HERO WITH INTERACTIVE 3D VISUAL
          ============================================================ */}
-      <section className="relative bg-white pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24 border-b border-slate-100 overflow-x-clip">
+      <section className="relative bg-white pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pt-10 lg:pb-14 border-b border-slate-100 overflow-x-clip">
         <div className="site-container">
           {/* Breadcrumb */}
-          <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-xs font-medium text-content-muted">
+          <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-xs font-medium text-content-muted">
             <Link to="/" className="hover:text-primary transition-colors">
               Home
             </Link>
@@ -364,13 +364,13 @@ export default function ServiceDetailPage() {
             <span className="text-navy-900 font-semibold">{division.label}</span>
           </nav>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 xl:gap-14 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             {/* Left Copy Column */}
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-6 space-y-6"
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6 space-y-4 sm:space-y-5"
             >
               <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.2em] text-primary">
                 <span className="inline-flex items-center gap-1" aria-hidden="true">
@@ -380,29 +380,29 @@ export default function ServiceDetailPage() {
                 <span>{division.label}</span>
               </div>
 
-              <h1 className="font-heading font-extrabold text-navy-900 tracking-[-0.04em] leading-[1.06] text-4xl sm:text-5xl lg:text-[3.4rem] xl:text-[4rem]">
+              <h1 className="font-heading font-extrabold text-navy-900 tracking-[-0.04em] leading-[1.06] text-3xl sm:text-4xl lg:text-[2.95rem] xl:text-[3.4rem]">
                 <span>{service.title}</span>
                 <span className="text-accent-yellow">.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-content-muted leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-base text-content-muted leading-relaxed max-w-xl">
                 {service.shortDescription}
               </p>
 
               {service.highlight && (
-                <p className="text-sm font-semibold text-navy-900 border-l-2 border-accent-yellow pl-4 max-w-lg">
+                <p className="text-xs sm:text-sm font-semibold text-navy-900 border-l-2 border-accent-yellow pl-3.5 max-w-lg">
                   {service.highlight}
                 </p>
               )}
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={scrollToEnquiry}
-                  className="group inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full bg-navy-900 hover:bg-primary text-white font-heading font-bold text-sm sm:text-base transition-all duration-300 shadow-[0_12px_30px_-12px_rgba(7,26,56,0.45)]"
+                  className="group inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-navy-900 hover:bg-primary text-white font-heading font-bold text-sm transition-all duration-300 shadow-[0_10px_24px_-10px_rgba(7,26,56,0.4)]"
                 >
                   <span>Start a Project</span>
-                  <span className="w-9 h-9 rounded-full bg-accent-yellow text-navy-950 flex items-center justify-center transition-transform duration-300 group-hover:rotate-[-45deg]">
+                  <span className="w-8 h-8 rounded-full bg-accent-yellow text-navy-950 flex items-center justify-center transition-transform duration-300 group-hover:rotate-[-45deg]">
                     <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
                   </span>
                 </button>
@@ -411,19 +411,19 @@ export default function ServiceDetailPage() {
                   href={serviceWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white hover:bg-emerald-50 border border-slate-200 hover:border-[#25D366]/50 text-navy-900 hover:text-[#1DA851] text-sm font-semibold transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white hover:bg-emerald-50 border border-slate-200 hover:border-[#25D366]/50 text-navy-900 hover:text-[#1DA851] text-sm font-semibold transition-all"
                 >
                   <MessageCircle className="w-4 h-4 text-[#25D366] fill-current" />
-                  <span>WhatsApp Consultation</span>
+                  <span>WhatsApp</span>
                 </a>
               </div>
             </motion.div>
 
             {/* Right Interactive 3D Visual */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.75, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-6"
             >
               <ServiceHeroVisual visualType={enhancement.visualType} />
@@ -433,44 +433,45 @@ export default function ServiceDetailPage() {
       </section>
 
       {/* ============================================================
-          2. VISUAL STORYTELLING & BUSINESS BENEFITS (Hairline Editorial)
+          2. STORY & BUSINESS BENEFITS — COMPACT 2×2 SIDE-BY-SIDE
          ============================================================ */}
-      <section className="py-16 sm:py-24 bg-white border-b border-slate-100">
+      <section className="py-10 sm:py-12 lg:py-14 bg-white border-b border-slate-100">
         <div className="site-container">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-5">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-5 space-y-3.5">
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block">
                 Why It Matters
               </span>
-              <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] leading-[1.12] text-3xl sm:text-4xl xl:text-[2.75rem]">
+              <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] leading-[1.12] text-2xl sm:text-3xl xl:text-[2.3rem]">
                 {enhancement.storyTitle}
               </h2>
-              <p className="text-base text-content-muted leading-relaxed">
+              <p className="text-sm sm:text-[15px] text-content-muted leading-relaxed">
                 {enhancement.storyBody}
               </p>
             </div>
 
-            <div className="lg:col-span-7 border-t border-slate-200/90">
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               {enhancement.benefits.map((benefit, idx) => (
                 <motion.div
                   key={benefit.title}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.3 }}
-                  transition={{ duration: 0.5, delay: idx * 0.06 }}
-                  className="py-7 sm:py-8 border-b border-slate-200/90 grid grid-cols-1 sm:grid-cols-[72px_1fr] gap-3 sm:gap-6 items-start group"
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.4, delay: idx * 0.04 }}
+                  className="p-5 rounded-2xl border border-slate-200/80 hover:border-primary/35 bg-surface-light/40 hover:bg-white transition-all group"
                 >
-                  <span className="font-heading font-black text-2xl sm:text-3xl text-slate-200 group-hover:text-primary transition-colors tabular-nums">
-                    0{idx + 1}
-                  </span>
-                  <div>
-                    <h3 className="font-heading font-bold text-xl text-navy-900 group-hover:text-primary transition-colors">
-                      {benefit.title}
-                    </h3>
-                    <p className="mt-2 text-[15px] text-content-muted leading-relaxed">
-                      {benefit.desc}
-                    </p>
+                  <div className="flex items-center gap-2.5 mb-2">
+                    <span className="font-heading font-black text-base text-primary tabular-nums">
+                      0{idx + 1}
+                    </span>
+                    <span className="w-4 h-[2px] rounded-full bg-accent-yellow" aria-hidden="true" />
                   </div>
+                  <h3 className="font-heading font-bold text-base text-navy-900 group-hover:text-primary transition-colors">
+                    {benefit.title}
+                  </h3>
+                  <p className="mt-1.5 text-xs sm:text-[13.5px] text-content-muted leading-relaxed">
+                    {benefit.desc}
+                  </p>
                 </motion.div>
               ))}
             </div>
@@ -479,47 +480,47 @@ export default function ServiceDetailPage() {
       </section>
 
       {/* ============================================================
-          3. SUB-SERVICES ANIMATED GRID (All Existing Sub-Services Preserved)
+          3. SUB-SERVICES COMPACT GRID (All Existing Sub-Services Preserved)
          ============================================================ */}
       {subServices.length > 0 && (
-        <section className="py-16 sm:py-24 bg-surface-light/60 border-b border-slate-100">
+        <section className="py-10 sm:py-12 lg:py-14 bg-surface-light/60 border-b border-slate-100">
           <div className="site-container">
-            <div className="max-w-3xl mb-12 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block">
-                Capabilities Included
-              </span>
-              <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] text-3xl sm:text-4xl lg:text-5xl">
-                Everything Inside <span className="text-primary">{service.title.split('&')[0].trim()}</span>
-              </h2>
-              <p className="text-base text-content-muted">
-                Practical modules tailored to your goals—pick exactly what your brand needs now and scale anytime.
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block">
+                  Capabilities Included
+                </span>
+                <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] text-2xl sm:text-3xl mt-1">
+                  Everything Inside <span className="text-primary">{service.title.split('&')[0].trim()}</span>
+                </h2>
+              </div>
+              <p className="text-xs sm:text-sm text-content-muted max-w-sm">
+                Pick the exact modules your brand needs now and scale smoothly anytime.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
               {subServices.map((sub, idx) => (
                 <motion.div
                   key={sub.slug || sub.name || idx}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.45, delay: (idx % 3) * 0.06 }}
-                  whileHover={{ y: -4 }}
-                  className="p-6 sm:p-7 rounded-3xl bg-white border border-slate-200/85 hover:border-primary/40 shadow-[0_6px_24px_-12px_rgba(7,26,56,0.08)] hover:shadow-[0_18px_38px_-14px_rgba(8,102,245,0.16)] transition-all flex flex-col justify-between gap-5"
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.35, delay: (idx % 3) * 0.04 }}
+                  className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/85 hover:border-primary/40 shadow-2xs hover:shadow-card-soft transition-all"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold font-mono text-primary bg-primary-light px-2.5 py-1 rounded-full">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span className="w-2 h-2 rounded-full bg-accent-yellow" aria-hidden="true" />
+                  <div className="flex items-start gap-3">
+                    <span className="text-[11px] font-bold font-mono text-primary bg-primary-light px-2 py-0.5 rounded-full flex-shrink-0 mt-0.5">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-heading font-bold text-[15px] text-navy-900 leading-snug">
+                        {sub.name}
+                      </h3>
+                      <p className="mt-1 text-xs sm:text-[13px] text-content-muted leading-relaxed">
+                        {sub.shortDescription}
+                      </p>
                     </div>
-                    <h3 className="font-heading font-bold text-lg text-navy-900 leading-snug">
-                      {sub.name}
-                    </h3>
-                    <p className="text-sm text-content-muted leading-relaxed">
-                      {sub.shortDescription}
-                    </p>
                   </div>
                 </motion.div>
               ))}
@@ -529,31 +530,31 @@ export default function ServiceDetailPage() {
       )}
 
       {/* ============================================================
-          4. SCROLL-ANIMATED EXECUTION ROADMAP (GSAP ScrollTrigger)
+          4. COMPACT SCROLL-ANIMATED EXECUTION ROADMAP
          ============================================================ */}
-      <section className="py-16 sm:py-24 bg-white border-b border-slate-100">
+      <section className="py-10 sm:py-12 lg:py-14 bg-white border-b border-slate-100">
         <div className="site-container">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-            <div className="max-w-2xl space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
+            <div>
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block">
                 Execution Process
               </span>
-              <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] text-3xl sm:text-4xl lg:text-5xl">
+              <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] text-2xl sm:text-3xl mt-1">
                 How We Deliver <span className="text-primary">Step by Step</span>
               </h2>
             </div>
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 text-sm font-bold text-navy-900 hover:text-primary transition-colors group"
+            <button
+              type="button"
+              onClick={scrollToEnquiry}
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:underline"
             >
-              <span>Book a Discovery Call</span>
-              <ArrowRight className="w-4 h-4 text-primary transition-transform group-hover:translate-x-1" />
-            </Link>
+              <span>Request Consultation</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
 
           <div ref={roadmapRef} className="relative">
-            {/* Horizontal scrubbed progress bar on desktop */}
-            <div className="hidden lg:block relative h-[2px] bg-slate-200 rounded-full mb-10">
+            <div className="hidden lg:block relative h-[2px] bg-slate-200 rounded-full mb-6">
               <div
                 ref={roadmapLineRef}
                 className="absolute inset-0 origin-left bg-gradient-to-r from-primary via-cyan-accent to-accent-yellow rounded-full"
@@ -561,20 +562,20 @@ export default function ServiceDetailPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
               {enhancement.roadmap.map((item) => (
                 <div
                   key={item.step}
                   data-roadmap-step
-                  className="pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-200 space-y-3"
+                  className="pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-200 space-y-1.5"
                 >
-                  <span className="font-heading font-black text-4xl text-primary/90 tabular-nums block">
+                  <span className="font-heading font-black text-2xl sm:text-3xl text-primary tabular-nums block">
                     {item.step}
                   </span>
-                  <h3 className="font-heading font-bold text-xl text-navy-900">
+                  <h3 className="font-heading font-bold text-base sm:text-lg text-navy-900">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-content-muted leading-relaxed">
+                  <p className="text-xs sm:text-[13px] text-content-muted leading-relaxed">
                     {item.desc}
                   </p>
                 </div>
@@ -585,98 +586,87 @@ export default function ServiceDetailPage() {
       </section>
 
       {/* ============================================================
-          5. REAL CLIENT WORK & CASE STUDIES (Strictly Verified Projects)
+          5. REAL CLIENT WORK + RELEVANT PACKAGES (Compact Stacked Flow)
          ============================================================ */}
       {relatedProjects.length > 0 && (
-        <section className="py-16 sm:py-24 bg-surface-light/60 border-b border-slate-100">
+        <section className="py-10 sm:py-12 lg:py-14 bg-surface-light/60 border-b border-slate-100">
           <div className="site-container">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-              <div className="space-y-2.5 max-w-2xl">
+            <div className="flex flex-wrap items-end justify-between gap-3 mb-7">
+              <div>
                 <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block">
                   Real Client Work
                 </span>
-                <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] text-3xl sm:text-4xl">
+                <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] text-2xl sm:text-3xl mt-1">
                   Active Brand Engagements
                 </h2>
               </div>
               <Link
                 to="/portfolio"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-primary hover:underline"
               >
                 <span>View Full Portfolio</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               {relatedProjects.map((project) => (
                 <div
                   key={project.id}
-                  className="rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-[0_6px_24px_-12px_rgba(7,26,56,0.08)] hover:shadow-[0_18px_36px_-14px_rgba(7,26,56,0.14)] transition-all"
+                  className="rounded-2xl bg-white border border-slate-200/90 p-5 flex flex-col justify-between gap-4 shadow-2xs hover:shadow-card-soft transition-all"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3.5">
-                      <div className="w-12 h-12 rounded-2xl bg-surface-light border border-slate-200 p-1.5 flex items-center justify-center flex-shrink-0">
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-surface-light border border-slate-200 p-1 flex items-center justify-center flex-shrink-0">
                         <img
                           src={project.logo}
                           alt={project.client}
-                          className="w-full h-full object-contain rounded-xl"
+                          className="w-full h-full object-contain rounded-lg"
                         />
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-heading font-bold text-base text-navy-900 truncate">
+                        <h3 className="font-heading font-bold text-sm text-navy-900 truncate">
                           {project.client}
                         </h3>
-                        <p className="text-xs text-content-muted truncate">
+                        <p className="text-[11px] text-content-muted truncate">
                           {project.industry}
                         </p>
                       </div>
                     </div>
 
-                    <p className="text-sm text-content-muted leading-relaxed">
+                    <p className="text-xs sm:text-[13px] text-content-muted leading-relaxed line-clamp-3">
                       {project.overview}
                     </p>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.services.slice(0, 3).map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-2.5 py-1 rounded-full bg-surface-light border border-slate-200/80 text-[11px] font-semibold text-navy-900"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                     {project.instagramUrl ? (
                       <a
                         href={project.instagramUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
                       >
-                        <span>View Instagram</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Instagram</span>
+                        <ExternalLink className="w-3 h-3" />
                       </a>
                     ) : project.googleBusinessUrl ? (
                       <a
                         href={project.googleBusinessUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
                       >
-                        <span>Google Business Profile</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Google Profile</span>
+                        <ExternalLink className="w-3 h-3" />
                       </a>
                     ) : (
                       <Link
                         to="/portfolio"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
                       >
-                        <span>Explore Project</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <span>Explore</span>
+                        <ArrowRight className="w-3 h-3" />
                       </Link>
                     )}
 
@@ -687,206 +677,160 @@ export default function ServiceDetailPage() {
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-      )}
 
-      {/* ============================================================
-          6. RECOMMENDED PACKAGES (Approved Real Pricing Only)
-         ============================================================ */}
-      {recommendedPackages.length > 0 && (
-        <section className="py-16 sm:py-24 bg-white border-b border-slate-100">
-          <div className="site-container">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-              <div className="space-y-2.5 max-w-2xl">
-                <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block">
-                  Transparent Pricing
-                </span>
-                <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] text-3xl sm:text-4xl">
-                  Relevant Growth Packages
-                </h2>
-              </div>
-              <Link
-                to="/packages"
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"
-              >
-                <span>Compare All Packages</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+            {recommendedPackages.length > 0 && (
+              <div className="mt-10 pt-8 border-t border-slate-200/80">
+                <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
+                  <h3 className="font-heading font-bold text-xl text-navy-900">
+                    Relevant Packages
+                  </h3>
+                  <Link
+                    to="/packages"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                  >
+                    <span>Compare All Packages</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {recommendedPackages.map((pkg) => (
-                <Link
-                  key={pkg.slug}
-                  to={`/packages/${pkg.slug}`}
-                  className="group p-7 rounded-3xl bg-white border border-slate-200/90 hover:border-primary shadow-[0_6px_24px_-12px_rgba(7,26,56,0.08)] hover:shadow-[0_20px_42px_-14px_rgba(8,102,245,0.18)] transition-all flex flex-col justify-between gap-6"
-                >
-                  <div className="space-y-3">
-                    <span className="inline-block text-[11px] font-bold uppercase tracking-[0.16em] text-primary bg-primary-light px-3 py-1 rounded-full">
-                      {pkg.badge || 'Package'}
-                    </span>
-                    <h3 className="font-heading font-bold text-xl text-navy-900 group-hover:text-primary transition-colors">
-                      {pkg.name}
-                    </h3>
-                    <div className="font-heading font-extrabold text-2xl sm:text-3xl text-navy-900 tracking-tight">
-                      {pkg.priceLabel || pkg.priceDisplay}
-                    </div>
-                  </div>
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-primary">
-                    <span>View Deliverables</span>
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ============================================================
-          7. FREQUENTLY ASKED QUESTIONS (Smooth Framer Motion Accordion)
-         ============================================================ */}
-      {faqs && faqs.length > 0 && (
-        <section className="py-16 sm:py-24 bg-surface-light/60 border-b border-slate-100">
-          <div className="site-container max-w-4xl">
-            <div className="text-center mb-12 space-y-2.5">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block">
-                Common Questions
-              </span>
-              <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] text-3xl sm:text-4xl">
-                Frequently Asked Questions
-              </h2>
-            </div>
-
-            <div className="border-t border-slate-200/90">
-              {faqs.map((faq, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <div key={idx} className="border-b border-slate-200/90">
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                      aria-expanded={isOpen}
-                      className="w-full py-5 sm:py-6 flex items-center justify-between gap-4 text-left"
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {recommendedPackages.map((pkg) => (
+                    <Link
+                      key={pkg.slug}
+                      to={`/packages/${pkg.slug}`}
+                      className="group p-5 rounded-2xl bg-white border border-slate-200/90 hover:border-primary flex items-center justify-between gap-4 transition-all"
                     >
-                      <span className="font-heading font-bold text-base sm:text-lg text-navy-900">
-                        {faq.question}
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                          {pkg.badge || 'Package'}
+                        </span>
+                        <div className="font-heading font-bold text-base text-navy-900 group-hover:text-primary transition-colors truncate">
+                          {pkg.name}
+                        </div>
+                        <div className="font-heading font-extrabold text-lg text-navy-900 mt-0.5">
+                          {pkg.priceLabel || pkg.priceDisplay}
+                        </div>
+                      </div>
+                      <span className="w-9 h-9 rounded-full bg-primary-light text-primary group-hover:bg-primary group-hover:text-white flex items-center justify-center flex-shrink-0 transition-colors">
+                        <ArrowRight className="w-4 h-4" />
                       </span>
-                      <ChevronDown
-                        className={`w-5 h-5 flex-shrink-0 transition-transform duration-300 ${
-                          isOpen ? 'rotate-180 text-primary' : 'text-slate-400'
-                        }`}
-                      />
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.25, ease: 'easeOut' }}
-                          className="overflow-hidden"
-                        >
-                          <p className="pb-6 text-[15px] text-content-muted leading-relaxed max-w-3xl">
-                            {faq.answer}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}
 
       {/* ============================================================
-          8. CONSULTATION CTA & PRESERVED WHATSAPP ENQUIRY FORM
+          6. FAQs + SINGLE CONSULTATION CTA / ENQUIRY (Side-by-Side!)
          ============================================================ */}
       <section
         id="service-enquiry"
-        className="py-16 sm:py-24 bg-white scroll-mt-24"
+        className="py-10 sm:py-12 lg:py-14 bg-white scroll-mt-24"
       >
         <div className="site-container">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-            {/* Left Direct Contact Block */}
-            <div className="lg:col-span-5 space-y-6">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block">
-                Start a Conversation
-              </span>
-              <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] leading-[1.1] text-3xl sm:text-4xl">
-                Ready to Grow with{' '}
-                <span className="text-primary">{service.title.split('&')[0].trim()}</span>
-                <span className="text-accent-yellow">?</span>
-              </h2>
-              <p className="text-base text-content-muted leading-relaxed">
-                Share your goals and we&apos;ll send back a clear, practical roadmap—no pressure, no corporate fluff.
-              </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            {/* Left: Compact FAQ Accordion + Direct Contact */}
+            <div className="lg:col-span-6 space-y-6">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block">
+                  Quick Answers
+                </span>
+                <h2 className="font-heading font-extrabold text-navy-900 tracking-[-0.03em] text-2xl sm:text-3xl mt-1">
+                  Frequently Asked Questions
+                </h2>
+              </div>
 
-              <div className="pt-2 space-y-3.5 text-sm">
-                <a
-                  href={serviceWhatsAppUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 text-[#1DA851] font-semibold hover:underline"
-                >
-                  <span className="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center flex-shrink-0">
-                    <MessageCircle className="w-4 h-4 text-[#25D366] fill-current" />
-                  </span>
-                  <span>Chat on WhatsApp ({settings.phone || BRAND.phone})</span>
-                </a>
+              {faqs && faqs.length > 0 && (
+                <div className="border-t border-slate-200/90">
+                  {faqs.map((faq, idx) => {
+                    const isOpen = openFaq === idx;
+                    return (
+                      <div key={idx} className="border-b border-slate-200/90">
+                        <button
+                          type="button"
+                          onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                          aria-expanded={isOpen}
+                          className="w-full py-3.5 flex items-center justify-between gap-3 text-left"
+                        >
+                          <span className="font-heading font-bold text-sm sm:text-[15px] text-navy-900">
+                            {faq.question}
+                          </span>
+                          <ChevronDown
+                            className={`w-4 h-4 flex-shrink-0 transition-transform duration-250 ${
+                              isOpen ? 'rotate-180 text-primary' : 'text-slate-400'
+                            }`}
+                          />
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {isOpen && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: 'auto', opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.22, ease: 'easeOut' }}
+                              className="overflow-hidden"
+                            >
+                              <p className="pb-4 text-xs sm:text-sm text-content-muted leading-relaxed">
+                                {faq.answer}
+                              </p>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
                 <a
                   href={`tel:${settings.phone || BRAND.phone}`}
-                  className="flex items-center gap-3 text-navy-900 font-medium hover:text-primary transition-colors"
+                  className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-light border border-slate-200/80 text-navy-900 font-semibold hover:border-primary/40 transition-colors"
                 >
-                  <span className="w-10 h-10 rounded-full bg-surface-light border border-slate-200 flex items-center justify-center flex-shrink-0">
-                    <Phone className="w-4 h-4 text-primary" />
-                  </span>
+                  <Phone className="w-4 h-4 text-primary flex-shrink-0" />
                   <span>{settings.phone || BRAND.phone}</span>
                 </a>
                 <a
                   href={`mailto:${settings.email || BRAND.email}`}
-                  className="flex items-center gap-3 text-navy-900 font-medium hover:text-primary transition-colors"
+                  className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-light border border-slate-200/80 text-navy-900 font-semibold hover:border-primary/40 transition-colors truncate"
                 >
-                  <span className="w-10 h-10 rounded-full bg-surface-light border border-slate-200 flex items-center justify-center flex-shrink-0">
-                    <Mail className="w-4 h-4 text-primary" />
-                  </span>
-                  <span>{settings.email || BRAND.email}</span>
+                  <Mail className="w-4 h-4 text-primary flex-shrink-0" />
+                  <span className="truncate">{settings.email || BRAND.email}</span>
                 </a>
-                <Link
-                  to="/contact#location-map"
-                  className="flex items-start gap-3 text-content-muted hover:text-primary transition-colors"
-                >
-                  <span className="w-10 h-10 rounded-full bg-surface-light border border-slate-200 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <MapPin className="w-4 h-4 text-primary" />
-                  </span>
-                  <span className="leading-snug pt-2 text-[13px]">{displayAddress}</span>
-                </Link>
               </div>
+
+              <Link
+                to="/contact#location-map"
+                className="flex items-start gap-2 text-xs text-content-muted hover:text-primary transition-colors"
+              >
+                <MapPin className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" />
+                <span>{displayAddress}</span>
+              </Link>
             </div>
 
-            {/* Right WhatsApp-Connected Enquiry Form */}
-            <div className="lg:col-span-7">
-              <div className="rounded-3xl bg-surface-light/70 border border-slate-200/90 p-6 sm:p-8 lg:p-10">
+            {/* Right: Single Clear WhatsApp Consultation Form */}
+            <div className="lg:col-span-6">
+              <div className="rounded-3xl bg-surface-light/70 border border-slate-200/90 p-5 sm:p-6 lg:p-7">
                 {submitSuccess ? (
-                  <div className="py-10 text-center space-y-5">
-                    <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
-                      <CheckCircle2 className="w-8 h-8" />
+                  <div className="py-8 text-center space-y-4">
+                    <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center">
+                      <CheckCircle2 className="w-7 h-7" />
                     </div>
-                    <h3 className="font-heading font-bold text-2xl text-navy-900">
+                    <h3 className="font-heading font-bold text-xl text-navy-900">
                       WhatsApp Enquiry Ready!
                     </h3>
-                    <p className="text-sm text-content-muted max-w-md mx-auto">
-                      Your message for <strong>{service.title}</strong> has been prepared for WhatsApp. If it didn&apos;t open automatically, tap below.
+                    <p className="text-xs sm:text-sm text-content-muted max-w-md mx-auto">
+                      Your message for <strong>{service.title}</strong> has been prepared for WhatsApp.
                     </p>
-                    <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+                    <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                       <a
                         href={lastWhatsappUrl || serviceWhatsAppUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm shadow-sm transition-colors"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs shadow-sm transition-colors"
                       >
                         <MessageCircle className="w-4 h-4 fill-current" />
                         <span>Open WhatsApp Chat</span>
@@ -901,22 +845,27 @@ export default function ServiceDetailPage() {
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleFormSubmit} className="space-y-4">
-                    <h3 className="font-heading font-bold text-xl text-navy-900 pb-3 border-b border-slate-200/80">
-                      Request a Free Consultation
-                    </h3>
+                  <form onSubmit={handleFormSubmit} className="space-y-3.5">
+                    <div className="pb-2.5 border-b border-slate-200/80">
+                      <h3 className="font-heading font-bold text-lg text-navy-900">
+                        Request a Free Consultation
+                      </h3>
+                      <p className="text-xs text-content-muted mt-0.5">
+                        Get a tailored roadmap for {service.title} straight on WhatsApp.
+                      </p>
+                    </div>
 
                     {formError && (
-                      <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                      <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
                         <AlertCircle className="w-4 h-4 flex-shrink-0" />
                         <span>{formError}</span>
                       </div>
                     )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold text-navy-900 mb-1.5">
-                          Your Full Name *
+                        <label className="block text-[11px] font-bold text-navy-900 mb-1">
+                          Full Name *
                         </label>
                         <input
                           type="text"
@@ -925,11 +874,11 @@ export default function ServiceDetailPage() {
                           value={formData.name}
                           onChange={handleFormChange}
                           placeholder="e.g. Rahul Sharma"
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-navy-900 mb-1.5">
+                        <label className="block text-[11px] font-bold text-navy-900 mb-1">
                           Email Address *
                         </label>
                         <input
@@ -939,15 +888,15 @@ export default function ServiceDetailPage() {
                           value={formData.email}
                           onChange={handleFormChange}
                           placeholder="rahul@company.com"
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                         />
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold text-navy-900 mb-1.5">
-                          Phone / WhatsApp Number
+                        <label className="block text-[11px] font-bold text-navy-900 mb-1">
+                          Phone / WhatsApp
                         </label>
                         <input
                           type="tel"
@@ -955,26 +904,26 @@ export default function ServiceDetailPage() {
                           value={formData.phone}
                           onChange={handleFormChange}
                           placeholder="+91 98765 43210"
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-navy-900 mb-1.5">
-                          Business Name (Optional)
+                        <label className="block text-[11px] font-bold text-navy-900 mb-1">
+                          Business Name
                         </label>
                         <input
                           type="text"
                           name="company"
                           value={formData.company}
                           onChange={handleFormChange}
-                          placeholder="e.g. Your Brand Name"
-                          className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          placeholder="Your Brand Name"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-navy-900 mb-1.5">
+                      <label className="block text-[11px] font-bold text-navy-900 mb-1">
                         Selected Service
                       </label>
                       <input
@@ -982,37 +931,35 @@ export default function ServiceDetailPage() {
                         name="service"
                         readOnly
                         value={formData.service}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-100 text-navy-900 font-semibold text-sm cursor-not-allowed"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-navy-900 font-semibold text-xs cursor-not-allowed"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-navy-900 mb-1.5">
-                        How can we help your business? *
+                      <label className="block text-[11px] font-bold text-navy-900 mb-1">
+                        How can we help? *
                       </label>
                       <textarea
                         name="message"
                         required
-                        rows={4}
+                        rows={3}
                         value={formData.message}
                         onChange={handleFormChange}
-                        placeholder="Tell us about your brand goals, target city, or timeline..."
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-y"
+                        placeholder="Share your goals, target city, or timeline..."
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-navy-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-y"
                       />
                     </div>
 
-                    <div className="pt-2">
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        size="lg"
-                        disabled={submitting}
-                        className="w-full justify-center font-bold rounded-full"
-                        icon={MessageCircle}
-                      >
-                        {submitting ? 'Opening WhatsApp...' : 'Send Enquiry on WhatsApp'}
-                      </Button>
-                    </div>
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="md"
+                      disabled={submitting}
+                      className="w-full justify-center font-bold rounded-full"
+                      icon={MessageCircle}
+                    >
+                      {submitting ? 'Opening WhatsApp...' : 'Send Enquiry on WhatsApp'}
+                    </Button>
                   </form>
                 )}
               </div>
@@ -1022,43 +969,39 @@ export default function ServiceDetailPage() {
       </section>
 
       {/* ============================================================
-          9. COMPLEMENTARY SERVICES
+          7. COMPLEMENTARY SERVICES (Compact Strip)
          ============================================================ */}
       {relatedServices.length > 0 && (
-        <section className="py-14 sm:py-20 bg-surface-light/60 border-t border-slate-100">
+        <section className="py-8 sm:py-10 bg-surface-light/60 border-t border-slate-100">
           <div className="site-container">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
-              <h2 className="font-heading font-bold text-2xl sm:text-3xl text-navy-900">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <h2 className="font-heading font-bold text-lg sm:text-xl text-navy-900">
                 Complementary Services
               </h2>
-              <Link to="/services" className="text-sm font-bold text-primary hover:underline">
+              <Link to="/services" className="text-xs sm:text-sm font-bold text-primary hover:underline">
                 View All Services →
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {relatedServices.map((rel) => {
                 const RelIcon = getServiceIcon(rel.icon);
                 return (
                   <Link
                     key={rel.slug}
                     to={`/services/${rel.slug}`}
-                    className="group p-6 sm:p-7 rounded-3xl bg-white border border-slate-200/90 hover:border-primary/40 shadow-[0_6px_24px_-12px_rgba(7,26,56,0.08)] hover:shadow-[0_18px_36px_-14px_rgba(8,102,245,0.14)] transition-all flex flex-col justify-between gap-5"
+                    className="group p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 hover:border-primary/40 transition-all flex items-start gap-3.5"
                   >
-                    <div className="space-y-3">
-                      <span className="w-11 h-11 rounded-2xl bg-primary-light text-primary group-hover:bg-primary group-hover:text-white transition-colors flex items-center justify-center">
-                        <RelIcon className="w-5 h-5" />
-                      </span>
-                      <h3 className="font-heading font-bold text-lg text-navy-900 group-hover:text-primary transition-colors">
+                    <span className="w-10 h-10 rounded-xl bg-primary-light text-primary group-hover:bg-primary group-hover:text-white transition-colors flex items-center justify-center flex-shrink-0">
+                      <RelIcon className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-heading font-bold text-sm text-navy-900 group-hover:text-primary transition-colors">
                         {rel.title}
                       </h3>
-                      <p className="text-sm text-content-muted line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-content-muted line-clamp-2 mt-1">
                         {rel.shortDescription}
                       </p>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-primary pt-3 border-t border-slate-100">
-                      <span>Explore Service</span>
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                     </div>
                   </Link>
                 );

@@ -7,7 +7,7 @@ import { BRAND } from '../utils/brandConstants';
 
 export default function AboutIntroSection() {
   return (
-    <section className="py-12 sm:py-16 lg:py-20 bg-white border-y border-slate-100">
+    <section className="py-10 sm:py-12 lg:py-14 bg-white border-y border-slate-100">
       <div className="site-container">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-center">
           {/* Primary Column (Text Story & Section H2 — placed first in DOM for clean heading hierarchy) */}

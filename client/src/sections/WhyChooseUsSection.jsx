@@ -62,7 +62,7 @@ const ADVANTAGES = [
 
 export default function WhyChooseUsSection() {
   return (
-    <section className="py-14 sm:py-20 lg:py-24 bg-slate-50/70 border-y border-slate-200/60 relative overflow-hidden">
+    <section className="py-10 sm:py-12 lg:py-14 bg-slate-50/70 border-y border-slate-200/60 relative overflow-hidden">
       {/* Subtle background glow decorators */}
       <div className="absolute -top-32 -left-32 w-80 h-80 rounded-full bg-blue-500/5 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-32 -right-32 w-80 h-80 rounded-full bg-cyan-400/5 blur-3xl pointer-events-none" />

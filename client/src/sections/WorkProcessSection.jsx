@@ -189,7 +189,7 @@ export default function WorkProcessSection() {
       ref={sectionRef}
       id="work-process"
       aria-labelledby="work-process-heading"
-      className="relative bg-white text-navy-950 border-t border-slate-100 py-16 sm:py-24 lg:py-28 xl:py-32 overflow-x-clip"
+      className="relative bg-white text-navy-950 border-t border-slate-100 py-10 sm:py-12 lg:py-16 overflow-x-clip"
     >
       {/* Scoped subtle stage icon micro-animations (disabled automatically on reduced motion) */}
       <style>{`
@@ -344,14 +344,14 @@ export default function WorkProcessSection() {
                     ref={(el) => {
                       stageRefs.current[index] = el;
                     }}
-                    className={`relative pl-9 sm:pl-12 lg:pl-14 py-10 sm:py-12 lg:py-16 border-t border-slate-200/90 ${
+                    className={`relative pl-9 sm:pl-12 lg:pl-14 py-6 sm:py-8 lg:py-10 border-t border-slate-200/90 ${
                       isLast ? 'border-b border-slate-200/90' : ''
                     } transition-colors duration-500`}
                   >
                     {/* Timeline node dot directly on the vertical rail */}
                     <span
                       aria-hidden="true"
-                      className={`absolute left-[11px] sm:left-[13px] top-[3.1rem] sm:top-[3.7rem] lg:top-[4.7rem] -translate-x-1/2 flex items-center justify-center rounded-full border-2 transition-all duration-500 z-10 ${
+                      className={`absolute left-[11px] sm:left-[13px] top-[2.1rem] sm:top-[2.7rem] lg:top-[3.2rem] -translate-x-1/2 flex items-center justify-center rounded-full border-2 transition-all duration-500 z-10 ${
                         isActive
                           ? 'w-5 h-5 bg-primary border-primary ring-[6px] ring-primary/15'
                           : isPassed
@@ -492,7 +492,7 @@ export default function WorkProcessSection() {
         {/* Sticky releases cleanly above, revealing the existing CTA button */}
         <div
           ref={ctaRef}
-          className="mt-14 sm:mt-16 lg:mt-20 text-center"
+          className="mt-8 sm:mt-10 lg:mt-12 text-center"
         >
           <Button
             to="/contact"

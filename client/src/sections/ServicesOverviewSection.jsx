@@ -253,7 +253,7 @@ export default function ServicesOverviewSection() {
       const startX = () => getCenterX(0);
       const endX = () => getCenterX(count - 1);
       const totalDistance = () =>
-        Math.max(window.innerHeight * 3.8, Math.abs(startX() - endX()) * 1.45);
+        Math.max(window.innerHeight * 2.15, Math.abs(startX() - endX()) * 0.92);
 
       const applyDeckTransforms = (progress) => {
         const activeFloat = progress * (count - 1);

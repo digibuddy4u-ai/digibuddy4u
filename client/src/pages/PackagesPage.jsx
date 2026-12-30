@@ -177,7 +177,7 @@ export default function PackagesPage() {
       />
 
       {/* Header Banner */}
-      <section className="bg-white text-navy-950 py-14 sm:py-20 relative overflow-hidden border-b border-slate-100">
+      <section className="bg-white text-navy-950 py-8 sm:py-10 lg:py-12 relative overflow-hidden border-b border-slate-100">
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-cyan-accent/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -212,7 +212,7 @@ export default function PackagesPage() {
       </section>
 
       {/* Main Packages Grid */}
-      <section className="py-14 sm:py-20 lg:py-24 bg-surface-light min-h-[60vh]">
+      <section className="py-10 sm:py-12 lg:py-14 bg-surface-light min-h-[45vh]">
         <div className="site-container">
           {loading ? (
             <div className="py-20 flex justify-center">

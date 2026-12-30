@@ -507,7 +507,7 @@ export default function ServiceHeroVisual({ visualType = 'website' }) {
     <div
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
-      className="relative w-full min-h-[340px] sm:min-h-[420px] lg:min-h-[460px] flex items-center justify-center"
+      className="relative w-full min-h-[280px] sm:min-h-[330px] lg:min-h-[370px] flex items-center justify-center"
       style={{ perspective: 1200 }}
     >
       {/* Subtle studio glow directly on pure white canvas */}

@@ -94,7 +94,7 @@ export default function PortfolioPage() {
       />
 
       {/* Hero Banner — Clean Minimal Corporate Surface */}
-      <section className="bg-white text-[#071A38] py-8 sm:py-12 relative border-b border-[#E2E8F0]">
+      <section className="bg-white text-[#071A38] py-7 sm:py-9 relative border-b border-[#E2E8F0]">
         <div className="site-container relative z-10 text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F8FC] border border-[#E2E8F0] text-[#0866F5] text-xs font-bold uppercase tracking-wider mb-3">
             <span>Verified Client Engagements</span>

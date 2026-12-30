@@ -205,7 +205,7 @@ export default function Footer() {
 
       <div className="site-container relative z-10">
         {/* 1. ASYMMETRIC HERO BAND — Bold Left Typography + Right Interactive 3D Infinity Sculpture */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 xl:gap-10 items-center py-14 sm:py-20 lg:py-24 border-b border-slate-200/80">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 xl:gap-10 items-center py-10 sm:py-12 lg:py-14 border-b border-slate-200/80">
           {/* Left Column — Editorial Headline & Magnetic CTA */}
           <div ref={heroTextRef} className="lg:col-span-6 space-y-6 sm:space-y-7">
             <div
@@ -273,7 +273,7 @@ export default function Footer() {
 
           {/* Right Column — Large Interactive 3D Infinity Sculpture */}
           <div className="lg:col-span-6 relative flex items-center justify-center">
-            <div className="w-full h-[290px] sm:h-[370px] md:h-[410px] lg:h-[450px] xl:h-[500px] relative">
+            <div className="w-full h-[250px] sm:h-[300px] md:h-[330px] lg:h-[360px] xl:h-[390px] relative">
               {shouldLoad3D ? (
                 <Suspense
                   fallback={
@@ -292,7 +292,7 @@ export default function Footer() {
         </div>
 
         {/* 2. EDITORIAL DIRECTORY — Preserves All Contact Details, Nav, Services, Socials & Client Showcase */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-9 lg:gap-7 xl:gap-10 py-12 sm:py-14 lg:py-16 border-b border-slate-200/80">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-7 xl:gap-10 py-8 sm:py-10 lg:py-12 border-b border-slate-200/80">
           {/* Brand Contact & Socials */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-5">
             <Logo variant="dark" showTagline={true} size="md" />
@@ -577,12 +577,12 @@ export default function Footer() {
       {/* 4. OVERSIZED DISPLAY WORDMARK WITH SCROLL-TRIGGERED REVEAL */}
       <div
         ref={wordmarkRef}
-        className="w-full overflow-hidden pt-2 pb-4 sm:pb-6 lg:pb-8 select-none px-2 sm:px-4"
+        className="w-full overflow-hidden pt-1 pb-3 sm:pb-4 lg:pb-5 select-none px-2 sm:px-4"
         aria-hidden="true"
       >
         <div
           className="font-heading font-black tracking-[-0.055em] leading-[0.86] text-center whitespace-nowrap flex items-baseline justify-center"
-          style={{ fontSize: 'clamp(3rem, 13.8vw, 13.5rem)' }}
+          style={{ fontSize: 'clamp(2.8rem, 11.2vw, 10.5rem)' }}
         >
           {WORDMARK_DIGI.map((char, idx) => (
             <span

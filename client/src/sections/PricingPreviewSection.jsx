@@ -126,7 +126,7 @@ export default function PricingPreviewSection() {
   );
 
   return (
-    <section id="pricing" className="py-14 sm:py-20 lg:py-24 bg-[#F5F8FC] relative overflow-hidden">
+    <section id="pricing" className="py-10 sm:py-12 lg:py-14 bg-[#F5F8FC] relative overflow-hidden">
       {/* Background ambient lighting */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-blue-500/10 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute top-12 left-10 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl pointer-events-none" />

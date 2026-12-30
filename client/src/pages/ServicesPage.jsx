@@ -162,7 +162,7 @@ export default function ServicesPage() {
       />
 
       {/* Header Banner */}
-      <section className="bg-white text-navy-950 py-12 sm:py-16 lg:py-20 relative overflow-hidden border-b border-slate-100">
+      <section className="bg-white text-navy-950 py-8 sm:py-10 lg:py-12 relative overflow-hidden border-b border-slate-100">
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/4 w-80 h-80 bg-cyan-accent/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -201,7 +201,7 @@ export default function ServicesPage() {
       </section>
 
       {/* Filter Tabs & Content */}
-      <section className="py-10 sm:py-14 lg:py-16 bg-surface-light min-h-[50vh]">
+      <section className="py-8 sm:py-10 lg:py-12 bg-surface-light min-h-[40vh]">
         <div className="site-container">
           {/* Category Tabs */}
           <div className="flex flex-wrap items-center justify-center gap-2 mb-8 sm:mb-10">

@@ -8,7 +8,7 @@ import { useSiteSettings } from '../context/SiteSettingsContext';
 export default function FinalCTASection() {
   const { settings } = useSiteSettings();
   return (
-    <section className="py-14 sm:py-20 lg:py-24 bg-white text-navy-950 relative overflow-hidden border-t border-slate-100">
+    <section className="py-10 sm:py-12 lg:py-14 bg-white text-navy-950 relative overflow-hidden border-t border-slate-100">
       {/* Background radial gradient accent */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,102,245,0.06),transparent_70%)] pointer-events-none" />
 

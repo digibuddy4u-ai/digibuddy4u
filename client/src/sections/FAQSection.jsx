@@ -65,7 +65,7 @@ export default function FAQSection() {
   }
 
   return (
-    <section id="faq" className="py-12 sm:py-16 lg:py-20 bg-white border-y border-slate-100">
+    <section id="faq" className="py-10 sm:py-12 lg:py-14 bg-white border-y border-slate-100">
       <div className="site-container">
         <SectionHeader
           badge="Frequently Asked Questions"

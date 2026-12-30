@@ -24,7 +24,7 @@ export default function WhyAgencySection() {
   ];
 
   return (
-    <section className="py-14 sm:py-20 lg:py-24 bg-white text-navy-950 relative overflow-hidden border-t border-slate-100">
+    <section className="py-10 sm:py-12 lg:py-14 bg-white text-navy-950 relative overflow-hidden border-t border-slate-100">
       {/* Subtle background glow decorators */}
       <div className="absolute top-10 right-10 w-96 h-96 bg-blue-100/40 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-96 h-96 bg-cyan-100/30 rounded-full blur-3xl pointer-events-none" />

@@ -48,7 +48,7 @@ export default function ContactPage() {
       />
 
       {/* Header Banner */}
-      <section className="bg-white text-navy-950 py-12 sm:py-16 lg:py-20 relative overflow-hidden border-b border-slate-100">
+      <section className="bg-white text-navy-950 py-8 sm:py-10 lg:py-12 relative overflow-hidden border-b border-slate-100">
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
         <div className="site-container relative z-10 text-center">
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-heading font-extrabold tracking-tight max-w-4xl mx-auto leading-tight text-navy-950">
@@ -61,7 +61,7 @@ export default function ContactPage() {
       </section>
 
       {/* Main Contact Grid */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-surface-light">
+      <section className="py-8 sm:py-10 lg:py-12 bg-surface-light">
         <div className="site-container">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-start">
             {/* Left Column: Direct Contact Info & Guarantees (5 cols) */}
@@ -245,7 +245,7 @@ export default function ContactPage() {
       <section
         id="location-map"
         aria-labelledby="location-map-heading"
-        className="py-12 sm:py-16 lg:py-20 bg-white border-t border-slate-100 scroll-mt-24"
+        className="py-8 sm:py-10 lg:py-12 bg-white border-t border-slate-100 scroll-mt-24"
       >
         <div className="site-container">
           <SectionHeader
@@ -340,11 +340,11 @@ export default function ContactPage() {
             </div>
 
             {/* Interactive Google Maps Embed */}
-            <div className="lg:col-span-8 relative bg-slate-100 min-h-[340px] sm:min-h-[420px] lg:min-h-[480px]">
+            <div className="lg:col-span-8 relative bg-slate-100 min-h-[300px] sm:min-h-[340px] lg:min-h-[380px]">
               <iframe
                 src={mapEmbedUrl}
                 title={`${settings.businessName || BRAND.name} Location Map — ${displayLocation}`}
-                className="w-full h-full border-0 min-h-[340px] sm:min-h-[420px] lg:min-h-[480px]"
+                className="w-full h-full border-0 min-h-[300px] sm:min-h-[340px] lg:min-h-[380px]"
                 loading="lazy"
                 allowFullScreen
                 referrerPolicy="no-referrer-when-downgrade"

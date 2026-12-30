@@ -101,7 +101,7 @@ export default function PlatformsTechnologiesSection() {
   return (
     <section
       id="platforms-technologies"
-      className="bg-white text-navy-950 py-16 sm:py-20 lg:py-24 relative overflow-hidden border-t border-b border-slate-200/80 select-none"
+      className="bg-white text-navy-950 py-10 sm:py-12 lg:py-14 relative overflow-hidden border-t border-b border-slate-200/80 select-none"
       aria-label="Platforms and technologies we work with"
     >
       {/* Background ambient lighting for soft depth */}
