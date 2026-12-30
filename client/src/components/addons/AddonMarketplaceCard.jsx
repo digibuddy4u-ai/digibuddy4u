@@ -7,7 +7,7 @@ import { Plus, Check, ArrowUpRight } from 'lucide-react';
  * 16:10 image stored in `/images/addons/` (commercial photography for shoots/print
  * and cohesive bright-studio 3D editorial renders for digital & tech services).
  */
-const ADDON_IMAGE_MAP = {
+export const ADDON_IMAGE_MAP = {
   'google-profile-setup': '/images/addons/google-profile-setup.webp',
   'whatsapp-business-setup': '/images/addons/whatsapp-business-setup.webp',
   'website-basic': '/images/addons/website-basic.webp',
@@ -27,7 +27,7 @@ const ADDON_IMAGE_MAP = {
   'catalog-design': '/images/addons/catalog-design.webp',
 };
 
-function getServiceMediaSrc(addon) {
+export function getServiceMediaSrc(addon) {
   const slug = addon?.slug || '';
   return ADDON_IMAGE_MAP[slug] || '/images/addons/website-basic.webp';
 }

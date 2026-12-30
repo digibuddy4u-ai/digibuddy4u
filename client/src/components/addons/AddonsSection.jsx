@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import {
   Plus,
@@ -23,11 +24,13 @@ import {
   ArrowRight,
   ArrowUpRight,
   MessageCircle,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { useAddonCart } from '../../context/AddonCartContext';
 import { API_URL } from '../../utils/api';
 import AddonDetailModal from './AddonDetailModal';
-import AddonMarketplaceCard from './AddonMarketplaceCard';
+import AddonMarketplaceCard, { getServiceMediaSrc } from './AddonMarketplaceCard';
 
 // Icon Map helper for add-ons
 const ICON_MAP = {
@@ -511,7 +514,9 @@ export default function AddonsSection({ isPackagesPage = false }) {
   const [addons, setAddons] = useState(ALL_ADDONS);
   const [selectedCategory, setSelectedCategory] = useState('Video & Production');
   const [selectedAddonForModal, setSelectedAddonForModal] = useState(null);
+  const [activeSlide, setActiveSlide] = useState(0);
   const gridRef = useRef(null);
+  const carouselRef = useRef(null);
   const location = useLocation();
 
   const onPackagesPage = isPackagesPage || location.pathname.startsWith('/packages');
@@ -577,14 +582,41 @@ export default function AddonsSection({ isPackagesPage = false }) {
     ? publishedAddons.filter((item) => item.category === selectedCategory)
     : FEATURED_SIX_SLUGS.map((slug) => addons.find((a) => a.slug === slug)).filter(Boolean);
 
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const cardEl = el.querySelector('[data-home-addon-card]');
+    if (!cardEl) return;
+    const step = cardEl.offsetWidth + 20;
+    const nextIdx = Math.round(el.scrollLeft / step);
+    setActiveSlide(Math.max(0, Math.min(displayAddons.length - 1, nextIdx)));
+  };
+
+  const scrollCarouselBy = (dir) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const cardEl = el.querySelector('[data-home-addon-card]');
+    const step = cardEl ? cardEl.offsetWidth + 20 : 340;
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
+  };
+
+  const scrollToSlide = (idx) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const cardEl = el.querySelector('[data-home-addon-card]');
+    const step = cardEl ? cardEl.offsetWidth + 20 : 340;
+    el.scrollTo({ left: idx * step, behavior: 'smooth' });
+    setActiveSlide(idx);
+  };
+
   return (
     <section
       id="addons"
       className={`${
-        onPackagesPage ? 'py-10 sm:py-12 lg:py-16 bg-white overflow-x-clip' : 'py-12 sm:py-16 bg-[#F8FAFC] overflow-hidden'
+        onPackagesPage ? 'py-10 sm:py-12 lg:py-16 bg-white overflow-x-clip' : 'py-12 sm:py-16 bg-white overflow-x-clip'
       } border-t border-slate-100 relative`}
     >
-      <div className={`site-container relative z-10 ${onPackagesPage ? 'max-w-[1380px]' : 'max-w-6xl'} mx-auto`}>
+      <div className={`site-container relative z-10 ${onPackagesPage ? 'max-w-[1380px]' : 'max-w-[1240px]'} mx-auto`}>
         {onPackagesPage ? (
           /* ================================================================
              2-COLUMN STICKY EDITORIAL SERVICE MARKETPLACE
@@ -701,90 +733,147 @@ export default function AddonsSection({ isPackagesPage = false }) {
             </div>
           </div>
         ) : (
-          /* HOME PAGE: Preserved 6 Core Featured Add-Ons */
+          /* HOME PAGE: Compact Horizontal Carousel of 6 Featured Service Cards */
           <>
-            <div className="text-left mb-8 sm:mb-10 max-w-3xl">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-heading font-extrabold text-navy-950 tracking-tight leading-tight">
-                We don’t just design, we build brands{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">
-                  that launch and grow.
-                </span>
-              </h2>
-              <p className="text-xs sm:text-sm font-heading font-bold text-slate-500 mt-3 uppercase tracking-wider">
-                OUR ON-DEMAND SERVICES &amp; ADD-ONS:
-              </p>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7 sm:mb-8">
+              <div className="max-w-xl">
+                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-2">
+                  <span className="w-2 h-2 rounded-full bg-accent-yellow" aria-hidden="true" />
+                  <span>On-Demand Services</span>
+                </div>
+                <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-navy-950 tracking-[-0.035em] leading-[1.08]">
+                  Need Something Specific?{' '}
+                  <span className="text-primary">Add Any Service</span>
+                  <span className="text-accent-yellow">.</span>
+                </h2>
+              </div>
+
+              {/* Desktop / Tablet Carousel Controls */}
+              <div className="flex items-center gap-2 self-start md:self-auto">
+                <button
+                  type="button"
+                  onClick={() => scrollCarouselBy(-1)}
+                  aria-label="Previous service"
+                  className="w-10 h-10 rounded-full bg-surface-light hover:bg-primary hover:text-white border border-slate-200 hover:border-primary text-navy-900 flex items-center justify-center transition-colors shadow-xs"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollCarouselBy(1)}
+                  aria-label="Next service"
+                  className="w-10 h-10 rounded-full bg-surface-light hover:bg-primary hover:text-white border border-slate-200 hover:border-primary text-navy-900 flex items-center justify-center transition-colors shadow-xs"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {/* Horizontal Swipe Carousel */}
+            <div
+              ref={carouselRef}
+              onScroll={handleCarouselScroll}
+              className="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 no-scrollbar"
+            >
               {displayAddons.map((addon, idx) => {
+                const mediaSrc = getServiceMediaSrc(addon);
+                const added = isInCart(addon._id || addon.slug);
                 const visuals = getAddonVisuals(addon);
                 const ItemIcon = visuals.icon;
-                const added = isInCart(addon._id || addon.slug);
 
                 return (
-                  <div
+                  <motion.article
                     key={addon.slug || addon._id || idx}
+                    data-home-addon-card
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.4, delay: idx * 0.05 }}
                     onClick={() => setSelectedAddonForModal(addon)}
-                    className={`group cursor-pointer rounded-2xl sm:rounded-[24px] p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 transition-all duration-300 relative border ${
+                    className={`group snap-start flex-shrink-0 w-[82vw] sm:w-[46%] lg:w-[31.8%] cursor-pointer rounded-[26px] overflow-hidden bg-white border flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
                       added
-                        ? 'bg-blue-50/70 border-blue-500 shadow-md ring-2 ring-blue-500/20'
-                        : 'bg-white border-slate-200/80 shadow-xs hover:shadow-lg hover:border-blue-400 hover:-translate-y-0.5'
+                        ? 'border-primary ring-2 ring-primary/20 shadow-[0_18px_36px_-18px_rgba(8,102,245,0.28)]'
+                        : 'border-slate-200/85 hover:border-primary/45 shadow-[0_10px_26px_-18px_rgba(7,26,56,0.14)] hover:shadow-[0_22px_42px_-18px_rgba(7,26,56,0.22)]'
                     }`}
                   >
-                    <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
-                      <div
-                        className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 text-white bg-gradient-to-tr ${visuals.gradient} ring-4 ring-slate-100 group-hover:scale-105 transition-transform shadow-xs`}
-                      >
-                        <ItemIcon className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <h3 className="font-heading font-extrabold text-sm sm:text-base text-navy-950 group-hover:text-blue-600 transition-colors leading-snug">
-                            {addon.title}
-                          </h3>
+                    {/* Crisp 16:10 Marketplace Image Stage */}
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100 border-b border-slate-100">
+                      <img
+                        src={mediaSrc}
+                        alt={addon.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.06]"
+                      />
+                      {ItemIcon && (
+                        <span className="absolute bottom-3 right-3 w-8 h-8 rounded-xl bg-white/95 backdrop-blur-md text-navy-950 flex items-center justify-center shadow-sm border border-slate-200/70 group-hover:bg-accent-yellow group-hover:border-accent-yellow transition-colors">
+                          <ItemIcon className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Minimal Clean Footer: Name, Starting Price & Clickable Arrow */}
+                    <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="font-heading font-extrabold text-base text-navy-950 leading-snug truncate group-hover:text-primary transition-colors">
+                          {addon.title}
+                        </h3>
+                        <div className="mt-1 flex items-center gap-2">
+                          <span className="font-heading font-black text-sm text-primary">
+                            {addon.priceDisplay}
+                          </span>
                           {added && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                              <Check className="w-2.5 h-2.5" />
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-200">
+                              <Check className="w-2.5 h-2.5" strokeWidth={3} />
                               Added
                             </span>
                           )}
                         </div>
-                        <p className="text-xs sm:text-[13px] text-slate-500 leading-snug mt-1 line-clamp-1">
-                          {addon.subtitle || addon.shortDescription}
-                        </p>
                       </div>
-                    </div>
 
-                    <div className="hidden sm:flex flex-col items-end justify-center gap-2 flex-shrink-0 pl-2">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold text-navy-950 bg-slate-100/90 border border-slate-200/80 whitespace-nowrap">
-                        {addon.priceDisplay}
-                      </span>
-                      <span className="text-[11px] font-medium text-slate-400 group-hover:text-blue-600 flex items-center gap-1">
-                        View Details
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedAddonForModal(addon);
+                        }}
+                        aria-label={`View details for ${addon.title}`}
+                        className="w-10 h-10 rounded-full bg-surface-light group-hover:bg-primary border border-slate-200 group-hover:border-primary text-navy-900 group-hover:text-white flex items-center justify-center transition-colors flex-shrink-0"
+                      >
+                        <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </button>
                     </div>
-                  </div>
+                  </motion.article>
                 );
               })}
             </div>
 
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            {/* Subtle Pagination Dots + Single Prominent Marketplace CTA */}
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-1.5" role="tablist" aria-label="Featured services carousel">
+                {displayAddons.map((addon, idx) => (
+                  <button
+                    key={addon.slug || idx}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeSlide === idx}
+                    aria-label={`Go to slide ${idx + 1}: ${addon.title}`}
+                    onClick={() => scrollToSlide(idx)}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      activeSlide === idx ? 'w-7 bg-primary' : 'w-2 bg-slate-300 hover:bg-slate-400'
+                    }`}
+                  />
+                ))}
+              </div>
+
               <Link
                 to="/packages#addons"
-                className="w-full sm:w-auto px-7 py-3 rounded-full bg-white hover:bg-slate-50 text-navy-950 border border-slate-300/80 font-heading font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2"
+                className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 pl-6 pr-2 py-2 rounded-full bg-navy-900 hover:bg-primary text-white font-heading font-extrabold text-xs sm:text-sm shadow-sm transition-all active:scale-95"
               >
-                <span>More Add-Ons (17 Services)</span>
-                <ArrowRight className="w-4 h-4 text-blue-600" />
+                <span>Explore All 17 Add-ons</span>
+                <span className="w-8 h-8 rounded-full bg-accent-yellow text-navy-950 flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                  <ArrowRight className="w-4 h-4" strokeWidth={2.5} />
+                </span>
               </Link>
-              <button
-                type="button"
-                onClick={openDrawer}
-                className="w-full sm:w-auto px-7 py-3 rounded-full bg-primary hover:bg-primary-hover text-white font-heading font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2"
-              >
-                <ShoppingBag className="w-4 h-4 text-accent-yellow" />
-                <span>View Plan Summary ({badgeCount})</span>
-              </button>
             </div>
           </>
         )}
