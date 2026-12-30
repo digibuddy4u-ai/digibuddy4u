@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import gsap from 'gsap';
 import {
   Plus,
   Check,
@@ -27,6 +27,7 @@ import {
 import { useAddonCart } from '../../context/AddonCartContext';
 import { API_URL } from '../../utils/api';
 import AddonDetailModal from './AddonDetailModal';
+import AddonMarketplaceCard from './AddonMarketplaceCard';
 
 // Icon Map helper for add-ons
 const ICON_MAP = {
@@ -497,16 +498,39 @@ const CATEGORIES = [
   'Local Growth & Maps',
 ];
 
+const MARKETPLACE_CATEGORIES = [
+  { id: 'Video & Production', label: 'Video & Production', short: 'Shoots, Reels & UGC' },
+  { id: 'Paid Advertising', label: 'Paid Advertising', short: 'Meta, Google & Influencers' },
+  { id: 'Branding & Identity', label: 'Branding & Identity', short: 'Logos, Print & Catalogs' },
+  { id: 'Local Growth & Maps', label: 'Local Growth & Maps', short: 'GBP & WhatsApp Setup' },
+  { id: 'Website & IT', label: 'Website & IT', short: 'Websites & Custom Portals' },
+  { id: 'Search Engine Optimization', label: 'SEO & Search', short: 'On-Page & Technical SEO' },
+];
+
 export default function AddonsSection({ isPackagesPage = false }) {
   const [addons, setAddons] = useState(ALL_ADDONS);
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState('Video & Production');
   const [selectedAddonForModal, setSelectedAddonForModal] = useState(null);
+  const gridRef = useRef(null);
   const location = useLocation();
 
-  // True if explicitly passed or on /packages route
   const onPackagesPage = isPackagesPage || location.pathname.startsWith('/packages');
+  const { toggleCartItem, isInCart, totalCount, openDrawer, pricingSummary } = useAddonCart();
+  const badgeCount = totalCount + (pricingSummary?.pkgObj ? 1 : 0);
 
-  const { toggleCartItem, isInCart, totalCount, hasAnySelection, openDrawer, pricingSummary } = useAddonCart();
+  // Smooth GSAP transition when switching categories in the sticky marketplace
+  useEffect(() => {
+    if (!onPackagesPage || !gridRef.current) return;
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+    const cards = gridRef.current.querySelectorAll('[data-mp-card]');
+    if (!cards.length) return;
+    gsap.fromTo(
+      cards,
+      { opacity: 0, y: 20, scale: 0.97 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.42, stagger: 0.06, ease: 'power3.out', clearProps: 'transform' }
+    );
+  }, [selectedCategory, onPackagesPage]);
 
   useEffect(() => {
     let isMounted = true;
@@ -547,308 +571,244 @@ export default function AddonsSection({ isPackagesPage = false }) {
   }, []);
 
   // On Home Page: Show the 6 core featured ones
-  // On Packages Page: Show all 17 filtered by category
+  // On Packages Page: Show ONLY the active selected category (no 17-card wall!)
+  const publishedAddons = addons.filter((item) => item.isPublished !== false);
   const displayAddons = onPackagesPage
-    ? addons
-        .filter((item) => item.isPublished !== false)
-        .filter((item) => (selectedCategory === 'All' ? true : item.category === selectedCategory))
+    ? publishedAddons.filter((item) => item.category === selectedCategory)
     : FEATURED_SIX_SLUGS.map((slug) => addons.find((a) => a.slug === slug)).filter(Boolean);
 
   return (
     <section
       id="addons"
       className={`${
-        onPackagesPage ? 'py-10 sm:py-12 lg:py-14 bg-surface-light/60' : 'py-14 sm:py-20 lg:py-24 bg-[#F8FAFC]'
-      } border-t border-slate-100 relative overflow-hidden`}
+        onPackagesPage ? 'py-10 sm:py-12 lg:py-16 bg-white overflow-x-clip' : 'py-12 sm:py-16 bg-[#F8FAFC] overflow-hidden'
+      } border-t border-slate-100 relative`}
     >
-      <div className="absolute top-1/3 left-10 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-80 h-80 bg-cyan-400/5 rounded-full blur-3xl pointer-events-none" />
-
       <div className={`site-container relative z-10 ${onPackagesPage ? 'max-w-[1380px]' : 'max-w-6xl'} mx-auto`}>
-        {/* Section Header */}
         {onPackagesPage ? (
-          <div className="text-center mb-8 sm:mb-10 max-w-3xl mx-auto">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-primary text-xs font-bold uppercase tracking-wider mb-2.5 border border-primary/20 shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-accent-yellow fill-accent-yellow" />
-              All {addons.filter((i) => i.isPublished !== false).length} On-Demand Services
-            </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-extrabold text-navy-950 tracking-tight leading-tight">
-              A La Carte{' '}
-              <span className="text-primary">Service Marketplace</span>
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed max-w-2xl mx-auto">
-              Add standalone services directly to your custom plan or combine them with any package. Click <strong>View Details</strong> for complete inclusions.
-            </p>
+          /* ================================================================
+             2-COLUMN STICKY EDITORIAL SERVICE MARKETPLACE
+             LEFT: Sticky Category Navigation | RIGHT: Max 3-Col 3D Cards
+             ================================================================ */
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* LEFT STICKY CATEGORY NAVIGATION */}
+            <div className="lg:col-span-3 lg:sticky lg:top-28 lg:self-start space-y-6">
+              <div>
+                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-2.5">
+                  <span className="w-2 h-2 rounded-full bg-accent-yellow" aria-hidden="true" />
+                  <span>17 On-Demand Services</span>
+                </div>
+                <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-navy-950 tracking-[-0.035em] leading-[1.06]">
+                  Service <span className="text-primary">Marketplace</span>
+                  <span className="text-accent-yellow">.</span>
+                </h2>
+                <p className="text-xs sm:text-sm text-content-muted mt-2 leading-relaxed">
+                  Browse by category. Add any capability to build your custom quote.
+                </p>
+              </div>
 
-            {/* Animated Category Filter Pills */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-              {CATEGORIES.map((cat) => {
-                const active = selectedCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`relative px-3.5 sm:px-4 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                      active
-                        ? 'text-white'
-                        : 'bg-white text-slate-600 hover:text-navy-950 border border-slate-200/80'
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="addon-filter-pill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                        className="absolute inset-0 rounded-full bg-navy-900 shadow-sm -z-10"
+              {/* Category Rail (horizontal scroll on mobile, vertical sticky list on desktop) */}
+              <nav
+                aria-label="Add-on service categories"
+                className="flex lg:flex-col gap-1.5 overflow-x-auto pb-2 lg:pb-0 -mx-1 px-1 lg:mx-0 lg:px-0 no-scrollbar"
+              >
+                {MARKETPLACE_CATEGORIES.map((cat) => {
+                  const count = publishedAddons.filter((a) => a.category === cat.id).length;
+                  const active = selectedCategory === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat.id)}
+                      className={`group flex items-center justify-between gap-3 px-4 py-3 rounded-2xl text-left transition-all whitespace-nowrap lg:whitespace-normal flex-shrink-0 lg:flex-shrink border ${
+                        active
+                          ? 'bg-navy-900 text-white border-navy-900 shadow-[0_12px_28px_-12px_rgba(7,26,56,0.45)]'
+                          : 'bg-white hover:bg-primary-light/60 text-navy-900 border-slate-200/80 hover:border-primary/30'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="font-heading font-bold text-xs sm:text-sm leading-tight">
+                          {cat.label}
+                        </div>
+                        <div
+                          className={`hidden lg:block text-[11px] mt-0.5 ${
+                            active ? 'text-slate-300' : 'text-slate-500'
+                          }`}
+                        >
+                          {cat.short}
+                        </div>
+                      </div>
+                      <span
+                        className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                          active
+                            ? 'bg-accent-yellow text-navy-950'
+                            : 'bg-slate-100 text-slate-600 group-hover:bg-primary/15 group-hover:text-primary'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <button
+                type="button"
+                onClick={openDrawer}
+                className="hidden lg:inline-flex w-full items-center justify-center gap-2 py-3 px-4 rounded-full bg-primary hover:bg-primary-hover text-white font-heading font-bold text-xs shadow-sm transition-colors"
+              >
+                <ShoppingBag className="w-4 h-4 text-accent-yellow" />
+                <span>Customize Plan ({badgeCount})</span>
+              </button>
+            </div>
+
+            {/* RIGHT VISUAL 3D CARDS GRID (MAX 3 PER ROW) */}
+            <div className="lg:col-span-9 space-y-5">
+              <div className="flex items-end justify-between gap-4 pb-3 border-b border-slate-200/80">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+                    Selected Category
+                  </span>
+                  <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-navy-950 mt-0.5">
+                    {selectedCategory}
+                  </h3>
+                </div>
+                <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">
+                  Showing {displayAddons.length} {displayAddons.length === 1 ? 'service' : 'services'}
+                </span>
+              </div>
+
+              <div
+                ref={gridRef}
+                className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 items-stretch"
+              >
+                {displayAddons.map((addon, idx) => {
+                  const visuals = getAddonVisuals(addon);
+                  const added = isInCart(addon._id || addon.slug);
+                  return (
+                    <div key={addon.slug || addon._id || idx} data-mp-card className="h-full">
+                      <AddonMarketplaceCard
+                        addon={addon}
+                        added={added}
+                        onToggleAdd={toggleCartItem}
+                        onViewDetails={setSelectedAddonForModal}
+                        Icon={visuals.icon}
                       />
-                    )}
-                    <span>{cat}</span>
-                  </button>
-                );
-              })}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         ) : (
-          <div className="text-left mb-8 sm:mb-10 max-w-3xl">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-heading font-extrabold text-navy-950 tracking-tight leading-tight">
-              We don’t just design, we build brands{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">
-                that launch and grow.
-              </span>
-            </h2>
-            <p className="text-xs sm:text-sm font-heading font-bold text-slate-500 mt-3 uppercase tracking-wider">
-              OUR ON-DEMAND SERVICES &amp; ADD-ONS:
-            </p>
-          </div>
-        )}
+          /* HOME PAGE: Preserved 6 Core Featured Add-Ons */
+          <>
+            <div className="text-left mb-8 sm:mb-10 max-w-3xl">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-heading font-extrabold text-navy-950 tracking-tight leading-tight">
+                We don’t just design, we build brands{' '}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">
+                  that launch and grow.
+                </span>
+              </h2>
+              <p className="text-xs sm:text-sm font-heading font-bold text-slate-500 mt-3 uppercase tracking-wider">
+                OUR ON-DEMAND SERVICES &amp; ADD-ONS:
+              </p>
+            </div>
 
-        {/* PACKAGES PAGE: 3-4 COLUMN BENTO MARKETPLACE */}
-        {onPackagesPage ? (
-          <motion.div
-            layout
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch"
-          >
-            <AnimatePresence mode="popLayout">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
               {displayAddons.map((addon, idx) => {
                 const visuals = getAddonVisuals(addon);
                 const ItemIcon = visuals.icon;
                 const added = isInCart(addon._id || addon.slug);
 
                 return (
-                  <motion.div
-                    layout
+                  <div
                     key={addon.slug || addon._id || idx}
-                    initial={{ opacity: 0, scale: 0.96, y: 14 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.25, ease: 'easeOut' }}
-                    whileHover={{ y: -4 }}
-                    className={`group rounded-3xl p-5 flex flex-col justify-between gap-4 border transition-all ${
+                    onClick={() => setSelectedAddonForModal(addon)}
+                    className={`group cursor-pointer rounded-2xl sm:rounded-[24px] p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 transition-all duration-300 relative border ${
                       added
-                        ? 'bg-primary-light/65 border-primary ring-2 ring-primary/15 shadow-md'
-                        : 'bg-white border-slate-200/85 hover:border-primary/45 shadow-2xs hover:shadow-[0_18px_36px_-14px_rgba(7,26,56,0.14)]'
+                        ? 'bg-blue-50/70 border-blue-500 shadow-md ring-2 ring-blue-500/20'
+                        : 'bg-white border-slate-200/80 shadow-xs hover:shadow-lg hover:border-blue-400 hover:-translate-y-0.5'
                     }`}
                   >
-                    <div className="space-y-3.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div
-                          className={`w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 text-white bg-gradient-to-tr ${visuals.gradient} shadow-sm group-hover:scale-105 transition-transform`}
-                        >
-                          <ItemIcon className="w-5 h-5" />
-                        </div>
-                        {addon.badge && (
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-light border border-slate-200 text-slate-600">
-                            {addon.badge}
-                          </span>
-                        )}
+                    <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+                      <div
+                        className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 text-white bg-gradient-to-tr ${visuals.gradient} ring-4 ring-slate-100 group-hover:scale-105 transition-transform shadow-xs`}
+                      >
+                        <ItemIcon className="w-5 h-5" />
                       </div>
-
-                      <div>
-                        <h3 className="font-heading font-extrabold text-[15px] text-navy-950 leading-snug group-hover:text-primary transition-colors">
-                          {addon.title}
-                        </h3>
-                        <p className="text-xs text-slate-500 leading-relaxed mt-1.5 line-clamp-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="font-heading font-extrabold text-sm sm:text-base text-navy-950 group-hover:text-blue-600 transition-colors leading-snug">
+                            {addon.title}
+                          </h3>
+                          {added && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                              <Check className="w-2.5 h-2.5" />
+                              Added
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs sm:text-[13px] text-slate-500 leading-snug mt-1 line-clamp-1">
                           {addon.subtitle || addon.shortDescription}
                         </p>
                       </div>
                     </div>
 
-                    <div className="space-y-3 pt-3 border-t border-slate-100">
-                      <div className="font-heading font-extrabold text-sm text-navy-900">
+                    <div className="hidden sm:flex flex-col items-end justify-center gap-2 flex-shrink-0 pl-2">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold text-navy-950 bg-slate-100/90 border border-slate-200/80 whitespace-nowrap">
                         {addon.priceDisplay}
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedAddonForModal(addon)}
-                          className="inline-flex items-center justify-center gap-1 py-2 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-navy-900 text-xs font-bold transition-colors"
-                        >
-                          <span>View Details</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => toggleCartItem(addon)}
-                          className={`inline-flex items-center justify-center gap-1 py-2 px-2 rounded-xl text-xs font-bold transition-all active:scale-95 ${
-                            added
-                              ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
-                              : 'bg-navy-900 hover:bg-primary text-white shadow-xs'
-                          }`}
-                        >
-                          {added ? (
-                            <>
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Added</span>
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="w-3.5 h-3.5 text-accent-yellow" />
-                              <span>Add</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
+                      </span>
+                      <span className="text-[11px] font-medium text-slate-400 group-hover:text-blue-600 flex items-center gap-1">
+                        View Details
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </span>
                     </div>
-                  </motion.div>
+                  </div>
                 );
               })}
-            </AnimatePresence>
-          </motion.div>
-        ) : (
-          /* HOME PAGE: Preserved 6 Core Add-Ons Clean Grid */
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-            {displayAddons.map((addon, idx) => {
-              const visuals = getAddonVisuals(addon);
-              const ItemIcon = visuals.icon;
-              const added = isInCart(addon._id || addon.slug);
-
-              return (
-                <div
-                  key={addon.slug || addon._id || idx}
-                  onClick={() => setSelectedAddonForModal(addon)}
-                  className={`group cursor-pointer rounded-2xl sm:rounded-[24px] p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 transition-all duration-300 relative border ${
-                    added
-                      ? 'bg-blue-50/70 border-blue-500 shadow-md ring-2 ring-blue-500/20'
-                      : 'bg-white border-slate-200/80 shadow-xs hover:shadow-lg hover:border-blue-400 hover:-translate-y-0.5'
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
-                    <div
-                      className={`w-12 h-12 sm:w-13 sm:h-13 rounded-2xl flex items-center justify-center flex-shrink-0 text-white bg-gradient-to-tr ${visuals.gradient} ring-4 ring-slate-100 group-hover:scale-105 transition-transform shadow-xs`}
-                    >
-                      <ItemIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <h3 className="font-heading font-extrabold text-sm sm:text-base text-navy-950 group-hover:text-blue-600 transition-colors leading-snug">
-                          {addon.title}
-                        </h3>
-                        {added && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 flex-shrink-0">
-                            <Check className="w-2.5 h-2.5" />
-                            Added
-                          </span>
-                        )}
-                      </div>
-
-                      <p className="text-xs sm:text-[13px] text-slate-500 leading-snug mt-1 line-clamp-1">
-                        {addon.subtitle || addon.shortDescription}
-                      </p>
-
-                      <div className="flex items-center gap-2 mt-2 sm:hidden">
-                        <span className="text-[11px] font-bold text-navy-950 bg-slate-100 px-2 py-0.5 rounded-md">
-                          {addon.priceDisplay}
-                        </span>
-                        <span className="text-[10px] text-blue-600 font-bold flex items-center gap-0.5">
-                          Details &amp; scope &rarr;
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="hidden sm:flex flex-col items-end justify-center gap-2 flex-shrink-0 pl-2">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold text-navy-950 bg-slate-100/90 border border-slate-200/80 group-hover:bg-blue-50 group-hover:border-blue-200 group-hover:text-blue-700 transition-colors shadow-2xs whitespace-nowrap">
-                      {addon.priceDisplay}
-                    </span>
-                    <span className="text-[11px] font-medium text-slate-400 group-hover:text-blue-600 flex items-center gap-1 transition-colors">
-                      View Details
-                      <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                    </span>
-                  </div>
-
-                  <div className="sm:hidden flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-400 group-hover:text-blue-600 flex-shrink-0">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Bottom Actions */}
-        <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-          {!onPackagesPage && (
-            <Link
-              to="/packages#addons"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-navy-950 border border-slate-300/80 font-heading font-extrabold text-xs sm:text-sm shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>More Add-Ons (17+ Services)</span>
-              <ArrowRight className="w-4 h-4 text-blue-600" />
-            </Link>
-          )}
-
-          <button
-            type="button"
-            onClick={openDrawer}
-            className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-heading font-extrabold text-xs sm:text-sm shadow-md shadow-blue-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <ShoppingBag className="w-4 h-4 text-accent-yellow" />
-            <span>
-              Open Plan Summary ({totalCount} {totalCount === 1 ? 'Add-On' : 'Add-Ons'})
-            </span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
-
-      {/* Sticky Bottom Summary Pill */}
-      {hasAnySelection && (
-        <aside
-          aria-label="Selected Plan Bar"
-          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-lg"
-        >
-          <div className="bg-navy-950 text-white px-4 py-3 rounded-full shadow-2xl border border-primary/35 flex items-center justify-between gap-3 backdrop-blur-md">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-extrabold text-xs flex-shrink-0">
-                {totalCount + (pricingSummary.pkgObj ? 1 : 0)}
-              </div>
-              <div className="leading-tight min-w-0">
-                <span className="text-xs font-bold font-heading text-white block truncate">
-                  {pricingSummary.pkgObj
-                    ? `${pricingSummary.pkgObj.name.split('(')[0].trim()}${totalCount > 0 ? ` + ${totalCount} Add-On${totalCount > 1 ? 's' : ''}` : ''}`
-                    : `${totalCount} ${totalCount === 1 ? 'Add-On' : 'Add-Ons'} Selected`}
-                </span>
-                <span className="text-[11px] text-cyan-accent font-medium">
-                  View separated pricing &amp; WhatsApp quote
-                </span>
-              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={openDrawer}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-accent-yellow hover:bg-yellow-400 text-navy-950 font-heading font-extrabold text-xs shadow-md transition-all active:scale-95 flex-shrink-0 cursor-pointer"
-            >
-              <span>Review Plan</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </aside>
+            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+              <Link
+                to="/packages#addons"
+                className="w-full sm:w-auto px-7 py-3 rounded-full bg-white hover:bg-slate-50 text-navy-950 border border-slate-300/80 font-heading font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2"
+              >
+                <span>More Add-Ons (17 Services)</span>
+                <ArrowRight className="w-4 h-4 text-blue-600" />
+              </Link>
+              <button
+                type="button"
+                onClick={openDrawer}
+                className="w-full sm:w-auto px-7 py-3 rounded-full bg-primary hover:bg-primary-hover text-white font-heading font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2"
+              >
+                <ShoppingBag className="w-4 h-4 text-accent-yellow" />
+                <span>View Plan Summary ({badgeCount})</span>
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Compact Floating Cart Button (Never covers content or footer!) */}
+      {onPackagesPage && (
+        <button
+          type="button"
+          onClick={openDrawer}
+          aria-label={`Open custom plan builder (${badgeCount} selected)`}
+          title="Customize Your Plan"
+          className="fixed bottom-5 left-5 z-40 w-13 h-13 w-[54px] h-[54px] rounded-full bg-navy-900 hover:bg-primary text-white shadow-[0_14px_30px_-8px_rgba(7,26,56,0.45)] border border-white/15 flex items-center justify-center transition-all hover:scale-105 active:scale-95"
+        >
+          <ShoppingBag className="w-5 h-5" />
+          {badgeCount > 0 && (
+            <span className="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-accent-yellow text-navy-950 text-[11px] font-black flex items-center justify-center shadow-sm">
+              {badgeCount}
+            </span>
+          )}
+        </button>
       )}
 
-      {/* Interactive Detail Popup Modal */}
+      {/* Animated Detail Popup Modal */}
       <AddonDetailModal
         addon={selectedAddonForModal}
         isOpen={Boolean(selectedAddonForModal)}

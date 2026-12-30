@@ -21,7 +21,6 @@ import { useAddonCart } from '../context/AddonCartContext';
 import { API_URL } from '../utils/api';
 import { PACKAGES_CATALOG } from '../utils/packagesCatalog';
 import AddonsSection from '../components/addons/AddonsSection';
-import CustomPackageBuilder from '../components/packages/CustomPackageBuilder';
 import PackageEnquiryChoiceModal from '../components/packages/PackageEnquiryChoiceModal';
 import {
   getOrganizationSchema,
@@ -68,11 +67,8 @@ export default function PackagesPage() {
   };
 
   const handleSelectInBuilder = (pkg) => {
-    const isSame = pricingSummary.pkgObj?.slug === pkg.slug || selectedPackage === pkg.slug;
-    setSelectedPackage(isSame ? '' : pkg.slug);
-    if (!isSame) {
-      document.getElementById('custom-builder')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    setSelectedPackage(pkg.slug);
+    openDrawer();
   };
 
   const handleDownloadPdf = async (pkg) => {
@@ -120,202 +116,188 @@ export default function PackagesPage() {
         ]}
       />
 
-      {/* COMPACT PURE-WHITE EDITORIAL HEADER */}
-      <section className="bg-white text-navy-950 py-8 sm:py-10 lg:py-12 border-b border-slate-100">
-        <div className="site-container max-w-[1380px] text-center">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-primary mb-3">
-            <span className="inline-flex items-center gap-1" aria-hidden="true">
-              <span className="w-2 h-2 rounded-full bg-primary" />
-              <span className="w-1.5 h-1.5 rounded-full bg-accent-yellow" />
-            </span>
-            <span>Transparent Pricing &amp; Marketplace</span>
+      {/* ULTRA-CLEAN COMPACT EDITORIAL HEADER */}
+      <section className="bg-white text-navy-950 py-7 sm:py-9 border-b border-slate-100">
+        <div className="site-container max-w-[1380px] flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-primary mb-2">
+              <span className="w-2 h-2 rounded-full bg-accent-yellow" aria-hidden="true" />
+              <span>Packages &amp; Pricing</span>
+            </div>
+            <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-[2.9rem] text-navy-950 tracking-[-0.04em] leading-[1.05]">
+              Pick a Plan. <span className="text-primary">Add What You Need</span>
+              <span className="text-accent-yellow">.</span>
+            </h1>
           </div>
 
-          <h1 className="font-heading font-extrabold text-3xl sm:text-4xl lg:text-5xl text-navy-950 tracking-[-0.035em] leading-[1.08] max-w-4xl mx-auto">
-            Growth Packages &amp; <span className="text-primary">On-Demand Services</span>
-            <span className="text-accent-yellow">.</span>
-          </h1>
-          <p className="mt-3 text-sm sm:text-base text-content-muted max-w-2xl mx-auto leading-relaxed">
-            Pick a fixed setup, monthly retainer, or omnichannel campaign—then customize with any of our 17 a la carte add-on services.
-          </p>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-            <a
-              href="#custom-builder"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-navy-900 hover:bg-primary text-white text-xs font-bold transition-colors"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-accent-yellow" />
-              <span>Open Custom Builder</span>
-            </a>
-            <a
-              href="#addons"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-light hover:bg-primary-light border border-slate-200 text-navy-900 hover:text-primary text-xs font-bold transition-colors"
-            >
-              <span>Browse 17 Add-Ons</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={openDrawer}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-navy-900 text-xs font-bold transition-colors"
+              className="group inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-navy-900 hover:bg-primary text-white font-heading font-bold text-xs sm:text-sm transition-colors shadow-md"
             >
-              <ShoppingBag className="w-3.5 h-3.5 text-primary" />
-              <span>Summary Drawer</span>
+              <Sparkles className="w-4 h-4 text-accent-yellow" />
+              <span>Customize Your Plan</span>
+              <span className="w-7 h-7 rounded-full bg-accent-yellow text-navy-950 flex items-center justify-center">
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
+              </span>
             </button>
+            <a
+              href="#addons"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-light hover:bg-primary-light border border-slate-200 text-navy-900 hover:text-primary text-xs font-bold transition-colors"
+            >
+              <span>Service Marketplace</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
       </section>
 
-      {/* EQUAL-HEIGHT 4-PACKAGE CARDS (KEY DELIVERABLES ONLY — DETAILS IN MODAL) */}
-      <section className="py-10 sm:py-12 lg:py-14 bg-white">
+      {/* COMPACT, ALIGNED 4-PACKAGE CARDS (LOW TEXT DENSITY) */}
+      <section className="py-8 sm:py-10 bg-white">
         <div className="site-container max-w-[1380px]">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch">
             {orderedPackages.map((pkg) => {
               const isGrowth = pkg.slug === 'growth';
               const isPremium = pkg.slug === 'premium';
               const isOneTime = pkg.billingType === 'One-Time' || pkg.slug === 'startup-setup';
               const isSelected = pricingSummary.pkgObj?.slug === pkg.slug || selectedPackage === pkg.slug;
-              const topHighlights = (pkg.keyHighlights || []).slice(0, 5);
+              const topHighlights = (pkg.keyHighlights || []).slice(0, 3);
 
               return (
                 <motion.div
                   key={pkg.slug}
                   whileHover={{ y: -4 }}
                   transition={{ duration: 0.2 }}
-                  className={`relative rounded-3xl p-6 flex flex-col justify-between gap-5 transition-all ${
+                  className={`relative rounded-[26px] p-5 sm:p-6 flex flex-col justify-between gap-4 transition-all ${
                     isGrowth
-                      ? 'bg-white border-2 border-primary shadow-[0_20px_44px_-16px_rgba(8,102,245,0.25)]'
+                      ? 'bg-white border-2 border-primary shadow-[0_18px_40px_-16px_rgba(8,102,245,0.24)]'
                       : isPremium
-                      ? 'bg-white border-2 border-navy-900 shadow-[0_18px_40px_-16px_rgba(7,26,56,0.2)]'
-                      : 'bg-white border border-slate-200/90 shadow-card-soft hover:border-primary/40'
-                  } ${isSelected ? 'ring-4 ring-accent-yellow/35' : ''}`}
+                      ? 'bg-navy-950 text-white border-2 border-navy-950 shadow-[0_18px_40px_-16px_rgba(7,26,56,0.28)]'
+                      : 'bg-white border border-slate-200/90 hover:border-primary/40 shadow-xs'
+                  } ${isSelected ? 'ring-4 ring-accent-yellow/45' : ''}`}
                 >
-                  {/* Top Badge */}
-                  {isGrowth && (
-                    <div className="absolute -top-3 left-6">
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-accent-yellow text-navy-950 font-heading font-extrabold text-[10px] uppercase tracking-wider shadow-sm">
-                        <Sparkles className="w-3 h-3 fill-current" />
-                        Most Popular
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-[10px] font-bold uppercase tracking-[0.14em] px-2.5 py-1 rounded-full ${
+                          isGrowth
+                            ? 'bg-accent-yellow text-navy-950'
+                            : isPremium
+                            ? 'bg-white/10 text-accent-yellow border border-white/15'
+                            : isOneTime
+                            ? 'bg-cyan-light text-navy-900'
+                            : 'bg-surface-light text-slate-600'
+                        }`}
+                      >
+                        {isGrowth
+                          ? 'Most Popular'
+                          : isPremium
+                          ? 'Premium'
+                          : isOneTime
+                          ? 'One-Time Setup'
+                          : 'Starter'}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadPdf(pkg)}
+                        title={`Download ${pkg.name} PDF`}
+                        className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                          isPremium
+                            ? 'bg-white/10 hover:bg-white/20 text-white'
+                            : 'bg-surface-light hover:bg-primary-light text-primary'
+                        }`}
+                        aria-label={`Download ${pkg.name} PDF`}
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-                  )}
-                  {isPremium && (
-                    <div className="absolute -top-3 left-6">
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-navy-950 text-white font-heading font-extrabold text-[10px] uppercase tracking-wider shadow-sm">
-                        <Crown className="w-3 h-3 text-accent-yellow" />
-                        Premium Campaign
-                      </span>
-                    </div>
-                  )}
-                  {isOneTime && (
-                    <div className="absolute -top-3 left-6">
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-cyan-accent text-navy-950 font-heading font-extrabold text-[10px] uppercase tracking-wider shadow-sm">
-                        One-Time Setup
-                      </span>
-                    </div>
-                  )}
 
-                  <div className="space-y-4 pt-1">
                     <div>
-                      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
-                        {pkg.badge || pkg.billingType}
-                      </span>
-                      <h2 className="font-heading font-extrabold text-xl text-navy-950 leading-snug mt-1">
+                      <h2 className={`font-heading font-extrabold text-xl leading-tight ${isPremium ? 'text-white' : 'text-navy-950'}`}>
                         {pkg.name.split('(')[0].trim()}
                       </h2>
-                      {pkg.name.includes('(') && (
-                        <p className="text-[11px] font-semibold text-slate-500 mt-0.5">
-                          Build Your Business from Scratch
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Clear Price & Billing Cycle */}
-                    <div className="pb-4 border-b border-slate-100">
-                      <div className="flex items-baseline gap-1.5 flex-wrap">
-                        <span className="font-heading font-black text-2xl sm:text-3xl text-navy-950 tracking-tight">
+                      <div className="flex items-baseline gap-1.5 mt-2">
+                        <span className={`font-heading font-black text-2xl sm:text-3xl tracking-tight ${isPremium ? 'text-white' : 'text-navy-950'}`}>
                           ₹{Number(pkg.monthlyPrice || 0).toLocaleString('en-IN')}
                         </span>
-                        <span className="text-xs font-bold text-slate-500">
-                          / {pkg.billingType === 'One-Time' || isOneTime ? 'One-Time' : pkg.billingType === 'Campaign' ? 'Campaign' : 'Month'}
+                        <span className={`text-xs font-bold ${isPremium ? 'text-slate-300' : 'text-slate-500'}`}>
+                          / {isOneTime ? 'One-Time' : pkg.billingType === 'Campaign' ? 'Campaign' : 'Month'}
                         </span>
                       </div>
                       {pkg.billingType === 'Monthly' && (
-                        <span className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80">
-                          <Clock className="w-2.5 h-2.5 text-amber-600" />
+                        <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-semibold text-amber-700">
+                          <Clock className="w-2.5 h-2.5" />
                           {pkg.minimumCommitment || 'Minimum 3 Months'}
                         </span>
                       )}
                     </div>
 
-                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
-                      {pkg.description}
-                    </p>
-
-                    {/* Only Key Deliverables Initially */}
-                    <ul className="space-y-2 m-0 p-0 list-none">
+                    {/* Top 3 Key Highlights Only — Full Inclusions in Animated Modal */}
+                    <ul className="space-y-2 m-0 p-0 list-none pt-3 border-t border-slate-200/20">
                       {topHighlights.map((item, i) => (
-                        <li key={i} className="flex items-start gap-2 text-xs text-navy-900 font-medium leading-snug">
-                          <Check className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" strokeWidth={2.8} />
+                        <li
+                          key={i}
+                          className={`flex items-start gap-2 text-xs font-medium leading-snug ${
+                            isPremium ? 'text-slate-200' : 'text-navy-900'
+                          }`}
+                        >
+                          <Check
+                            className={`w-3.5 h-3.5 flex-shrink-0 mt-0.5 ${
+                              isPremium ? 'text-accent-yellow' : 'text-primary'
+                            }`}
+                            strokeWidth={3}
+                          />
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
 
-                  {/* Clean Card Actions */}
-                  <div className="space-y-2 pt-4 border-t border-slate-100">
-                    <Button
-                      type="button"
-                      onClick={() => handleEnquire(pkg)}
-                      variant={isGrowth ? 'yellow' : 'primary'}
-                      size="md"
-                      className={`w-full justify-center font-heading font-bold text-xs rounded-full ${
-                        isPremium ? 'bg-navy-950 hover:bg-navy-900 text-white' : ''
-                      }`}
-                      icon={MessageCircle}
-                    >
-                      Enquire Now
-                    </Button>
-
+                  {/* Compact Bottom Controls */}
+                  <div className="space-y-2 pt-3 border-t border-slate-200/20">
                     <button
                       type="button"
-                      onClick={() => handleSelectInBuilder(pkg)}
-                      className={`w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-[11px] font-bold border transition-all ${
-                        isSelected
-                          ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                          : 'bg-surface-light border-slate-200 text-navy-900 hover:border-primary/40 hover:text-primary'
+                      onClick={() => handleEnquire(pkg)}
+                      className={`w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full font-heading font-bold text-xs transition-all active:scale-95 ${
+                        isGrowth
+                          ? 'bg-accent-yellow hover:bg-yellow-400 text-navy-950 shadow-sm'
+                          : isPremium
+                          ? 'bg-accent-yellow hover:bg-yellow-400 text-navy-950'
+                          : 'bg-primary hover:bg-primary-hover text-white'
                       }`}
                     >
-                      {isSelected ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Selected in Builder</span>
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Customize With Add-Ons</span>
-                        </>
-                      )}
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Enquire Now</span>
                     </button>
 
-                    <div className="grid grid-cols-2 gap-2 pt-0.5">
+                    <div className="grid grid-cols-2 gap-1.5">
                       <button
                         type="button"
                         onClick={() => setDetailModalPkg(pkg)}
-                        className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-navy-900 text-[11px] font-bold transition-colors"
+                        className={`inline-flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold border transition-colors ${
+                          isPremium
+                            ? 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
+                            : 'bg-surface-light hover:bg-slate-100 border-slate-200 text-navy-900'
+                        }`}
                       >
-                        <Eye className="w-3 h-3 text-primary" />
-                        <span>All Details</span>
+                        <Eye className="w-3 h-3" />
+                        <span>Details</span>
                       </button>
+
                       <button
                         type="button"
-                        onClick={() => handleDownloadPdf(pkg)}
-                        className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-navy-900 text-[11px] font-bold transition-colors"
+                        onClick={() => handleSelectInBuilder(pkg)}
+                        className={`inline-flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold border transition-colors ${
+                          isSelected
+                            ? 'bg-emerald-500 border-emerald-500 text-white'
+                            : isPremium
+                            ? 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
+                            : 'bg-white hover:bg-primary-light border-slate-200 text-primary'
+                        }`}
                       >
-                        <Download className="w-3 h-3 text-primary" />
-                        <span>PDF</span>
+                        {isSelected ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+                        <span>{isSelected ? 'Added' : 'Customize'}</span>
                       </button>
                     </div>
                   </div>
@@ -326,10 +308,7 @@ export default function PackagesPage() {
         </div>
       </section>
 
-      {/* Interactive Custom Package Builder (Live Synced with Cart Drawer & Add-Ons) */}
-      <CustomPackageBuilder />
-
-      {/* Premium Bento Add-On Services Marketplace (All 17 On-Demand Services) */}
+      {/* 2-Column Sticky Editorial Service Marketplace (Max 3 Cards/Row, 3D Visuals) */}
       <AddonsSection isPackagesPage={true} />
 
       {/* Detailed Inclusions Modal */}

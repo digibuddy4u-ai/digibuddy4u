@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   X,
@@ -7,9 +7,17 @@ import {
   ArrowRight,
   ShoppingBag,
   Package,
+  Sparkles,
 } from 'lucide-react';
 import { useAddonCart } from '../../context/AddonCartContext';
 import { MAIN_PACKAGES } from '../../utils/packagesCatalog';
+
+const GOALS = [
+  'Brand Awareness & Reels',
+  'Local Leads & Maps',
+  'Website / E-commerce',
+  'Full Growth & Automation',
+];
 
 export default function AddonCartDrawer() {
   const {
@@ -26,6 +34,9 @@ export default function AddonCartDrawer() {
     getWhatsAppUrl,
   } = useAddonCart();
 
+  const [goal, setGoal] = useState(GOALS[0]);
+  const [businessName, setBusinessName] = useState('');
+
   if (!isDrawerOpen) return null;
 
   const { pkgObj, buckets } = pricingSummary;
@@ -41,20 +52,21 @@ export default function AddonCartDrawer() {
         aria-hidden="true"
       />
 
+      {/* Unified Premium Interactive Plan Builder & Summary Drawer */}
       <div className="relative w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between z-10 border-l border-slate-200">
         {/* Header */}
-        <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-surface-light">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-              <ShoppingBag className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-2xl bg-navy-900 text-accent-yellow flex items-center justify-center">
+              <Sparkles className="w-5 h-5" />
             </div>
             <div>
               <h3 className="font-heading font-extrabold text-navy-950 text-base leading-tight">
-                Your Custom Plan Summary
+                Customize Your Plan
               </h3>
               <p className="text-xs text-slate-500 font-medium">
-                {pkgObj ? `${pkgObj.shortName || pkgObj.name} + ` : ''}
-                {totalCount} {totalCount === 1 ? 'add-on' : 'add-ons'}
+                {pkgObj ? `${pkgObj.name.split('(')[0].trim()} + ` : ''}
+                {totalCount} {totalCount === 1 ? 'service' : 'services'}
               </p>
             </div>
           </div>
@@ -62,23 +74,46 @@ export default function AddonCartDrawer() {
           <button
             type="button"
             onClick={closeDrawer}
-            className="w-9 h-9 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-500 hover:text-navy-950 flex items-center justify-center transition-colors"
-            aria-label="Close summary drawer"
+            className="w-9 h-9 rounded-full bg-surface-light hover:bg-slate-200 text-navy-900 flex items-center justify-center transition-colors"
+            aria-label="Close plan builder drawer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Editable Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
-          {/* Base Package Selector */}
-          <div className="p-3.5 rounded-2xl bg-primary-light/60 border border-primary/20 space-y-2">
+        {/* Scrollable Builder Body */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+          {/* 1. Goal Pills */}
+          <div className="space-y-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy-900 block">
+              Primary Goal
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {GOALS.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => setGoal(g)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all ${
+                    goal === g
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface-light text-navy-900 border-slate-200 hover:border-primary/40'
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 2. Base Package Selector */}
+          <div className="p-3.5 rounded-2xl bg-primary-light/55 border border-primary/20 space-y-2">
             <div className="flex items-center gap-2 text-xs font-bold text-primary">
               <Package className="w-4 h-4" />
               <span>Base Package</span>
             </div>
             <select
-              value={pkgObj?.slug || ''}
+              value={pkgObj?.slug || selectedPackage || ''}
               onChange={(e) => setSelectedPackage(e.target.value)}
               className="w-full text-xs font-semibold bg-white border border-primary/20 rounded-xl px-3 py-2.5 text-navy-950 focus:outline-none focus:ring-2 focus:ring-primary/25"
             >
@@ -91,21 +126,16 @@ export default function AddonCartDrawer() {
             </select>
           </div>
 
+          {/* 3. Selected Add-Ons */}
           {!hasAnySelection ? (
-            <div className="py-12 text-center space-y-3">
-              <div className="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-                <ShoppingBag className="w-7 h-7" />
-              </div>
-              <h4 className="font-heading font-bold text-navy-900 text-base">
-                Nothing selected yet
-              </h4>
-              <p className="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed">
-                Pick a base package or click <strong>+ Add</strong> on any of our 17 on-demand services to build your custom quote.
+            <div className="py-10 text-center space-y-3 border border-dashed border-slate-200 rounded-2xl">
+              <ShoppingBag className="w-8 h-8 text-slate-300 mx-auto" />
+              <p className="text-xs text-slate-500 max-w-xs mx-auto leading-relaxed px-4">
+                Pick a base package above or tap <strong>+ Add</strong> on any service in the marketplace to calculate your custom plan.
               </p>
             </div>
           ) : (
             <>
-              {/* Editable Selected Add-Ons List */}
               {cartItems.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -125,7 +155,7 @@ export default function AddonCartDrawer() {
                       className="p-3 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <div className="font-heading font-bold text-navy-950 text-xs sm:text-[13px] truncate">
+                        <div className="font-heading font-bold text-navy-950 text-xs truncate">
                           {item.title}
                         </div>
                         <div className="text-[11px] font-mono font-semibold text-primary mt-0.5">
@@ -145,8 +175,8 @@ export default function AddonCartDrawer() {
                 </div>
               )}
 
-              {/* Separated 4-Bucket Estimated Pricing Breakdown */}
-              <div className="pt-2 space-y-2.5 border-t border-slate-100">
+              {/* 4. Separated Live Pricing Breakdown */}
+              <div className="space-y-2.5 pt-2 border-t border-slate-100">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-navy-900 block">
                   Estimated Pricing Breakdown
                 </span>
@@ -176,15 +206,29 @@ export default function AddonCartDrawer() {
                   </div>
                 ))}
               </div>
+
+              {/* Optional Business Name */}
+              <div>
+                <label className="block text-[11px] font-bold text-navy-900 mb-1">
+                  Business Name (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="Your Brand Name"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-navy-950 focus:outline-none focus:ring-2 focus:ring-primary/25"
+                />
+              </div>
             </>
           )}
         </div>
 
-        {/* Footer Actions */}
+        {/* Sticky Footer Actions */}
         {hasAnySelection && (
           <div className="p-5 border-t border-slate-200 bg-surface-light space-y-2.5">
             <a
-              href={getWhatsAppUrl()}
+              href={getWhatsAppUrl({ goal, businessName: businessName.trim() || undefined })}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-heading font-extrabold text-sm shadow-md transition-all"
@@ -205,7 +249,7 @@ export default function AddonCartDrawer() {
             </Link>
 
             <p className="text-[10px] text-center text-slate-400">
-              Estimated starting figures &bull; Final quote confirmed after scope review
+              Approved catalog rates only &bull; Final quote confirmed after call
             </p>
           </div>
         )}
