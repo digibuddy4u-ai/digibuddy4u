@@ -1,35 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { X, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { X, Sparkles } from 'lucide-react';
 import {
   getActiveFestival,
   FESTIVAL_INTRO_DELAY_MS,
 } from '../../utils/festivalConfig';
-import {
-  unlockFestivalAudio,
-  setFestivalMuted,
-  isFestivalAudioRunning,
-  speakSanta,
-  playSleighBellJingle,
-  playMagicSparkle,
-  playGiftOpenFanfare,
-  playFireworkBoom,
-  stopAllFestivalAudio,
-} from '../../utils/festivalAudio';
 
 /**
- * Automated Festival Animation Overlay with Santa Voice & SFX
- * - Replays on every load / refresh for active festivals (plus ?festival= preview param).
+ * Automated Festival Animation Overlay (Silent — Visual Only)
+ * - Replays on every homepage load / refresh for active festivals (plus ?festival= preview param).
  * - New Year / 31st & Christmas Sequence (~12.8s):
  *   1. (0.0s – 3.5s) Large 3D Royal Horse Carriage glides in SLOWLY with Santa seated
  *      DEEP INSIDE the tufted velvet cab (3-layer sandwich behind the ornate golden door!)
- *      accompanied by shimmering sleigh bells & Santa's "Ho! Ho! Ho!"
  *   2. (3.5s – 4.6s) Carriage halts; Santa smoothly steps/hops down beside the carriage door
  *   3. (4.9s – 6.0s) Santa pulls out the ornate crimson-and-gold Gift Box to center stage
  *      (arcs from Santa's side, bounces & shakes with glowing anticipation!)
  *   4. (6.0s – 11.4s) Gift Box BURSTS OPEN with golden light rays, confetti fountain,
- *      HUGE "Happy New Year 2027!" rising out of the box, multi-color Canvas fireworks,
- *      synced firework boom SFX, and Santa's jolly "Ho! Ho! Ho! Happy New Year 2027!"
+ *      HUGE "Happy New Year 2027!" rising out of the box, and multi-color Canvas fireworks!
  *   5. (11.4s – 12.8s) Smooth fade-out & clean DOM unmount.
  */
 
@@ -105,15 +92,9 @@ export default function FestivalOverlay() {
   const [winterStage, setWinterStage] = useState('riding'); // 'riding' | 'stepping' | 'santa_ready' | 'gift_drop' | 'gift_open'
   const [showGreeting, setShowGreeting] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
-  const [audioOn, setAudioOn] = useState(false);
-  const [muted, setMuted] = useState(false);
 
   const canvasRef = useRef(null);
   const timersRef = useRef([]);
-  const bellIntervalRef = useRef(null);
-  const festivalRef = useRef(null);
-
-  festivalRef.current = festival;
 
   const addTimer = (fn, ms) => {
     const id = setTimeout(fn, ms);
@@ -121,49 +102,10 @@ export default function FestivalOverlay() {
     return id;
   };
 
-  const handleToggleSound = async (e) => {
-    e?.stopPropagation();
-    if (!audioOn) {
-      const ok = await unlockFestivalAudio();
-      setFestivalMuted(false);
-      setMuted(false);
-      setAudioOn(ok);
-      if (ok && festivalRef.current && (festivalRef.current.id === 'newyear' || festivalRef.current.id === 'christmas')) {
-        speakSanta(`Ho! Ho! Ho! ${festivalRef.current.title}`);
-        playMagicSparkle();
-      }
-      return;
-    }
-
-    const nextMuted = !muted;
-    setMuted(nextMuted);
-    setFestivalMuted(nextMuted);
-    if (!nextMuted && festivalRef.current && (festivalRef.current.id === 'newyear' || festivalRef.current.id === 'christmas')) {
-      speakSanta(`Ho! Ho! Ho! ${festivalRef.current.title}`);
-    }
-  };
-
-  const handleUnlockOnOverlayClick = async () => {
-    if (!audioOn && !muted) {
-      const ok = await unlockFestivalAudio();
-      if (ok) {
-        setAudioOn(true);
-        if (festivalRef.current && (festivalRef.current.id === 'newyear' || festivalRef.current.id === 'christmas')) {
-          speakSanta(`Ho! Ho! Ho! ${festivalRef.current.title}`);
-        }
-      }
-    }
-  };
-
   const dismiss = (e) => {
     e?.stopPropagation();
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
-    if (bellIntervalRef.current) {
-      clearInterval(bellIntervalRef.current);
-      bellIntervalRef.current = null;
-    }
-    stopAllFestivalAudio();
     setPhase('fading');
     const id = setTimeout(() => {
       setPhase('done');
@@ -171,7 +113,7 @@ export default function FestivalOverlay() {
     timersRef.current.push(id);
   };
 
-  // Detect active festival on EVERY load/refresh
+  // Detect active festival on EVERY homepage load/refresh
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -196,35 +138,15 @@ export default function FestivalOverlay() {
     setFestival(detected);
     setIsPreview(previewFlag);
 
-    // Attempt early audio unlock on load
-    unlockFestivalAudio().then((ok) => {
-      setAudioOn(ok);
-    });
-
     addTimer(() => {
       setPhase('playing');
       setWinterStage('riding');
       setShowGreeting(false);
 
       if (detected.id === 'newyear' || detected.id === 'christmas') {
-        // Sleigh bells while carriage rides in slowly (0.0s -> 3.5s)
-        bellIntervalRef.current = setInterval(() => {
-          if (isFestivalAudioRunning()) playSleighBellJingle();
-        }, 420);
-
-        // Santa calls out "Ho! Ho! Ho!" as carriage approaches center
+        // Carriage halts & Santa hops/steps cleanly out of the velvet cab seat onto ground
         addTimer(() => {
-          speakSanta('Ho! Ho! Ho!');
-        }, 1700);
-
-        // Stop bells & Santa hops/steps cleanly out of the velvet cab seat onto ground
-        addTimer(() => {
-          if (bellIntervalRef.current) {
-            clearInterval(bellIntervalRef.current);
-            bellIntervalRef.current = null;
-          }
           setWinterStage('stepping');
-          playMagicSparkle();
         }, 3500);
 
         addTimer(() => setWinterStage('santa_ready'), 4550);
@@ -232,15 +154,12 @@ export default function FestivalOverlay() {
         // Santa pulls out the ornate crimson-and-gold Gift Box from beside him to center stage!
         addTimer(() => {
           setWinterStage('gift_drop');
-          playMagicSparkle();
         }, 4900);
 
-        // Gift Box BURSTS OPEN -> Golden light rays + HUGE "Happy New Year 2027!" + Fireworks + Santa Laugh!
+        // Gift Box BURSTS OPEN -> Golden light rays + HUGE "Happy New Year 2027!" + Fireworks!
         addTimer(() => {
           setWinterStage('gift_open');
           setShowGreeting(true);
-          playGiftOpenFanfare();
-          speakSanta(`Ho! Ho! Ho! ${detected.title}`);
         }, 6050);
       } else {
         addTimer(() => setShowGreeting(true), 450);
@@ -248,7 +167,6 @@ export default function FestivalOverlay() {
 
       addTimer(() => setPhase('fading'), detected.fadeStartMs);
       addTimer(() => {
-        stopAllFestivalAudio();
         setPhase('done');
       }, detected.durationMs);
     }, FESTIVAL_INTRO_DELAY_MS);
@@ -256,8 +174,6 @@ export default function FestivalOverlay() {
     return () => {
       timersRef.current.forEach(clearTimeout);
       timersRef.current = [];
-      if (bellIntervalRef.current) clearInterval(bellIntervalRef.current);
-      stopAllFestivalAudio();
     };
   }, []);
 
@@ -293,8 +209,7 @@ export default function FestivalOverlay() {
     const tricolorColors = ['#FF9933', '#FFFFFF', '#138808', '#FDE047'];
     const navratriColors = ['#F59E0B', '#F97316', '#EC4899', '#FDE047', '#EF4444'];
 
-    const spawnFireworkBurst = (x, y, scale = 1, withSound = false) => {
-      if (withSound) playFireworkBoom(Math.min(scale, 1.1));
+    const spawnFireworkBurst = (x, y, scale = 1) => {
       const baseColor = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
       const secondary = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
       const count = Math.round((width < 640 ? 44 : 74) * scale);
@@ -614,7 +529,6 @@ export default function FestivalOverlay() {
     <div
       role="presentation"
       aria-label={festival.title}
-      onClick={handleUnlockOnOverlayClick}
       className={`fixed inset-0 z-[99990] overflow-hidden select-none transition-opacity duration-700 ${
         phase === 'fading' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
@@ -641,43 +555,16 @@ export default function FestivalOverlay() {
         </div>
       </div>
 
-      {/* Top-Right Controls: Santa Voice Toggle + Skip */}
-      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-50 flex items-center gap-2">
-        {(isWinterScene || isDiwaliScene) && (
-          <button
-            type="button"
-            onClick={handleToggleSound}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border backdrop-blur-md shadow-lg transition-all cursor-pointer ${
-              audioOn && !muted
-                ? 'bg-emerald-600/85 hover:bg-emerald-600 text-white border-emerald-300/40'
-                : 'bg-amber-400 hover:bg-amber-300 text-navy-950 border-amber-200 animate-pulse'
-            }`}
-            aria-label={audioOn && !muted ? 'Mute Santa voice' : 'Play Santa voice'}
-          >
-            {audioOn && !muted ? (
-              <>
-                <Volume2 className="w-3.5 h-3.5" />
-                <span>Sound On</span>
-              </>
-            ) : (
-              <>
-                <VolumeX className="w-3.5 h-3.5" />
-                <span>Tap for Santa Voice</span>
-              </>
-            )}
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={dismiss}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-navy-950/80 hover:bg-navy-950 text-white text-xs font-bold border border-white/25 backdrop-blur-md shadow-lg transition-all cursor-pointer"
-          aria-label="Skip festival animation"
-        >
-          <span>{isPreview ? 'Close Preview' : 'Skip'}</span>
-          <X className="w-3.5 h-3.5" />
-        </button>
-      </div>
+      {/* Skip Button (Top Right) */}
+      <button
+        type="button"
+        onClick={dismiss}
+        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-50 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-navy-950/80 hover:bg-navy-950 text-white text-xs font-bold border border-white/25 backdrop-blur-md shadow-lg transition-all cursor-pointer"
+        aria-label="Skip festival animation"
+      >
+        <span>{isPreview ? 'Close Preview' : 'Skip'}</span>
+        <X className="w-3.5 h-3.5" />
+      </button>
 
       {/* HUGE Center Greeting — Erupts straight out of the Open Gift Box! */}
       <div
