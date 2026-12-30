@@ -3,6 +3,7 @@ import {
   getPublicPackages,
   getPackageBySlug,
   downloadPackagePDF,
+  sendPersonalizedPackagePDF,
   adminGetAllPackages,
   adminCreatePackage,
   adminUpdatePackage,
@@ -12,6 +13,7 @@ import {
 } from '../controllers/packageController.js';
 import { protect as protectAdmin } from '../middleware/auth.js';
 import { optionalCustomer, protectCustomer } from '../middleware/customerAuth.js';
+import { pdfSendLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 
@@ -19,6 +21,7 @@ const router = express.Router();
 router.get('/', getPublicPackages);
 router.get('/:slug', optionalCustomer, getPackageBySlug);
 router.get('/:slug/pdf', optionalCustomer, downloadPackagePDF);
+router.post('/:slug/send-pdf', pdfSendLimiter, optionalCustomer, sendPersonalizedPackagePDF);
 
 // Admin routes (Protected by Admin JWT)
 router.get('/admin/all', protectAdmin, adminGetAllPackages);
