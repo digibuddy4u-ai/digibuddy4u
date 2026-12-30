@@ -13,6 +13,7 @@ import {
   MessageCircle,
   Eye,
   ShoppingBag,
+  GitCompare,
 } from 'lucide-react';
 import SEO from '../components/common/SEO';
 import Button from '../components/common/Button';
@@ -22,6 +23,8 @@ import { API_URL } from '../utils/api';
 import { PACKAGES_CATALOG } from '../utils/packagesCatalog';
 import AddonsSection from '../components/addons/AddonsSection';
 import PackageEnquiryChoiceModal from '../components/packages/PackageEnquiryChoiceModal';
+import PackageComparisonModal from '../components/packages/PackageComparisonModal';
+import PackageVisualDetailModal from '../components/packages/PackageVisualDetailModal';
 import {
   getOrganizationSchema,
   getBreadcrumbSchema,
@@ -32,6 +35,7 @@ export default function PackagesPage() {
   const [packages, setPackages] = useState(PACKAGES_CATALOG);
   const [enquiryModalPkg, setEnquiryModalPkg] = useState(null);
   const [detailModalPkg, setDetailModalPkg] = useState(null);
+  const [compareOpen, setCompareOpen] = useState(false);
   const navigate = useNavigate();
 
   const { trackEvent } = useCustomerAuth();
@@ -305,120 +309,46 @@ export default function PackagesPage() {
               );
             })}
           </div>
+
+          {/* Prominent Compare All Packages Button Below Existing Cards */}
+          <div className="mt-7 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setCompareOpen(true)}
+              className="group inline-flex items-center gap-2.5 pl-6 pr-2.5 py-2 rounded-full bg-white hover:bg-navy-950 text-navy-950 hover:text-white border-2 border-navy-950/15 hover:border-navy-950 font-heading font-extrabold text-xs sm:text-sm shadow-sm hover:shadow-md transition-all active:scale-95"
+            >
+              <GitCompare className="w-4 h-4 text-primary group-hover:text-accent-yellow transition-colors" />
+              <span>Compare All Packages</span>
+              <span className="w-7 h-7 rounded-full bg-primary group-hover:bg-accent-yellow text-white group-hover:text-navy-950 flex items-center justify-center transition-colors">
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
+              </span>
+            </button>
+          </div>
         </div>
       </section>
 
       {/* 2-Column Sticky Editorial Service Marketplace (Max 3 Cards/Row, 3D Visuals) */}
       <AddonsSection isPackagesPage={true} />
 
-      {/* Detailed Inclusions Modal */}
-      <AnimatePresence>
-        {detailModalPkg && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setDetailModalPkg(null)}
-            className="fixed inset-0 z-[100] bg-navy-950/60 backdrop-blur-sm flex items-center justify-center p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${detailModalPkg.name} full inclusions`}
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 10 }}
-              transition={{ duration: 0.22 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl max-h-[86vh] overflow-y-auto rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 sm:p-7 space-y-5"
-            >
-              <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
-                    {detailModalPkg.badge} &bull; {detailModalPkg.priceDisplay}
-                  </span>
-                  <h3 className="font-heading font-extrabold text-xl sm:text-2xl text-navy-950 mt-0.5">
-                    {detailModalPkg.name}
-                  </h3>
-                  <p className="text-xs text-content-muted mt-1 leading-relaxed">
-                    {detailModalPkg.description}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDetailModalPkg(null)}
-                  className="w-9 h-9 rounded-full bg-surface-light hover:bg-slate-200 flex items-center justify-center text-navy-900 flex-shrink-0"
-                  aria-label="Close modal"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
+      {/* Upgraded Visual Package Details Modal */}
+      <PackageVisualDetailModal
+        pkg={detailModalPkg}
+        isOpen={Boolean(detailModalPkg)}
+        onClose={() => setDetailModalPkg(null)}
+        onEnquire={handleEnquire}
+        onCustomize={handleSelectInBuilder}
+        onDownloadPdf={handleDownloadPdf}
+        onOpenFullPage={(pkg) => navigate(`/packages/${pkg.slug}`)}
+      />
 
-              {Array.isArray(detailModalPkg.sections) && detailModalPkg.sections.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {detailModalPkg.sections.map((sec) => (
-                    <div key={sec.title} className="p-4 rounded-2xl bg-surface-light border border-slate-200/80 space-y-2">
-                      <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-primary">
-                        {sec.title}
-                      </h4>
-                      <ul className="space-y-1.5 m-0 p-0 list-none">
-                        {(sec.items || []).map((item, i) => (
-                          <li key={i} className="flex items-start gap-2 text-xs text-navy-900">
-                            <Check className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 m-0 p-0 list-none">
-                  {(detailModalPkg.keyHighlights || []).map((item, i) => (
-                    <li key={i} className="flex items-start gap-2 text-xs text-navy-900">
-                      <Check className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const target = detailModalPkg;
-                      setDetailModalPkg(null);
-                      handleEnquire(target);
-                    }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-white font-bold text-xs"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Enquire About This Plan</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/packages/${detailModalPkg.slug}`)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-light border border-slate-200 text-navy-900 font-bold text-xs hover:border-primary/40"
-                  >
-                    <span>Open Full Page</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleDownloadPdf(detailModalPkg)}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Download PDF</span>
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Interactive Side-by-Side Package Comparison Modal */}
+      <PackageComparisonModal
+        isOpen={compareOpen}
+        onClose={() => setCompareOpen(false)}
+        packages={packages}
+        onEnquire={handleEnquire}
+        onCustomize={handleSelectInBuilder}
+      />
 
       {/* Preserved Choice Modal */}
       <PackageEnquiryChoiceModal
