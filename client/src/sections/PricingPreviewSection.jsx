@@ -5,7 +5,6 @@ import {
   Sparkles,
   ArrowRight,
   Download,
-  Heart,
   Video,
   Layers,
   TrendingUp,
@@ -41,12 +40,7 @@ export default function PricingPreviewSection() {
   const [expandedNotice, setExpandedNotice] = useState(false);
   const navigate = useNavigate();
 
-  const {
-    toggleSavePackage,
-    isPackageSaved,
-    token,
-    trackEvent,
-  } = useCustomerAuth();
+  const { trackEvent } = useCustomerAuth();
 
   // Load packages from API with auto-fallback to canonical PACKAGES_CATALOG
   useEffect(() => {
@@ -95,10 +89,7 @@ export default function PricingPreviewSection() {
     trackEvent?.('package_pdf_download_click', { slug: pkg.slug, name: pkg.name });
 
     try {
-      const headers = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-      const res = await fetch(`${API_URL}/packages/${pkg.slug}/pdf`, { headers });
+      const res = await fetch(`${API_URL}/packages/${pkg.slug}/pdf`);
       if (res.ok) {
         const blob = await res.blob();
         const url = window.URL.createObjectURL(blob);
@@ -203,7 +194,6 @@ export default function PricingPreviewSection() {
                 const isGrowth = pkg.slug === 'growth' || pkg.badge === 'Most Popular' || idx === 1;
                 const isPremium = pkg.slug === 'premium' || idx === 2;
                 const isStarter = !isGrowth && !isPremium;
-                const isSaved = isPackageSaved(pkg._id || pkg.slug);
 
                 // Package names and badges matching Image 2 exactly
                 const cardBadge = isGrowth ? 'GROWTH' : isStarter ? 'STARTER' : 'SCALE';
@@ -288,20 +278,6 @@ export default function PricingPreviewSection() {
                               {packageName}
                             </h3>
                           </div>
-
-                          <button
-                            type="button"
-                            onClick={() => toggleSavePackage(pkg.slug)}
-                            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                              isSaved
-                                ? 'bg-red-50 text-red-500 shadow-xs'
-                                : 'bg-slate-100/80 text-slate-400 hover:text-red-500 hover:bg-red-50'
-                            }`}
-                            title={isSaved ? 'Remove from shortlist' : 'Save to shortlist'}
-                            aria-label="Save to shortlist"
-                          >
-                            <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-current text-red-500' : ''}`} />
-                          </button>
                         </div>
 
                         {/* Line 2: Price Block */}

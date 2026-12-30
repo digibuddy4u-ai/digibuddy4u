@@ -61,36 +61,28 @@ export default function ContactForm({ prefilledService = '', defaultPlan = '' })
     }
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;
 
     setIsSubmitting(true);
 
-    try {
-      // Connect to backend API
-      const res = await submitEnquiry(formData);
-      setSubmissionResult({
-        success: true,
-        enquiryId: res.enquiryId,
-        offlineFallback: false,
-        message: res.message || 'Enquiry successfully logged in database.',
-        data: { ...formData },
-      });
-    } catch (err) {
-      // If backend API is not running or database is not connected,
-      // clearly report the offline state and offer immediate WhatsApp/Email handoff
-      // WITHOUT pretending data was saved to a database that didn't respond!
-      setSubmissionResult({
-        success: false,
-        offlineFallback: true,
-        message: 'Could not connect to automated API server right now.',
-        errorDetail: err.message,
-        data: { ...formData },
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    const waText = encodeURIComponent(
+      `Hi DigiBuddy4U,\n\nMy name is ${formData.name}${formData.brandName ? ` from ${formData.brandName}` : ''}.\nEmail: ${formData.email}\nPhone: ${formData.phone}\nService Interested: ${formData.service}\n\nProject Notes:\n${formData.message}`
+    );
+    const whatsappLink = `https://wa.me/${BRAND.phoneRaw || '916352478028'}?text=${waText}`;
+    window.open(whatsappLink, '_blank', 'noopener,noreferrer');
+
+    setSubmissionResult({
+      success: true,
+      offlineFallback: false,
+      message: 'Redirecting to WhatsApp with your enquiry details.',
+      data: { ...formData },
+    });
+    setIsSubmitting(false);
+
+    // Fire-and-forget background log (never blocks WhatsApp enquiry)
+    submitEnquiry(formData).catch(() => {});
   };
 
   const handleReset = () => {
@@ -123,54 +115,28 @@ export default function ContactForm({ prefilledService = '', defaultPlan = '' })
     : '';
 
   if (submissionResult) {
-    const isApiSuccess = submissionResult.success && !submissionResult.offlineFallback;
-
     return (
       <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/80 shadow-card-soft text-center space-y-6">
-        <div
-          className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto shadow-sm ${
-            isApiSuccess ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-700'
-          }`}
-        >
-          {isApiSuccess ? (
-            <CheckCircle2 className="w-9 h-9" />
-          ) : (
-            <AlertCircle className="w-9 h-9" />
-          )}
+        <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto shadow-sm bg-emerald-100 text-emerald-600">
+          <CheckCircle2 className="w-9 h-9" />
         </div>
 
         <div>
           <h3 className="text-2xl sm:text-3xl font-heading font-bold text-navy-900">
-            {isApiSuccess ? 'Enquiry Logged Successfully!' : 'Enquiry Ready to Forward'}
+            Redirecting to WhatsApp!
           </h3>
           <p className="mt-2 text-content-muted text-sm sm:text-base max-w-lg mx-auto">
-            Thank you, <strong className="text-navy-900">{submittedData.name}</strong>.
-            {isApiSuccess
-              ? ' Your project enquiry has been securely logged into our agency admin dashboard.'
-              : ' Your details have been formatted and verified.'}
+            Thank you, <strong className="text-navy-900">{submittedData.name}</strong>. Your enquiry details are ready on WhatsApp. If WhatsApp did not open automatically, click the button below:
           </p>
         </div>
 
-        {/* Database state notice */}
-        {isApiSuccess ? (
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-left text-xs sm:text-sm text-emerald-900 flex items-start gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <span className="font-bold block text-emerald-950">Logged in Agency CRM</span>
-              <p>Reference ID: {submissionResult.enquiryId}. Our team typically reviews incoming leads in under 2 hours.</p>
-            </div>
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-left text-xs sm:text-sm text-emerald-900 flex items-start gap-2.5">
+          <ShieldCheck className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+          <div>
+            <span className="font-bold block text-emerald-950">Direct WhatsApp Enquiry</span>
+            <p>No login required. Chat directly with our team on WhatsApp for instant response.</p>
           </div>
-        ) : (
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200/80 text-left text-xs sm:text-sm text-amber-900 space-y-1">
-            <span className="font-bold flex items-center gap-1.5 text-amber-950">
-              <AlertCircle className="w-4 h-4 text-amber-600" />
-              Automated API Server Offline
-            </span>
-            <p>
-              Our backend server could not be reached directly ({submissionResult.errorDetail}). To guarantee your message reaches our strategists without delay, please send it directly via <strong>WhatsApp</strong> or <strong>Email</strong> below:
-            </p>
-          </div>
-        )}
+        </div>
 
         {/* Action triggers */}
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
@@ -366,10 +332,10 @@ export default function ContactForm({ prefilledService = '', defaultPlan = '' })
         variant="yellow"
         size="lg"
         isLoading={isSubmitting}
-        icon={Send}
+        icon={MessageCircle}
         className="w-full justify-center shadow-md hover:shadow-lg mt-2"
       >
-        Submit Project Inquiry
+        Send Enquiry on WhatsApp
       </Button>
 
       <p className="text-center text-xs text-content-muted">

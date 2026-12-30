@@ -15,9 +15,6 @@ const PortfolioPage = lazy(() => import('../pages/PortfolioPage'));
 const RotiWalaCaseStudyPage = lazy(() => import('../pages/RotiWalaCaseStudyPage'));
 const PackagesPage = lazy(() => import('../pages/PackagesPage'));
 const PackageDetailPage = lazy(() => import('../pages/PackageDetailPage'));
-const CustomerDashboardPage = lazy(() => import('../pages/CustomerDashboardPage'));
-const CustomerLoginPage = lazy(() => import('../pages/CustomerLoginPage'));
-const CustomerRegisterPage = lazy(() => import('../pages/CustomerRegisterPage'));
 const ContactPage = lazy(() => import('../pages/ContactPage'));
 const PrivacyPolicyPage = lazy(() => import('../pages/PrivacyPolicyPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
@@ -54,9 +51,9 @@ export default function AppRoutes() {
 
             <Route path="contact" element={<ContactPage />} />
             <Route path="contact-us" element={<Navigate to="/contact" replace />} />
-            <Route path="customer/dashboard" element={<CustomerDashboardPage />} />
-            <Route path="login" element={<CustomerLoginPage />} />
-            <Route path="register" element={<CustomerRegisterPage />} />
+            <Route path="customer/dashboard" element={<Navigate to="/" replace />} />
+            <Route path="login" element={<Navigate to="/" replace />} />
+            <Route path="register" element={<Navigate to="/" replace />} />
             <Route path="privacy-policy" element={<PrivacyPolicyPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

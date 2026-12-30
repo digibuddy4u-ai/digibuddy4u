@@ -1,89 +1,32 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 import { API_URL } from '../utils/api';
 
 const CustomerAuthContext = createContext(null);
 
-const STORAGE_KEY_TOKEN = 'digibuddy_customer_token';
-const STORAGE_KEY_CUSTOMER = 'digibuddy_customer_user';
 const STORAGE_KEY_VISITOR = 'digibuddy_visitor_id';
 
-// Generate or retrieve persistent anonymous visitor ID
+// Generate or retrieve persistent anonymous visitor ID for basic analytics
 function getOrCreateVisitorId() {
-  let vId = localStorage.getItem(STORAGE_KEY_VISITOR);
-  if (!vId) {
-    vId = 'vis_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now();
-    localStorage.setItem(STORAGE_KEY_VISITOR, vId);
+  try {
+    let vId = localStorage.getItem(STORAGE_KEY_VISITOR);
+    if (!vId) {
+      vId = 'vis_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now();
+      localStorage.setItem(STORAGE_KEY_VISITOR, vId);
+    }
+    return vId;
+  } catch {
+    return 'vis_anon_' + Date.now();
   }
-  return vId;
 }
 
+/**
+ * Login / Auth popup completely disabled per user request.
+ * All enquiries go directly to WhatsApp without requiring an account or login.
+ */
 export function CustomerAuthProvider({ children }) {
-  const [customer, setCustomer] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem(STORAGE_KEY_TOKEN) || null);
-  const [loading, setLoading] = useState(true);
-  const [visitorId] = useState(getOrCreateVisitorId());
+  const [visitorId] = useState(getOrCreateVisitorId);
 
-  // Global Auth Modal State for login-gating
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authModalTargetSlug, setAuthModalTargetSlug] = useState(null);
-  const [authModalReason, setAuthModalReason] = useState('');
-  const [authModalAutoClose, setAuthModalAutoClose] = useState(null);
-
-  // Fetch current customer profile if token exists
-  const fetchProfile = useCallback(async (authToken) => {
-    try {
-      const res = await fetch(`${API_URL}/customer/me`, {
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-        },
-      });
-      const data = await res.json();
-      if (data.success) {
-        setCustomer(data.data);
-        localStorage.setItem(STORAGE_KEY_CUSTOMER, JSON.stringify(data.data));
-      } else {
-        // Token invalid or expired
-        logout();
-      }
-    } catch (err) {
-      console.warn('Failed to fetch customer profile:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (token) {
-      fetchProfile(token);
-    } else {
-      setLoading(false);
-    }
-  }, [token, fetchProfile]);
-
-  // Timed Login Popup: Show login modal after 60 seconds on site if unauthenticated
-  useEffect(() => {
-    if (token || customer) return;
-
-    // Check if already triggered in this browser session
-    const hasPrompted = sessionStorage.getItem('digibuddy_timed_login_prompt');
-    if (hasPrompted) return;
-
-    const timer = setTimeout(() => {
-      const currentToken = localStorage.getItem(STORAGE_KEY_TOKEN);
-      if (!currentToken) {
-        sessionStorage.setItem('digibuddy_timed_login_prompt', 'true');
-        promptLogin(
-          null,
-          'You have been exploring DigiBuddy4U for 1 minute! Create a free account or log in to unlock our full package specifications, custom proposals, and downloadable PDFs.',
-          5 // Auto-close in 5s if user does not interact
-        );
-      }
-    }, 60000); // 60 seconds
-
-    return () => clearTimeout(timer);
-  }, [token, customer]);
-
-  // Telemetry Event Tracker
+  // Telemetry Event Tracker (silent background analytics, never blocks UX)
   const trackEvent = useCallback(
     async (eventType, packageData = {}, metadata = {}) => {
       try {
@@ -99,142 +42,43 @@ export function CustomerAuthProvider({ children }) {
           metadata,
         };
 
-        const headers = { 'Content-Type': 'application/json' };
-        if (token) {
-          headers['Authorization'] = `Bearer ${token}`;
-        }
-
         await fetch(`${API_URL}/tracking/event`, {
           method: 'POST',
-          headers,
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
-      } catch (err) {
-        // Silently catch tracking errors so UX is never disrupted
+      } catch {
+        // Silently ignore tracking errors so UX is never disrupted
       }
     },
-    [token, visitorId]
+    [visitorId]
   );
 
-  // Login
-  const login = async (email, password, targetPackageSlug = null) => {
-    const res = await fetch(`${API_URL}/customer/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, visitorId, targetPackageSlug }),
-    });
-    const data = await res.json();
-    if (!data.success) {
-      throw new Error(data.message || 'Login failed.');
-    }
-
-    setToken(data.token);
-    setCustomer(data.data);
-    localStorage.setItem(STORAGE_KEY_TOKEN, data.token);
-    localStorage.setItem(STORAGE_KEY_CUSTOMER, JSON.stringify(data.data));
-    return data;
-  };
-
-  // Register
-  const register = async (userData, targetPackageSlug = null) => {
-    const res = await fetch(`${API_URL}/customer/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...userData, visitorId, targetPackageSlug }),
-    });
-    const data = await res.json();
-    if (!data.success) {
-      throw new Error(data.message || 'Registration failed.');
-    }
-
-    setToken(data.token);
-    setCustomer(data.data);
-    localStorage.setItem(STORAGE_KEY_TOKEN, data.token);
-    localStorage.setItem(STORAGE_KEY_CUSTOMER, JSON.stringify(data.data));
-    return data;
-  };
-
-  // Logout
-  const logout = () => {
-    setToken(null);
-    setCustomer(null);
-    localStorage.removeItem(STORAGE_KEY_TOKEN);
-    localStorage.removeItem(STORAGE_KEY_CUSTOMER);
-  };
-
-  // Toggle Shortlist Save / Unsave
-  const toggleSavePackage = async (packageSlug) => {
-    if (!token) {
-      promptLogin(packageSlug, 'Please log in to save packages to your shortlist.');
-      return false;
-    }
-
-    try {
-      const res = await fetch(`${API_URL}/customer/save-package/${packageSlug}`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-      const data = await res.json();
-      if (data.success) {
-        // Refresh profile data
-        fetchProfile(token);
-        return data.isSaved;
-      }
-    } catch (err) {
-      console.error('Error toggling package save:', err);
-    }
-    return false;
-  };
-
-  // Helper to open login gate modal
-  const promptLogin = (
-    targetSlug = null,
-    reason = 'Account required to view complete package specifications and download individual PDFs.',
-    autoClose = null
-  ) => {
-    setAuthModalTargetSlug(targetSlug);
-    setAuthModalReason(reason);
-    setAuthModalAutoClose(autoClose);
-    setAuthModalOpen(true);
-    trackEvent('login_prompt_shown', { slug: targetSlug }, { reason, autoClose });
-  };
-
-  const closeAuthModal = () => {
-    setAuthModalOpen(false);
-    setAuthModalAutoClose(null);
-  };
-
-  const isPackageSaved = (packageIdOrSlug) => {
-    if (!customer || !Array.isArray(customer.savedPackages)) return false;
-    return customer.savedPackages.some(
-      (p) => (p._id === packageIdOrSlug || p.slug === packageIdOrSlug || p === packageIdOrSlug)
-    );
-  };
+  // No-op stubs kept strictly for backward compatibility
+  const noopAsync = async () => false;
+  const noop = () => {};
 
   return (
     <CustomerAuthContext.Provider
       value={{
-        customer,
-        token,
-        isAuthenticated: !!customer,
-        loading,
+        customer: null,
+        token: null,
+        isAuthenticated: false,
+        loading: false,
         visitorId,
-        login,
-        register,
-        logout,
-        fetchProfile: () => fetchProfile(token),
-        toggleSavePackage,
-        isPackageSaved,
+        login: noopAsync,
+        register: noopAsync,
+        logout: noop,
+        fetchProfile: noopAsync,
+        toggleSavePackage: noopAsync,
+        isPackageSaved: () => false,
         trackEvent,
-        promptLogin,
-        authModalOpen,
-        authModalTargetSlug,
-        authModalReason,
-        authModalAutoClose,
-        closeAuthModal,
+        promptLogin: noop,
+        authModalOpen: false,
+        authModalTargetSlug: null,
+        authModalReason: '',
+        authModalAutoClose: null,
+        closeAuthModal: noop,
       }}
     >
       {children}

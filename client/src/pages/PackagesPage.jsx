@@ -5,7 +5,6 @@ import {
   Sparkles,
   ArrowRight,
   Download,
-  Heart,
   Video,
   Layers,
   Calendar,
@@ -71,12 +70,7 @@ export default function PackagesPage() {
   const [expandedNotice, setExpandedNotice] = useState(false);
   const navigate = useNavigate();
 
-  const {
-    toggleSavePackage,
-    isPackageSaved,
-    token,
-    trackEvent,
-  } = useCustomerAuth();
+  const { trackEvent } = useCustomerAuth();
 
   useEffect(() => {
     let isMounted = true;
@@ -125,10 +119,7 @@ export default function PackagesPage() {
     trackEvent?.('package_page_pdf_download_click', { slug: pkg.slug, name: pkg.name });
 
     try {
-      const headers = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-      const res = await fetch(`${API_URL}/packages/${pkg.slug}/pdf`, { headers });
+      const res = await fetch(`${API_URL}/packages/${pkg.slug}/pdf`);
       if (res.ok) {
         const blob = await res.blob();
         const url = window.URL.createObjectURL(blob);
@@ -260,20 +251,6 @@ export default function PackagesPage() {
                               One-Time
                             </span>
                           </div>
-
-                          <button
-                            type="button"
-                            onClick={() => toggleSavePackage(setupPkg.slug)}
-                            className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
-                              isPackageSaved(setupPkg._id || setupPkg.slug)
-                                ? 'bg-red-50 text-red-500 shadow-xs'
-                                : 'bg-white text-slate-400 hover:text-red-500 hover:bg-red-50 border border-slate-200'
-                            }`}
-                            title={isPackageSaved(setupPkg._id || setupPkg.slug) ? 'Remove from shortlist' : 'Save to shortlist'}
-                            aria-label="Save to shortlist"
-                          >
-                            <Heart className={`w-3.5 h-3.5 ${isPackageSaved(setupPkg._id || setupPkg.slug) ? 'fill-current' : ''}`} />
-                          </button>
                         </div>
 
                         {/* Title & Price */}
@@ -446,7 +423,6 @@ export default function PackagesPage() {
                   {retainerPackages.map((pkg, idx) => {
                     const isGrowth = pkg.slug === 'growth' || pkg.badge === 'Most Popular';
                     const isPremium = pkg.slug === 'premium' || pkg.badge === 'Premium';
-                    const isSaved = isPackageSaved(pkg._id || pkg.slug);
                     const chips = pkg.chips || [];
 
                     return (
@@ -480,7 +456,7 @@ export default function PackagesPage() {
                         )}
 
                         <div className="space-y-4">
-                          {/* Top Bar: Category Label & Shortlist Heart */}
+                          {/* Top Bar: Category Label */}
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5">
                               {isGrowth ? (
@@ -497,20 +473,6 @@ export default function PackagesPage() {
                                 </span>
                               )}
                             </div>
-
-                            <button
-                              type="button"
-                              onClick={() => toggleSavePackage(pkg.slug)}
-                              className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
-                                isSaved
-                                  ? 'bg-red-50 text-red-500 shadow-xs'
-                                  : 'bg-slate-100 text-slate-400 hover:text-red-500 hover:bg-red-50'
-                              }`}
-                              title={isSaved ? 'Remove from shortlist' : 'Save to shortlist'}
-                              aria-label="Save to shortlist"
-                            >
-                              <Heart className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
-                            </button>
                           </div>
 
                           {/* Package Title & Price Box */}

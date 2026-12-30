@@ -25,7 +25,6 @@ import {
   ShoppingBag,
   Wrench,
   Sparkles,
-  User,
   FileText,
   Briefcase,
   Home,
@@ -39,7 +38,6 @@ import Button from '../common/Button';
 import { BRAND, NAV_LINKS } from '../../utils/brandConstants';
 import { FALLBACK_SERVICES } from '../../utils/servicesCatalog';
 import { api } from '../../utils/api';
-import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
 import { useAddonCart } from '../../context/AddonCartContext';
 
@@ -82,7 +80,6 @@ export default function Navbar() {
   const servicesTimeoutRef = useRef(null);
   const workTimeoutRef = useRef(null);
   const location = useLocation();
-  const { customer, isAuthenticated, promptLogin } = useCustomerAuth();
   const { totalCount, openDrawer } = useAddonCart();
 
   // Close menus on route change
@@ -491,16 +488,6 @@ export default function Navbar() {
                 </button>
               )}
 
-              {isAuthenticated && (
-                <Link
-                  to="/customer/dashboard"
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-navy-950 font-heading font-bold text-xs transition-colors border border-slate-200 shadow-xs"
-                >
-                  <User className="w-3.5 h-3.5 text-primary" />
-                  <span>{customer?.name?.split(' ')[0] || 'My Portal'}</span>
-                </Link>
-              )}
-
               <a
                 href={settings.whatsappUrl}
                 target="_blank"
@@ -527,16 +514,6 @@ export default function Navbar() {
                     {totalCount}
                   </span>
                 </button>
-              )}
-
-              {isAuthenticated && (
-                <Link
-                  to="/customer/dashboard"
-                  className="p-2 rounded-full bg-slate-100 text-primary font-bold text-xs border border-slate-200"
-                  title="My Portal"
-                >
-                  <User className="w-4 h-4" />
-                </Link>
               )}
 
               <a
@@ -742,26 +719,15 @@ export default function Navbar() {
                 })}
 
                 <div className="pt-3 border-t border-slate-100 space-y-2.5">
-                  {isAuthenticated ? (
-                    <Link
-                      to="/customer/dashboard"
-                      onClick={() => setIsOpen(false)}
-                      className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-slate-100 hover:bg-slate-200 text-navy-950 font-heading font-bold text-xs shadow-xs transition-colors"
-                    >
-                      <User className="w-4 h-4 text-primary" />
-                      <span>My Account Portal</span>
-                    </Link>
-                  ) : (
-                    <a
-                      href={settings.whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-heading font-bold text-xs shadow-md transition-all active:scale-95"
-                    >
-                      <MessageCircle className="w-4 h-4 fill-current" />
-                      <span>Connect on WhatsApp</span>
-                    </a>
-                  )}
+                  <a
+                    href={settings.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white font-heading font-bold text-xs shadow-md transition-all active:scale-95"
+                  >
+                    <MessageCircle className="w-4 h-4 fill-current" />
+                    <span>Connect on WhatsApp</span>
+                  </a>
 
                   <div className="pt-1 flex flex-col gap-1.5 text-xs text-content-muted">
                     <a href={`mailto:${settings.email}`} className="flex items-center gap-2 py-0.5 hover:text-primary">

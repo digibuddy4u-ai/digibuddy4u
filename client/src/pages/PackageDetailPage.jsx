@@ -3,7 +3,6 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Download,
-  Heart,
   Check,
   CheckCircle2,
   XCircle,
@@ -43,7 +42,7 @@ export default function PackageDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { settings } = useSiteSettings();
-  const { isAuthenticated, customer, token, toggleSavePackage, isPackageSaved, trackEvent } = useCustomerAuth();
+  const { trackEvent } = useCustomerAuth();
 
   // Instant fallback to local catalog so user never sees "Failed to fetch" or empty state
   const catalogMatch =
@@ -56,29 +55,17 @@ export default function PackageDetailPage() {
 
   // Enquiry Form State
   const [enquiryForm, setEnquiryForm] = useState({
-    name: customer?.name || '',
-    email: customer?.email || '',
-    phone: customer?.phone || '',
-    businessName: customer?.businessName || '',
+    name: '',
+    email: '',
+    phone: '',
+    businessName: '',
     preferredContactMethod: 'whatsapp',
     message: '',
   });
   const [enquirySubmitting, setEnquirySubmitting] = useState(false);
   const [enquirySuccess, setEnquirySuccess] = useState(false);
   const [enquiryError, setEnquiryError] = useState('');
-
-  // Update enquiry form if customer logs in
-  useEffect(() => {
-    if (customer) {
-      setEnquiryForm((prev) => ({
-        ...prev,
-        name: prev.name || customer.name || '',
-        email: prev.email || customer.email || '',
-        phone: prev.phone || customer.phone || '',
-        businessName: prev.businessName || customer.businessName || '',
-      }));
-    }
-  }, [customer]);
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -93,10 +80,7 @@ export default function PackageDetailPage() {
 
     async function loadPackage() {
       try {
-        const headers = {};
-        if (token) headers['Authorization'] = `Bearer ${token}`;
-
-        const res = await fetch(`${API_URL}/packages/${slug}`, { headers });
+        const res = await fetch(`${API_URL}/packages/${slug}`);
         if (!res.ok) return;
         const data = await res.json();
 
@@ -118,16 +102,14 @@ export default function PackageDetailPage() {
     return () => {
       isMounted = false;
     };
-  }, [slug, token, trackEvent]);
+  }, [slug, trackEvent]);
 
   // Handle PDF Download
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true);
     try {
       trackEvent?.('package_pdf_download', { slug: pkg.slug, name: pkg.name });
-      const headers = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      const res = await fetch(`${API_URL}/packages/${slug}/pdf`, { headers });
+      const res = await fetch(`${API_URL}/packages/${slug}/pdf`);
       if (res.ok) {
         const blob = await res.blob();
         const url = window.URL.createObjectURL(blob);
@@ -155,51 +137,36 @@ export default function PackageDetailPage() {
     window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
-  // Handle Enquiry Submit
-  const handleEnquirySubmit = async (e) => {
+  // Handle Enquiry Submit — Always send directly to WhatsApp
+  const handleEnquirySubmit = (e) => {
     e.preventDefault();
     setEnquirySubmitting(true);
     setEnquiryError('');
 
-    try {
-      trackEvent?.('package_enquiry_started', { slug: pkg?.slug, name: pkg?.name });
-      const payload = {
+    const phone = settings?.phone || BRAND.phone;
+    const cleanPhone = phone.replace(/\D/g, '');
+    const text = encodeURIComponent(
+      `Hi DigiBuddy4U! I want to enquire about the ${pkg.name} Package (${pkg.priceDisplay}).\n\nName: ${enquiryForm.name}\nPhone: ${enquiryForm.phone}\nEmail: ${enquiryForm.email}\nBusiness: ${enquiryForm.businessName || 'N/A'}\nPreferred Contact: ${enquiryForm.preferredContactMethod}\n\nMessage:\n${enquiryForm.message}`
+    );
+    const whatsappLink = `https://wa.me/${cleanPhone}?text=${text}`;
+
+    setLastWhatsappUrl(whatsappLink);
+    window.open(whatsappLink, '_blank', 'noopener,noreferrer');
+    setEnquirySuccess(true);
+    setEnquirySubmitting(false);
+
+    // Fire-and-forget background log (never blocks WhatsApp enquiry)
+    trackEvent?.('package_enquiry_submitted', { slug: pkg?.slug, name: pkg?.name });
+    fetch(`${API_URL}/tracking/enquiry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
         ...enquiryForm,
         packageSlug: pkg?.slug,
         packageName: pkg?.name,
-      };
-
-      const headers = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-
-      const res = await fetch(`${API_URL}/tracking/enquiry`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || 'Failed to submit consultation request.');
-      }
-
-      setEnquirySuccess(true);
-      trackEvent?.('package_enquiry_submitted', { slug: pkg?.slug, name: pkg?.name });
-    } catch (err) {
-      // Graceful fallback to direct WhatsApp enquiry
-      setEnquirySuccess(true);
-      const phone = settings?.phone || BRAND.phone;
-      const cleanPhone = phone.replace(/\D/g, '');
-      const text = encodeURIComponent(
-        `Hi DigiBuddy4U! I want to consult for the ${pkg.name} Package (${pkg.priceDisplay}). My Name: ${enquiryForm.name}, Phone: ${enquiryForm.phone}, Business: ${enquiryForm.businessName || 'N/A'}`
-      );
-      window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
-    } finally {
-      setEnquirySubmitting(false);
-    }
+      }),
+    }).catch(() => {});
   };
-
-  const isSaved = isPackageSaved(pkg?._id || pkg?.slug);
 
   // FULL SPECIFICATION VIEW (Always completely visible to all visitors)
   return (
@@ -283,19 +250,6 @@ export default function PackageDetailPage() {
               >
                 <Download className="w-4 h-4" />
                 <span>{downloadingPdf ? 'Generating PDF...' : 'Download Official PDF'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => toggleSavePackage(pkg.slug)}
-                className={`p-3 rounded-xl border transition-all flex items-center justify-center ${
-                  isSaved
-                    ? 'bg-red-500 border-red-500 text-white'
-                    : 'bg-white border-slate-200 text-slate-700 hover:text-navy-950 hover:border-slate-300 shadow-xs'
-                }`}
-                title={isSaved ? 'Saved in shortlist' : 'Save to shortlist'}
-              >
-                <Heart className={`w-5 h-5 ${isSaved ? 'fill-current' : ''}`} />
               </button>
 
               <a
@@ -593,18 +547,18 @@ export default function PackageDetailPage() {
           {enquirySuccess ? (
             <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-300 text-center space-y-3">
               <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-              <h4 className="text-lg font-bold text-emerald-950">Consultation Request Received!</h4>
+              <h4 className="text-lg font-bold text-emerald-950">Redirecting to WhatsApp!</h4>
               <p className="text-xs text-slate-600 max-w-md mx-auto">
-                Thank you! We have logged your request for the <strong>{pkg.name} Package</strong>. Our strategist will review your brand details and reach out within 24 business hours.
+                Your enquiry for the <strong>{pkg.name} Package</strong> is ready on WhatsApp. If WhatsApp did not open automatically, click the button below:
               </p>
               <a
-                href={BRAND.whatsappUrl}
+                href={lastWhatsappUrl || BRAND.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] text-white font-bold text-xs hover:bg-[#20ba59] transition-colors shadow-sm"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Chat Instantly on WhatsApp</span>
+                <span>Send Enquiry on WhatsApp</span>
               </a>
             </div>
           ) : (
@@ -736,9 +690,9 @@ export default function PackageDetailPage() {
                   size="lg"
                   disabled={enquirySubmitting}
                   className="w-full sm:w-auto font-bold justify-center"
-                  icon={Send}
+                  icon={MessageCircle}
                 >
-                  {enquirySubmitting ? 'Submitting...' : `Submit Request for ${pkg.name}`}
+                  {enquirySubmitting ? 'Opening WhatsApp...' : `Enquire on WhatsApp for ${pkg.name}`}
                 </Button>
 
                 <a

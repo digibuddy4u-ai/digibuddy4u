@@ -3,7 +3,6 @@ import { Outlet } from 'react-router-dom';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import WhatsAppButton from '../components/common/WhatsAppButton';
-import CustomerAuthModal from '../components/auth/CustomerAuthModal';
 import AddonCartDrawer from '../components/addons/AddonCartDrawer';
 import IntroSplash from '../components/common/IntroSplash';
 import CustomCursor from '../components/common/CustomCursor';
@@ -22,7 +21,6 @@ export default function RootLayout() {
       </main>
       <Footer />
       <WhatsAppButton floating={true} />
-      <CustomerAuthModal />
       <AddonCartDrawer />
     </div>
   );

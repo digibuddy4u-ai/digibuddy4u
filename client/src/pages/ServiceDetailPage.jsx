@@ -90,6 +90,7 @@ export default function ServiceDetailPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [formError, setFormError] = useState('');
+  const [lastWhatsappUrl, setLastWhatsappUrl] = useState('');
 
   // Fetch service data by slug from backend with synchronous catalog pre-render
   useEffect(() => {
@@ -137,7 +138,7 @@ export default function ServiceDetailPage() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFormSubmit = async (e) => {
+  const handleFormSubmit = (e) => {
     e.preventDefault();
     setFormError('');
 
@@ -146,35 +147,36 @@ export default function ServiceDetailPage() {
       return;
     }
 
-    try {
-      setSubmitting(true);
-      const res = await api.post('/enquiries', {
-        name: formData.name.trim(),
-        email: formData.email.trim(),
-        phone: formData.phone.trim() || undefined,
-        company: formData.company.trim() || undefined,
-        service: formData.service || service?.title || 'General Enquiry',
-        message: formData.message.trim(),
-      });
+    setSubmitting(true);
+    const serviceName = formData.service || service?.title || 'General Enquiry';
+    const text = encodeURIComponent(
+      `Hi DigiBuddy4U! I am interested in "${serviceName}".\n\nName: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nPhone: ${formData.phone.trim() || 'N/A'}\nCompany: ${formData.company.trim() || 'N/A'}\n\nMessage:\n${formData.message.trim()}`
+    );
+    const whatsappLink = `https://wa.me/${BRAND.phoneRaw || '916352478028'}?text=${text}`;
 
-      if (res.success) {
-        setSubmitSuccess(true);
-        setFormData({
-          name: '',
-          email: '',
-          phone: '',
-          company: '',
-          service: service?.title || '',
-          message: '',
-        });
-      } else {
-        setFormError(res.message || 'Failed to submit enquiry. Please try again or WhatsApp us.');
-      }
-    } catch (err) {
-      setFormError(err.message || 'Unable to submit enquiry. Please reach out directly via WhatsApp.');
-    } finally {
-      setSubmitting(false);
-    }
+    setLastWhatsappUrl(whatsappLink);
+    window.open(whatsappLink, '_blank', 'noopener,noreferrer');
+    setSubmitSuccess(true);
+    setSubmitting(false);
+
+    // Fire-and-forget background log (never blocks WhatsApp enquiry)
+    api.post('/enquiries', {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      phone: formData.phone.trim() || undefined,
+      company: formData.company.trim() || undefined,
+      service: serviceName,
+      message: formData.message.trim(),
+    }).catch(() => {});
+
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      company: '',
+      service: service?.title || '',
+      message: '',
+    });
   };
 
   if (loading) {
@@ -749,12 +751,21 @@ export default function ServiceDetailPage() {
                       <CheckCircle2 className="w-8 h-8" />
                     </div>
                     <h3 className="text-2xl font-bold font-heading text-navy-900">
-                      Enquiry Received!
+                      Redirecting to WhatsApp!
                     </h3>
                     <p className="text-sm text-content-muted max-w-md mx-auto">
-                      Thank you for your interest in <strong>{service.title}</strong>. Our team will review your requirements and reach out promptly via WhatsApp or email.
+                      Your enquiry for <strong>{service.title}</strong> is ready on WhatsApp. If WhatsApp did not open automatically, click below:
                     </p>
-                    <div className="pt-2">
+                    <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                      <a
+                        href={lastWhatsappUrl || BRAND.whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-xs shadow-sm transition-colors"
+                      >
+                        <MessageCircle className="w-4 h-4 fill-current" />
+                        <span>Send Enquiry on WhatsApp</span>
+                      </a>
                       <button
                         type="button"
                         onClick={() => setSubmitSuccess(false)}
@@ -875,9 +886,9 @@ export default function ServiceDetailPage() {
                         size="lg"
                         disabled={submitting}
                         className="w-full justify-center font-bold"
-                        icon={Send}
+                        icon={MessageCircle}
                       >
-                        {submitting ? 'Submitting Enquiry...' : 'Submit Service Enquiry'}
+                        {submitting ? 'Opening WhatsApp...' : 'Send Enquiry on WhatsApp'}
                       </Button>
                     </div>
 
