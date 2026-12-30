@@ -101,10 +101,10 @@ export default function HeroSection() {
     <>
       <section
         ref={sectionRef}
-        className="relative bg-white text-navy-950 pt-6 pb-8 sm:pt-10 sm:pb-12 lg:pt-8 lg:pb-10 overflow-x-clip"
+        className="relative bg-white text-navy-950 pt-4 pb-6 sm:pt-6 sm:pb-8 lg:pt-4 lg:pb-6 overflow-x-clip"
       >
         <div className="site-container relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-6 xl:gap-10 items-center lg:min-h-[calc(100vh-140px)] lg:max-h-[780px]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-4 xl:gap-8 items-center lg:min-h-[calc(100vh-124px)] lg:max-h-[700px]">
             {/* LEFT COLUMN — Bold Impactful Typography & CTAs */}
             <div className="lg:col-span-5 flex flex-col items-start text-left">
               <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-primary mb-4">

@@ -7,9 +7,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { ArrowRight } from 'lucide-react';
 
 /**
- * 8 large, tactile cool-stone / off-white rounded 3D blocks forming a crisp
- * 2×2×2 DigiBuddy4U cube. Higher contrast ceramic tones make every rounded edge,
- * seam shadow, and vibrant platform logo pop sharply against the pure white page.
+ * 8 tightly assembled glossy ceramic rounded blocks forming DigiBuddy4U's
+ * signature 2×2×2 Digital Services Cube. Every block links to a real service route.
+ * Logos are rendered as unlit transparent decals (toneMapped: false) so original
+ * brand colors stay 100% vivid and never wash out under studio lighting.
  */
 const CUBE_BLOCKS = [
   {
@@ -17,114 +18,102 @@ const CUBE_BLOCKS = [
     label: 'Performance Marketing & Meta Ads',
     shortLabel: 'Meta',
     route: '/services/performance-marketing',
-    pos: [-0.54, 0.54, 0.54],
-    tint: '#D4DCE8',
+    pos: [-0.506, 0.506, 0.506],
+    bodyColor: '#E5EBF4',
     icon: 'meta',
-    accent: '#0866F5',
+    wordColor: '#0064E0',
+    isDark: false,
   },
   {
     id: 'google',
     label: 'SEO & Google Ads',
     shortLabel: 'Google',
     route: '/services/seo-online-presence',
-    pos: [0.54, 0.54, 0.54],
-    tint: '#DDE3EC',
+    pos: [0.506, 0.506, 0.506],
+    bodyColor: '#F3F6FA',
     icon: 'google',
-    accent: '#4285F4',
+    wordColor: '#4285F4',
+    isDark: false,
   },
   {
     id: 'instagram',
     label: 'Social Media Marketing',
     shortLabel: 'Instagram',
     route: '/services/social-media-marketing',
-    pos: [-0.54, -0.54, 0.54],
-    tint: '#D8CFC8',
+    pos: [-0.506, -0.506, 0.506],
+    bodyColor: '#EDE7E4',
     icon: 'instagram',
-    accent: '#E1306C',
+    wordColor: '#D62976',
+    isDark: false,
   },
   {
     id: 'facebook',
     label: 'Social & Meta Campaigns',
     shortLabel: 'facebook',
     route: '/services/social-media-marketing',
-    pos: [0.54, -0.54, 0.54],
-    tint: '#CFD7E3',
+    pos: [0.506, -0.506, 0.506],
+    bodyColor: '#E2E9F5',
     icon: 'facebook',
-    accent: '#1877F2',
+    wordColor: '#1877F2',
+    isDark: false,
   },
   {
     id: 'whatsapp',
     label: 'AI & WhatsApp Automation',
     shortLabel: 'WhatsApp',
     route: '/services/ai-business-automation',
-    pos: [0.54, 0.54, -0.54],
-    tint: '#CFDDD5',
+    pos: [0.506, 0.506, -0.506],
+    bodyColor: '#E0EFE6',
     icon: 'whatsapp',
-    accent: '#25D366',
+    wordColor: '#16A34A',
+    isDark: false,
   },
   {
     id: 'youtube',
     label: 'Video Production & Reels',
     shortLabel: 'Reels',
     route: '/services/video-production-content-creation',
-    pos: [-0.54, 0.54, -0.54],
-    tint: '#E0D9CC',
+    pos: [-0.506, 0.506, -0.506],
+    bodyColor: '#F2ECE0',
     icon: 'youtube',
-    accent: '#EF4444',
+    wordColor: '#DC2626',
+    isDark: false,
   },
   {
     id: 'web',
     label: 'Website Design & Development',
     shortLabel: 'Websites',
     route: '/services/website-development',
-    pos: [0.54, -0.54, -0.54],
-    tint: '#CAD5E6',
+    pos: [0.506, -0.506, -0.506],
+    bodyColor: '#0A2145',
     icon: 'web',
-    accent: '#0866F5',
+    wordColor: '#18D5E8',
+    isDark: true,
   },
   {
     id: 'software',
     label: 'Custom Software & Apps',
     shortLabel: 'Software',
     route: '/services/custom-software-development',
-    pos: [-0.54, -0.54, -0.54],
-    tint: '#C9D2DF',
+    pos: [-0.506, -0.506, -0.506],
+    bodyColor: '#071A38',
     icon: 'code',
-    accent: '#071A38',
+    wordColor: '#FFC629',
+    isDark: true,
   },
 ];
 
 /**
- * Generates ultra-crisp 512×512 ceramic-matte + glossy logo tile textures
- * with authentic recognizable brand marks on clean off-white porcelain blocks.
+ * Generates ultra-crisp TRANSPARENT 512×512 full-saturation platform logo decals.
+ * Zero background fill = glossy ceramic block sheen shows directly behind the logo.
  */
-function createPlatformFaceTexture(block, variant = 'logo') {
+function createLogoDecalTexture(block, variant = 'logo') {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d');
-
-  // Ceramic soft white base
-  ctx.fillStyle = block.tint;
-  ctx.fillRect(0, 0, size, size);
-
-  // Subtle realistic stone/ceramic micro-speckle for tactile depth
-  ctx.fillStyle = 'rgba(7, 26, 56, 0.055)';
-  for (let i = 0; i < 620; i += 1) {
-    const x = (i * 97) % size;
-    const y = (i * 173 + (i % 7) * 31) % size;
-    const s = 1 + (i % 3);
-    ctx.fillRect(x, y, s, s);
-  }
-
-  // Richer bevel shading around edges so every face pops sharply
-  const vig = ctx.createRadialGradient(size / 2, size / 2, 100, size / 2, size / 2, 365);
-  vig.addColorStop(0, 'rgba(255,255,255,0.08)');
-  vig.addColorStop(0.65, 'rgba(7,26,56,0.02)');
-  vig.addColorStop(1, 'rgba(7,26,56,0.18)');
-  ctx.fillStyle = vig;
-  ctx.fillRect(0, 0, size, size);
+  ctx.clearRect(0, 0, size, size);
 
   if (variant === 'wordmark') {
     ctx.textAlign = 'center';
@@ -138,22 +127,22 @@ function createPlatformFaceTexture(block, variant = 'logo') {
         { c: 'l', color: '#34A853' },
         { c: 'e', color: '#EA4335' },
       ];
-      ctx.font = '700 104px Poppins, Inter, sans-serif';
+      ctx.font = '800 112px Poppins, Inter, sans-serif';
       const totalW = letters.reduce((acc, l) => acc + ctx.measureText(l.c).width, 0);
-      let curX = size / 2 - totalW / 2;
+      let x = size / 2 - totalW / 2;
       ctx.textAlign = 'left';
       letters.forEach((l) => {
         ctx.fillStyle = l.color;
-        ctx.fillText(l.c, curX, size / 2);
-        curX += ctx.measureText(l.c).width;
+        ctx.fillText(l.c, x, size / 2);
+        x += ctx.measureText(l.c).width;
       });
     } else if (block.icon === 'facebook') {
       ctx.fillStyle = '#1877F2';
-      ctx.font = '800 84px Poppins, Inter, sans-serif';
+      ctx.font = '800 92px Poppins, Inter, sans-serif';
       ctx.fillText('facebook', size / 2, size / 2);
     } else {
-      ctx.fillStyle = block.accent;
-      ctx.font = '800 92px Poppins, Inter, sans-serif';
+      ctx.fillStyle = block.wordColor;
+      ctx.font = '800 100px Poppins, Inter, sans-serif';
       ctx.fillText(block.shortLabel, size / 2, size / 2);
     }
   } else {
@@ -164,26 +153,24 @@ function createPlatformFaceTexture(block, variant = 'logo') {
 
     switch (block.icon) {
       case 'meta': {
-        // Authentic Meta infinity ribbon mark
-        const g = ctx.createLinearGradient(-130, 0, 130, 0);
+        const g = ctx.createLinearGradient(-150, 0, 150, 0);
         g.addColorStop(0, '#0064E0');
-        g.addColorStop(0.5, '#0866F5');
-        g.addColorStop(1, '#18D5E8');
+        g.addColorStop(0.5, '#0081FB');
+        g.addColorStop(1, '#0866F5');
         ctx.strokeStyle = g;
-        ctx.lineWidth = 34;
+        ctx.lineWidth = 38;
         ctx.beginPath();
-        ctx.moveTo(0, 14);
-        ctx.bezierCurveTo(-56, -98, -148, -72, -138, 22);
-        ctx.bezierCurveTo(-130, 92, -48, 88, 0, 14);
-        ctx.bezierCurveTo(48, -60, 130, -92, 138, -10);
-        ctx.bezierCurveTo(148, 88, 56, 98, 0, 14);
+        ctx.moveTo(0, 16);
+        ctx.bezierCurveTo(-64, -108, -162, -80, -150, 24);
+        ctx.bezierCurveTo(-142, 102, -52, 98, 0, 16);
+        ctx.bezierCurveTo(52, -66, 142, -102, 150, -12);
+        ctx.bezierCurveTo(162, 96, 62, 108, 0, 16);
         ctx.stroke();
         break;
       }
       case 'google': {
-        // Crisp 4-color Google G mark
-        const r = 112;
-        const lw = 44;
+        const r = 128;
+        const lw = 52;
         ctx.lineWidth = lw;
         ctx.lineCap = 'butt';
         ctx.strokeStyle = '#EA4335';
@@ -203,118 +190,116 @@ function createPlatformFaceTexture(block, variant = 'logo') {
         ctx.arc(0, 0, r, -Math.PI * 0.04, Math.PI * 0.24);
         ctx.stroke();
         ctx.fillStyle = '#4285F4';
-        ctx.fillRect(0, -22, r + lw / 2 - 4, 44);
+        ctx.fillRect(0, -26, r + lw / 2 - 2, 52);
         break;
       }
       case 'instagram': {
-        // Iconic Instagram rounded camera mark
-        const grad = ctx.createLinearGradient(-120, 120, 120, -120);
-        grad.addColorStop(0, '#FEDA75');
-        grad.addColorStop(0.28, '#FA7E1E');
-        grad.addColorStop(0.55, '#D62976');
-        grad.addColorStop(0.8, '#962FBF');
-        grad.addColorStop(1, '#4F5BD5');
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 28;
-        ctx.beginPath();
-        ctx.roundRect(-118, -118, 236, 236, 62);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, 56, 0, Math.PI * 2);
-        ctx.stroke();
+        const grad = ctx.createLinearGradient(-135, 135, 135, -135);
+        grad.addColorStop(0, '#FFDC80');
+        grad.addColorStop(0.25, '#F56040');
+        grad.addColorStop(0.55, '#E1306C');
+        grad.addColorStop(0.82, '#833AB4');
+        grad.addColorStop(1, '#405DE6');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(68, -68, 17, 0, Math.PI * 2);
+        ctx.roundRect(-142, -142, 284, 284, 72);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 24;
+        ctx.beginPath();
+        ctx.roundRect(-94, -94, 188, 188, 48);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 46, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(54, -54, 14, 0, Math.PI * 2);
         ctx.fill();
         break;
       }
       case 'facebook': {
-        // Iconic blue circle with bold white lowercase f
         ctx.fillStyle = '#1877F2';
         ctx.beginPath();
-        ctx.arc(0, 0, 128, 0, Math.PI * 2);
+        ctx.arc(0, 0, 146, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 220px Poppins, Arial, sans-serif';
+        ctx.font = '800 250px Poppins, Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('f', 12, 34);
+        ctx.fillText('f', 16, 36);
         break;
       }
       case 'whatsapp': {
-        // Crisp green WhatsApp bubble + phone glyph
         ctx.fillStyle = '#25D366';
         ctx.beginPath();
-        ctx.arc(0, -4, 120, 0, Math.PI * 2);
+        ctx.arc(0, -6, 136, 0, Math.PI * 2);
         ctx.fill();
         ctx.beginPath();
-        ctx.moveTo(-88, 66);
-        ctx.lineTo(-114, 124);
-        ctx.lineTo(-42, 102);
+        ctx.moveTo(-98, 72);
+        ctx.lineTo(-128, 138);
+        ctx.lineTo(-46, 114);
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 22;
+        ctx.lineWidth = 26;
         ctx.beginPath();
-        ctx.arc(0, -4, 62, 0.45, Math.PI * 1.15);
+        ctx.arc(0, -6, 68, 0.45, Math.PI * 1.15);
         ctx.stroke();
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(-40, -34, 16, 0, Math.PI * 2);
-        ctx.arc(38, 32, 16, 0, Math.PI * 2);
+        ctx.arc(-44, -38, 18, 0, Math.PI * 2);
+        ctx.arc(42, 34, 18, 0, Math.PI * 2);
         ctx.fill();
         break;
       }
       case 'youtube': {
-        // Bold red rounded play reel badge
-        ctx.fillStyle = '#EF4444';
+        ctx.fillStyle = '#FF0000';
         ctx.beginPath();
-        ctx.roundRect(-132, -92, 264, 184, 48);
+        ctx.roundRect(-146, -104, 292, 208, 52);
         ctx.fill();
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.moveTo(-30, -48);
-        ctx.lineTo(54, 0);
-        ctx.lineTo(-30, 48);
+        ctx.moveTo(-34, -52);
+        ctx.lineTo(62, 0);
+        ctx.lineTo(-34, 52);
         ctx.closePath();
         ctx.fill();
         break;
       }
       case 'web': {
-        // Electric blue crisp globe mark
-        ctx.strokeStyle = '#0866F5';
-        ctx.lineWidth = 22;
+        ctx.strokeStyle = '#18D5E8';
+        ctx.lineWidth = 24;
         ctx.beginPath();
-        ctx.arc(0, 0, 112, 0, Math.PI * 2);
+        ctx.arc(0, 0, 126, 0, Math.PI * 2);
         ctx.stroke();
         ctx.beginPath();
-        ctx.ellipse(0, 0, 52, 112, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 58, 126, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(-110, 0);
-        ctx.lineTo(110, 0);
+        ctx.moveTo(-124, 0);
+        ctx.lineTo(124, 0);
         ctx.stroke();
         break;
       }
       case 'code':
       default: {
-        // Navy + Yellow < /> mark
-        ctx.strokeStyle = '#071A38';
-        ctx.lineWidth = 26;
-        ctx.beginPath();
-        ctx.moveTo(-54, -64);
-        ctx.lineTo(-118, 0);
-        ctx.lineTo(-54, 64);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(54, -64);
-        ctx.lineTo(118, 0);
-        ctx.lineTo(54, 64);
-        ctx.stroke();
         ctx.strokeStyle = '#FFC629';
+        ctx.lineWidth = 28;
         ctx.beginPath();
-        ctx.moveTo(22, -88);
-        ctx.lineTo(-22, 88);
+        ctx.moveTo(-58, -68);
+        ctx.lineTo(-132, 0);
+        ctx.lineTo(-58, 68);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(58, -68);
+        ctx.lineTo(132, 0);
+        ctx.lineTo(58, 68);
+        ctx.stroke();
+        ctx.strokeStyle = '#18D5E8';
+        ctx.beginPath();
+        ctx.moveTo(24, -96);
+        ctx.lineTo(-24, 96);
         ctx.stroke();
         break;
       }
@@ -328,15 +313,81 @@ function createPlatformFaceTexture(block, variant = 'logo') {
   return texture;
 }
 
+/**
+ * Generates DigiBuddy4U's signature sculptural electric-blue & golden-yellow
+ * fluid orbital ribbons wrapping cleanly around the modular cube.
+ */
+function buildFluidRibbons(track) {
+  const group = new THREE.Group();
+
+  // Smooth electric-blue glossy fluid orbital curve embracing the cube diagonally
+  const bluePoints = [];
+  const count = 96;
+  for (let i = 0; i < count; i += 1) {
+    const t = (i / count) * Math.PI * 2;
+    const rx = 1.68 + Math.sin(t * 2) * 0.14;
+    const ry = 0.58 * Math.sin(t + 0.4) + 0.12 * Math.cos(t * 3);
+    const rz = 1.68 + Math.cos(t * 2) * 0.14;
+    bluePoints.push(new THREE.Vector3(Math.cos(t) * rx, ry, Math.sin(t) * rz));
+  }
+  const blueCurve = new THREE.CatmullRomCurve3(bluePoints, true);
+  const blueGeo = track(new THREE.TubeGeometry(blueCurve, 180, 0.088, 24, true));
+  const blueMat = track(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x0866f5,
+      emissive: 0x042d78,
+      emissiveIntensity: 0.18,
+      metalness: 0.35,
+      roughness: 0.08,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      reflectivity: 1.0,
+      envMapIntensity: 1.5,
+    })
+  );
+  const blueRibbon = new THREE.Mesh(blueGeo, blueMat);
+  blueRibbon.rotation.set(0.32, 0.25, -0.46);
+  group.add(blueRibbon);
+
+  // Interlocking polished golden-yellow metallic ribbon
+  const goldPoints = [];
+  for (let i = 0; i < count; i += 1) {
+    const t = (i / count) * Math.PI * 2;
+    const rx = 1.56 + Math.cos(t * 2) * 0.11;
+    const ry = 0.5 * Math.cos(t) - 0.1 * Math.sin(t * 3);
+    const rz = 1.56 + Math.sin(t * 2) * 0.11;
+    goldPoints.push(new THREE.Vector3(Math.cos(t) * rx, ry, Math.sin(t) * rz));
+  }
+  const goldCurve = new THREE.CatmullRomCurve3(goldPoints, true);
+  const goldGeo = track(new THREE.TubeGeometry(goldCurve, 160, 0.044, 20, true));
+  const goldMat = track(
+    new THREE.MeshPhysicalMaterial({
+      color: 0xffc629,
+      emissive: 0x6b4700,
+      emissiveIntensity: 0.12,
+      metalness: 0.78,
+      roughness: 0.14,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      envMapIntensity: 1.45,
+    })
+  );
+  const goldRibbon = new THREE.Mesh(goldGeo, goldMat);
+  goldRibbon.rotation.set(-0.42, -0.18, 0.54);
+  group.add(goldRibbon);
+
+  return { group, blueRibbon, goldRibbon };
+}
+
 function createContactShadowTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
-  const grad = ctx.createRadialGradient(256, 256, 28, 256, 256, 232);
-  grad.addColorStop(0, 'rgba(7, 26, 56, 0.28)');
-  grad.addColorStop(0.45, 'rgba(8, 102, 245, 0.12)');
-  grad.addColorStop(0.8, 'rgba(7, 26, 56, 0.02)');
+  const grad = ctx.createRadialGradient(256, 256, 32, 256, 256, 232);
+  grad.addColorStop(0, 'rgba(7, 26, 56, 0.30)');
+  grad.addColorStop(0.42, 'rgba(8, 102, 245, 0.12)');
+  grad.addColorStop(0.75, 'rgba(7, 26, 56, 0.03)');
   grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 512);
@@ -351,12 +402,19 @@ function FallbackCubeGrid({ onNavigate }) {
           key={b.id}
           type="button"
           onClick={() => onNavigate(b.route)}
-          className="rounded-3xl bg-white border border-slate-200 p-5 text-left shadow-md hover:border-primary transition-all flex flex-col justify-between min-h-[112px]"
+          style={{ backgroundColor: b.bodyColor }}
+          className="rounded-3xl border border-slate-200 p-5 text-left shadow-md hover:border-primary transition-all flex flex-col justify-between min-h-[112px]"
         >
-          <span className="text-xs font-extrabold" style={{ color: b.accent }}>
+          <span className="text-xs font-extrabold" style={{ color: b.wordColor }}>
             {b.shortLabel}
           </span>
-          <span className="font-heading font-bold text-sm text-navy-900 leading-tight">{b.label}</span>
+          <span
+            className={`font-heading font-bold text-sm leading-tight ${
+              b.isDark ? 'text-white' : 'text-navy-900'
+            }`}
+          >
+            {b.label}
+          </span>
         </button>
       ))}
     </div>
@@ -398,7 +456,7 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w0, h0, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.88;
+    renderer.toneMappingExposure = 1.02;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
 
@@ -410,30 +468,30 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
 
     const scene = new THREE.Scene();
 
+    // Realistic studio HDR softbox environment reflections
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envRT = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = envRT.texture;
     roomEnv.dispose();
 
-    // Closer camera framing for BIG, commanding sculptural presence!
     const camera = new THREE.PerspectiveCamera(34, w0 / h0, 0.1, 40);
-    camera.position.set(0, 0.2, 5.75);
+    camera.position.set(0, 0.18, 6.2);
 
-    // Rich sculpted gallery lighting (lower fill for deep shadows & crisp logo contrast)
-    scene.add(new THREE.HemisphereLight(0xf8fafc, 0x64748b, 0.56));
+    // Sculptural 3-point Cinema 4D lighting rig (rich shadows + crisp specular bevels)
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 0.72));
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
-    keyLight.position.set(5, 7, 5.5);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+    keyLight.position.set(5.5, 7, 5.5);
     scene.add(keyLight);
 
-    const sideRim = new THREE.DirectionalLight(0x94a3b8, 0.65);
-    sideRim.position.set(-5, 1.5, -4);
-    scene.add(sideRim);
+    const cyanRim = new THREE.DirectionalLight(0x18d5e8, 1.15);
+    cyanRim.position.set(-5.5, 2.5, -4);
+    scene.add(cyanRim);
 
-    const bottomFill = new THREE.DirectionalLight(0x334155, 0.45);
-    bottomFill.position.set(3, -4, 2);
-    scene.add(bottomFill);
+    const goldRim = new THREE.DirectionalLight(0xffc629, 0.9);
+    goldRim.position.set(4.5, -3.5, 3);
+    scene.add(goldRim);
 
     const cluster = new THREE.Group();
     scene.add(cluster);
@@ -444,8 +502,20 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
       return x;
     };
 
-    const blockGeo = track(new RoundedBoxGeometry(0.98, 0.98, 0.98, 6, 0.17));
-    const facePlaneGeo = track(new THREE.PlaneGeometry(0.74, 0.74));
+    // Deep obsidian-navy interior core nestled tightly inside the seams for crisp ambient occlusion
+    const coreShadowCube = new THREE.Mesh(
+      track(new RoundedBoxGeometry(1.74, 1.74, 1.74, 3, 0.18)),
+      track(
+        new THREE.MeshBasicMaterial({
+          color: 0x071a38,
+        })
+      )
+    );
+    cluster.add(coreShadowCube);
+
+    // Tightly assembled rounded glossy ceramic blocks
+    const blockGeo = track(new RoundedBoxGeometry(0.99, 0.99, 0.99, 6, 0.165));
+    const facePlaneGeo = track(new THREE.PlaneGeometry(0.68, 0.68));
 
     const blockMeshes = [];
     const blockStates = [];
@@ -453,28 +523,43 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
     CUBE_BLOCKS.forEach((data, idx) => {
       const group = new THREE.Group();
 
-      const ceramicMat = track(
+      const bodyMat = track(
         new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color(data.tint),
-          metalness: 0.08,
-          roughness: 0.3,
-          clearcoat: 0.65,
-          clearcoatRoughness: 0.16,
-          reflectivity: 0.78,
-          envMapIntensity: 0.72,
+          color: new THREE.Color(data.bodyColor),
+          metalness: data.isDark ? 0.38 : 0.08,
+          roughness: data.isDark ? 0.16 : 0.14,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.045,
+          reflectivity: 1.0,
+          envMapIntensity: data.isDark ? 1.35 : 1.05,
         })
       );
 
-      const core = new THREE.Mesh(blockGeo, ceramicMat);
+      const core = new THREE.Mesh(blockGeo, bodyMat);
       core.userData = { blockIndex: idx, block: data };
       group.add(core);
       blockMeshes.push(core);
 
-      const logoTex = track(createPlatformFaceTexture(data, 'logo'));
-      const wordTex = track(createPlatformFaceTexture(data, 'wordmark'));
+      // UNLIT transparent decals (toneMapped: false) keep original brand colors 100% vivid!
+      const logoTex = track(createLogoDecalTexture(data, 'logo'));
+      const wordTex = track(createLogoDecalTexture(data, 'wordmark'));
 
-      const logoMat = track(new THREE.MeshStandardMaterial({ map: logoTex, roughness: 0.38, metalness: 0.02 }));
-      const wordMat = track(new THREE.MeshStandardMaterial({ map: wordTex, roughness: 0.38, metalness: 0.02 }));
+      const logoMat = track(
+        new THREE.MeshBasicMaterial({
+          map: logoTex,
+          transparent: true,
+          toneMapped: false,
+          depthWrite: false,
+        })
+      );
+      const wordMat = track(
+        new THREE.MeshBasicMaterial({
+          map: wordTex,
+          transparent: true,
+          toneMapped: false,
+          depthWrite: false,
+        })
+      );
 
       const sx = Math.sign(data.pos[0]);
       const sy = Math.sign(data.pos[1]);
@@ -489,12 +574,11 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
         blockMeshes.push(p);
       };
 
-      // Alternate crisp logo icon & wordmark across front/side/top just like the tactile reference!
       const frontIsWord = data.id === 'facebook';
       const sideIsWord = data.id === 'google';
-      addFace([0, 0, sz * 0.493], sz > 0 ? [0, 0, 0] : [0, Math.PI, 0], frontIsWord ? wordMat : logoMat);
-      addFace([sx * 0.493, 0, 0], [0, sx > 0 ? Math.PI / 2 : -Math.PI / 2, 0], sideIsWord ? wordMat : logoMat);
-      addFace([0, sy * 0.493, 0], [sy > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0], data.id === 'meta' ? wordMat : logoMat);
+      addFace([0, 0, sz * 0.498], sz > 0 ? [0, 0, 0] : [0, Math.PI, 0], frontIsWord ? wordMat : logoMat);
+      addFace([sx * 0.498, 0, 0], [0, sx > 0 ? Math.PI / 2 : -Math.PI / 2, 0], sideIsWord ? wordMat : logoMat);
+      addFace([0, sy * 0.498, 0], [sy > 0 ? -Math.PI / 2 : Math.PI / 2, 0, 0], data.id === 'meta' ? wordMat : logoMat);
 
       const st = {
         basePos: new THREE.Vector3(...data.pos),
@@ -502,9 +586,9 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
         hoverOffset: 0,
         assemblyOffset: prefersReducedMotion ? 0 : 1,
         tilt: new THREE.Vector3(
-          (Math.random() - 0.5) * 0.7,
-          (Math.random() - 0.5) * 0.7,
-          (Math.random() - 0.5) * 0.5
+          (Math.random() - 0.5) * 0.65,
+          (Math.random() - 0.5) * 0.65,
+          (Math.random() - 0.5) * 0.45
         ),
         group,
         data,
@@ -514,29 +598,33 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
       blockStates.push(st);
     });
 
-    // Subtle dark studio interior core shadows inside the seams (no paint drips!)
+    // Original DigiBuddy4U electric-blue & golden-yellow sculptural fluid ribbons
+    const { group: ribbonGroup, blueRibbon, goldRibbon } = buildFluidRibbons(track);
+    cluster.add(ribbonGroup);
+
+    // Rich ambient contact shadow directly underneath the cube
     const shadowTex = track(createContactShadowTexture());
     const shadowPlane = new THREE.Mesh(
-      track(new THREE.PlaneGeometry(4.6, 4.6)),
+      track(new THREE.PlaneGeometry(4.8, 4.8)),
       track(
         new THREE.MeshBasicMaterial({
           map: shadowTex,
           transparent: true,
           depthWrite: false,
-          opacity: 0.95,
+          opacity: 0.92,
         })
       )
     );
     shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.set(0, -1.85, 0);
+    shadowPlane.position.set(0, -1.92, 0);
     scene.add(shadowPlane);
 
     if (!prefersReducedMotion) {
       blockStates.forEach((st, i) => {
         gsap.to(st, {
           assemblyOffset: 0,
-          duration: 1.15,
-          delay: 0.03 + i * 0.05,
+          duration: 1.05,
+          delay: 0.03 + i * 0.045,
           ease: 'back.out(1.2)',
         });
       });
@@ -603,11 +691,11 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
     window.addEventListener('pointerup', onUp);
     renderer.domElement.addEventListener('pointerleave', onLeave);
 
-    let baseScale = 1.15;
+    let baseScale = 1.08;
     const fitSize = () => {
       const { width, height } = getSize();
       camera.aspect = width / height;
-      baseScale = width < 380 ? 0.78 : width < 520 ? 0.92 : width < 900 ? 1.04 : 1.18;
+      baseScale = width < 380 ? 0.72 : width < 520 ? 0.85 : width < 900 ? 0.96 : 1.06;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
     };
@@ -638,16 +726,24 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
         drag.vy *= 0.92;
       }
 
-      // Iconic isometric 3/4 starting angle just like the reference image!
-      const autoY = prefersReducedMotion ? -0.62 : -0.62 + Math.sin(elapsed * 0.34) * 0.28 + elapsed * 0.08;
+      // Iconic 3/4 isometric studio view showing front, top, and side depth clearly
+      const autoY = prefersReducedMotion ? -0.62 : -0.62 + Math.sin(elapsed * 0.34) * 0.28 + elapsed * 0.07;
       const autoX = prefersReducedMotion ? 0.44 : 0.44 + Math.sin(elapsed * 0.28) * 0.08;
 
       cluster.rotation.y = autoY + drag.ry + mouseCurrent.x * 0.34;
       cluster.rotation.x = Math.max(-1.1, Math.min(1.1, autoX + drag.rx - mouseCurrent.y * 0.2));
 
-      const floatY = prefersReducedMotion ? 0 : Math.sin(elapsed * 0.95) * 0.08;
-      cluster.position.y = floatY - 0.08;
+      const floatY = prefersReducedMotion ? 0 : Math.sin(elapsed * 0.95) * 0.075;
+      cluster.position.y = floatY;
       cluster.scale.setScalar(baseScale);
+
+      // Gentle counter-rotating sculptural fluid ribbons
+      blueRibbon.rotation.z = -0.46 + elapsed * 0.14;
+      goldRibbon.rotation.z = 0.54 - elapsed * 0.18;
+      ribbonGroup.scale.setScalar(1 + explode * 0.38);
+
+      // Hide inner core occlusion slightly once blocks explode apart on scroll
+      coreShadowCube.visible = explode < 0.22;
 
       if (!drag.active && pointerNDC.x > -2) {
         raycaster.setFromCamera(pointerNDC, camera);
@@ -662,22 +758,22 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
 
       blockStates.forEach((st, idx) => {
         const isHovered = idx === hoveredIndex;
-        st.hoverScale += ((isHovered ? 1.09 : 1) - st.hoverScale) * 0.14;
-        st.hoverOffset += ((isHovered ? 0.16 : 0) - st.hoverOffset) * 0.14;
+        st.hoverScale += ((isHovered ? 1.075 : 1) - st.hoverScale) * 0.14;
+        st.hoverOffset += ((isHovered ? 0.14 : 0) - st.hoverOffset) * 0.14;
 
-        const spread = 1 + st.assemblyOffset * 1.35 + explode * 1.15 + st.hoverOffset;
+        const spread = 1 + st.assemblyOffset * 1.1 + explode * 1.05 + st.hoverOffset;
         st.group.position.copy(st.basePos).multiplyScalar(spread);
         st.group.scale.setScalar(st.hoverScale);
         st.group.rotation.set(
-          st.tilt.x * (st.assemblyOffset + explode * 0.55),
-          st.tilt.y * (st.assemblyOffset + explode * 0.55),
-          st.tilt.z * (st.assemblyOffset + explode * 0.4)
+          st.tilt.x * (st.assemblyOffset + explode * 0.5),
+          st.tilt.y * (st.assemblyOffset + explode * 0.5),
+          st.tilt.z * (st.assemblyOffset + explode * 0.35)
         );
       });
 
       const sScale = (1 - floatY * 0.35 + explode * 0.25) * baseScale;
       shadowPlane.scale.set(sScale, sScale, 1);
-      shadowPlane.material.opacity = Math.max(0.18, 0.85 - explode * 0.5);
+      shadowPlane.material.opacity = Math.max(0.2, 0.92 - explode * 0.52);
 
       renderer.render(scene, camera);
     };
@@ -720,11 +816,11 @@ export default function HeroServicesCube3D({ explodeStateRef }) {
     <div className="relative w-full h-full flex flex-col items-center justify-center">
       <div
         ref={containerRef}
-        className="w-full h-[390px] sm:h-[470px] lg:h-[540px] xl:h-[600px] cursor-grab active:cursor-grabbing select-none"
+        className="w-full h-[380px] sm:h-[460px] lg:h-[520px] xl:h-[560px] cursor-grab active:cursor-grabbing select-none"
         role="img"
-        aria-label="Interactive 3D modular Digital Services Cube. Drag to rotate, click any block to explore its service."
+        aria-label="Interactive glossy ceramic 3D Digital Services Cube wrapped in electric-blue and golden-yellow fluid ribbons. Drag to rotate, click any block to explore its service."
       />
-      <div className="h-9 flex items-center justify-center -mt-3 relative z-20">
+      <div className="h-8 flex items-center justify-center -mt-3 relative z-20">
         {hoveredBlock ? (
           <button
             type="button"
