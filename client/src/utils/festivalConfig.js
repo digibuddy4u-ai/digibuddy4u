@@ -5,9 +5,9 @@
  * - All displayed copy strictly in clean English.
  */
 
-export const FESTIVAL_DURATION_MS = 8800; // Total duration (~8.8s incl. smooth fade-out)
-export const FESTIVAL_FADE_START_MS = 7600; // Start fading out at 7.6s
-export const FESTIVAL_INTRO_DELAY_MS = 3150; // Wait for IntroSplash wipe (~2.45s - 3.4s)
+export const FESTIVAL_DURATION_MS = 11500; // Total duration (~11.5s incl. smooth fade-out)
+export const FESTIVAL_FADE_START_MS = 10200; // Start fading out at 10.2s
+export const FESTIVAL_INTRO_DELAY_MS = 2750; // Start right as IntroSplash begins wiping up (seamless flow!)
 
 // Variable lunar-calendar festival dates (IST YYYY-MM-DD ranges inclusive)
 const LUNAR_FESTIVAL_WINDOWS = {
@@ -64,18 +64,18 @@ export function getFestivalMeta(id, now = new Date()) {
       badge: 'New Year Celebration',
       title: `Happy New Year ${targetYear}!`,
       subtitle: 'Wishing you big growth, bright ideas & unstoppable success — DigiBuddy4U',
-      durationMs: 9200,
-      fadeStartMs: 8000,
+      durationMs: 12200,
+      fadeStartMs: 10800,
       theme: 'night',
-      accentGradient: 'from-amber-200 via-yellow-400 to-amber-500',
+      accentGradient: 'from-amber-100 via-yellow-300 to-amber-500',
     },
     christmas: {
       id: 'christmas',
       badge: 'Merry Christmas',
       title: 'Merry Christmas!',
       subtitle: 'Sending warmth, joy & festive cheer to your business — DigiBuddy4U',
-      durationMs: 8800,
-      fadeStartMs: 7600,
+      durationMs: 11800,
+      fadeStartMs: 10400,
       theme: 'night',
       accentGradient: 'from-red-200 via-white to-emerald-300',
     },
