@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, Phone, MessageCircle, MapPin, Clock, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Mail, Phone, MessageCircle, MapPin, ShieldCheck, CheckCircle2, Navigation, ExternalLink } from 'lucide-react';
 import { InstagramIcon, FacebookIcon, LinkedInIcon } from '../components/common/SocialIcons';
 import SEO from '../components/common/SEO';
 import SectionHeader from '../components/common/SectionHeader';
@@ -13,8 +13,19 @@ import {
   getBreadcrumbSchema,
 } from '../utils/seoConfig';
 
+const SERVICE_AREAS = ['Ahmedabad', 'Gandhinagar', 'Gujarat', 'Pan-India'];
+
 export default function ContactPage() {
   const { settings } = useSiteSettings();
+
+  const rawAddress = (settings.address || '').trim();
+  const isSpecificAddress = Boolean(rawAddress && rawAddress.toLowerCase() !== 'india');
+  const displayLocation = isSpecificAddress ? rawAddress : 'Ahmedabad, Gujarat, India';
+  const encodedLocation = encodeURIComponent(displayLocation);
+  const mapEmbedUrl = `https://www.google.com/maps?q=${encodedLocation}&z=${isSpecificAddress ? 15 : 12}&output=embed`;
+  const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodedLocation}`;
+  const mapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedLocation}`;
+
   return (
     <>
       <SEO
@@ -130,6 +141,28 @@ export default function ContactPage() {
                     </p>
                   </div>
                 </a>
+
+                {/* Location Anchor */}
+                <a
+                  href="#location-map"
+                  className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md hover:border-cyan-accent transition-all flex items-start gap-4 group"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-cyan-light text-navy-900 group-hover:bg-cyan-accent group-hover:text-navy-950 transition-colors flex items-center justify-center flex-shrink-0">
+                    <MapPin className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs font-bold uppercase tracking-wider text-cyan-hover">
+                      Our Location
+                    </span>
+                    <h3 className="text-base font-bold text-navy-900">
+                      {displayLocation}
+                    </h3>
+                    <p className="text-xs font-semibold text-primary mt-1 inline-flex items-center gap-1 group-hover:underline">
+                      <span>View on Google Map</span>
+                      <span aria-hidden="true">↓</span>
+                    </p>
+                  </div>
+                </a>
               </div>
 
               {/* Social Channels Connect Card */}
@@ -199,6 +232,119 @@ export default function ContactPage() {
             {/* Right Column: Interactive Contact Form (7 cols) */}
             <div className="lg:col-span-7">
               <ContactForm />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Location & Interactive Google Map Section */}
+      <section
+        id="location-map"
+        aria-labelledby="location-map-heading"
+        className="py-12 sm:py-16 lg:py-20 bg-white border-t border-slate-100 scroll-mt-24"
+      >
+        <div className="site-container">
+          <SectionHeader
+            title="Find Us in"
+            titleHighlight="Ahmedabad"
+            description="Based in Ahmedabad, Gujarat, we partner with local businesses and growing brands across Gujarat and India."
+            align="center"
+            className="mb-8 sm:mb-10"
+          />
+
+          <div className="rounded-3xl bg-white border border-slate-200/90 shadow-card-soft overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            {/* Location Info Card */}
+            <div className="lg:col-span-4 p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-7 border-b lg:border-b-0 lg:border-r border-slate-200/90 bg-white">
+              <div className="space-y-5">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-primary-light text-primary flex items-center justify-center flex-shrink-0 border border-primary/15">
+                    <MapPin className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary block">
+                      Agency Location
+                    </span>
+                    <h3
+                      id="location-map-heading"
+                      className="text-xl font-heading font-bold text-navy-900 mt-0.5"
+                    >
+                      {settings.businessName || BRAND.name}
+                    </h3>
+                    <p className="text-sm text-content-muted mt-1 leading-relaxed">
+                      {displayLocation}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Service Areas */}
+                <div className="pt-5 border-t border-slate-100">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-navy-900 block mb-3">
+                    Areas We Serve
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {SERVICE_AREAS.map((area) => (
+                      <span
+                        key={area}
+                        className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-light border border-slate-200/90 text-navy-900"
+                      >
+                        {area}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Quick Verified Contact Details */}
+                <div className="pt-5 border-t border-slate-100 space-y-2.5 text-sm">
+                  <a
+                    href={`tel:${settings.phone}`}
+                    className="flex items-center gap-2.5 text-slate-600 hover:text-primary transition-colors"
+                  >
+                    <Phone className="w-4 h-4 text-primary flex-shrink-0" />
+                    <span className="font-medium">{settings.phone}</span>
+                  </a>
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="flex items-center gap-2.5 text-slate-600 hover:text-primary transition-colors break-all"
+                  >
+                    <Mail className="w-4 h-4 text-primary flex-shrink-0" />
+                    <span className="font-medium">{settings.email}</span>
+                  </a>
+                </div>
+              </div>
+
+              {/* Map Action Buttons */}
+              <div className="flex flex-col sm:flex-row lg:flex-col gap-3 pt-2">
+                <a
+                  href={mapsSearchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-semibold transition-colors shadow-sm"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  <span>Open in Google Maps</span>
+                </a>
+                <a
+                  href={mapsDirectionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-surface-light hover:bg-slate-100 border border-slate-200 text-navy-900 text-sm font-semibold transition-colors"
+                >
+                  <Navigation className="w-4 h-4 text-primary" />
+                  <span>Get Directions</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Interactive Google Maps Embed */}
+            <div className="lg:col-span-8 relative bg-slate-100 min-h-[340px] sm:min-h-[420px] lg:min-h-[480px]">
+              <iframe
+                src={mapEmbedUrl}
+                title={`${settings.businessName || BRAND.name} Location Map — ${displayLocation}`}
+                className="w-full h-full border-0 min-h-[340px] sm:min-h-[420px] lg:min-h-[480px]"
+                loading="lazy"
+                allowFullScreen
+                referrerPolicy="no-referrer-when-downgrade"
+              />
             </div>
           </div>
         </div>
