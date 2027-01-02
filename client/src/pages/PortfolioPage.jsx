@@ -1,95 +1,94 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, ExternalLink, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ExternalLink,
+  Film,
+  Layers,
+  Play,
+  X,
+} from 'lucide-react';
 import SEO from '../components/common/SEO';
-import ClientCaseStudy from '../components/portfolio/ClientCaseStudy';
 import { PORTFOLIO_PROJECTS } from '../utils/portfolioData';
 import { api } from '../utils/api';
 import { getOrganizationSchema, getBreadcrumbSchema } from '../utils/seoConfig';
 
 /**
- * Individual mini case study metadata for all existing clients.
- * Automatically extensible: any new client added to PORTFOLIO_PROJECTS or
- * published via /api/portfolio renders through the same ClientCaseStudy component.
- * Zero fabricated metrics, growth claims, or generic stock images.
+ * Minimal visual-first showcase data for each existing client.
+ * Preserves authentic logos, real summaries, and live links.
+ * Automatically supports future clients from PORTFOLIO_PROJECTS or /api/portfolio.
  */
-const CLIENT_CASE_META = {
+const CLIENT_SHOWCASE_META = {
   rotiwala: {
-    index: '01',
     shortName: 'RotiWala',
-    shortCategory: 'Food & Delivery',
-    emblemBg: 'bg-[#FFF8EE] border-[#F5D6B3]',
+    servicesLine: 'Food Branding · AI Video Reels · Festive Campaigns · WhatsApp Ordering',
+    summary:
+      'Building a warm, hygienic digital presence for daily homestyle roti delivery in Ahmedabad and Gandhinagar, connecting social storytelling directly to WhatsApp orders.',
+    canvasClass: 'bg-[#FFF8EE]',
+    captionColor: 'text-[#6B4A2B]',
     caseStudyUrl: '/case-studies/rotiwala',
-    objective:
-      'Build a recognizable, hygienic, and appetizing digital brand for daily homestyle roti delivery in Ahmedabad & Gandhinagar — turning social media discovery into direct WhatsApp orders.',
+    reelVideoSrc: null, // Drop '/videos/rotiwala-reel.mp4' to play directly in the modal
   },
   'chapa-kazi': {
-    index: '02',
     shortName: 'Chapa Kazi',
-    shortCategory: 'UAE B2B Consulting',
-    emblemBg: 'bg-[#F0F6FF] border-[#CFE0FB]',
-    objective:
-      'Translate complex UAE Corporate Tax, VAT, bookkeeping, and business setup regulations into clear, authoritative social content that earns trust with founders and international entrepreneurs.',
+    servicesLine: 'B2B Content Strategy · Corporate Tax Explainers · Social Media · Reels',
+    summary:
+      'Turning complex UAE corporate tax, VAT, and business setup regulations into clear, authoritative social content for founders and international entrepreneurs.',
+    canvasClass: 'bg-[#F0F6FF]',
+    captionColor: 'text-[#1E3A5F]',
+    reelVideoSrc: null,
   },
   'zam-zam-jewellers': {
-    index: '03',
     shortName: 'Zam Zam',
-    shortCategory: 'Fine Jewellery',
-    emblemBg: 'bg-[#0B0F1A] border-[#E8C56E]/40',
-    objective:
-      'Strengthen Sarkhej showroom awareness and drive local buyer inquiries through timely gold rate reels, festive lucky draw promotions, and hallmark collection showcases.',
+    servicesLine: 'Jewellery Reels · Gold Rate Advisory · Festive Lucky Draws · Showroom Branding',
+    summary:
+      'Driving Sarkhej showroom awareness through timely gold rate trend reels, festive lucky draw creatives, and curated bridal ornament showcases.',
+    canvasClass: 'bg-[#0B0F1A]',
+    captionColor: 'text-[#E8C56E]',
+    darkCanvas: true,
+    reelVideoSrc: null,
   },
   'lutf-jewellers': {
-    index: '04',
     shortName: 'Lutf Jewellers',
-    shortCategory: 'Google Business',
-    emblemBg: 'bg-[#FBF5E8] border-[#E8D5B0]',
-    objective:
-      'Establish accurate Google Maps discovery and a trusted local search presence for a heritage gold & diamond jeweller (Est. 1996), making it effortless for nearby buyers to visit and review.',
+    servicesLine: 'Google Business Profile · Local Maps Ranking · Showroom Curation · Review QR',
+    summary:
+      'Strengthening local Google Search and Maps discovery for a heritage gold and diamond jeweller (Est. 1996), guiding nearby buyers straight to the showroom.',
+    canvasClass: 'bg-[#FBF5E8]',
+    captionColor: 'text-[#78571A]',
   },
   'al-hamd-jewellers': {
-    index: '05',
     shortName: 'Al Hamd',
-    shortCategory: 'Bridal Jewellery',
-    emblemBg: 'bg-[#0D0C0B] border-[#E5C158]/35',
-    objective:
-      'Enhance local search visibility for exclusive bridal gold ornaments and streamline showroom inquiries via verified Google Business details and Click-to-WhatsApp access.',
+    servicesLine: 'Google Business Setup · Maps Optimization · Knowledge Panel · WhatsApp Flow',
+    summary:
+      'Enhancing local Google visibility for exclusive bridal gold ornaments with verified showroom details and seamless Click-to-WhatsApp buyer inquiries.',
+    canvasClass: 'bg-[#0D0C0B]',
+    captionColor: 'text-[#E5C158]',
+    darkCanvas: true,
   },
 };
 
-const ADDITIONAL_CLIENTS = [
+const EXTRA_CLIENTS = [
   {
     id: 'zahra-physiotherapy',
     slug: 'zahra-physiotherapy',
-    index: '06',
     shortName: 'Zahra Physio',
-    shortCategory: 'Healthcare',
     client: 'Zahra Physiotherapy',
-    title: 'Zahra Physiotherapy – Healthcare Digital Presence',
-    tagline: 'Patient-first digital presence and brand communication for a physiotherapy clinic.',
     industry: 'Healthcare & Physiotherapy',
-    category: 'Healthcare',
-    location: 'Ahmedabad, India',
-    status: 'Client Partner',
+    servicesLine: 'Digital Brand Direction · Social Media Strategy · Patient Awareness Content',
+    summary:
+      'Establishing a calm, trustworthy digital presence focused on physiotherapy awareness, patient education, and clear local consultation discovery.',
+    canvasClass: 'bg-[#0866F5]',
+    captionColor: 'text-blue-100',
+    darkCanvas: true,
     isTypographic: true,
-    emblemBg: 'bg-[#0866F5] border-[#0866F5]',
-    objective:
-      'Create a reassuring, trustworthy healthcare digital presence that communicates physiotherapy expertise clearly and supports local patient discovery.',
-    overview:
-      'DigiBuddy4U partners with Zahra Physiotherapy to establish a clear, patient-focused digital presence centered on care awareness and local discoverability. Campaign visuals are published only after formal client sign-off.',
-    services: [
-      'Digital Brand Direction',
-      'Social Media Strategy',
-      'Patient Awareness Content',
-    ],
-    deliverables: [
-      'Clear, patient-friendly brand communication tailored for physiotherapy and rehabilitation care',
-      'Structured social media content pillars focused on awareness and recovery education',
-      'Local consultation inquiry direction to support prospective patient discovery',
-    ],
   },
 ];
+
+function formatNumber(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return new Intl.NumberFormat('en-IN').format(value);
+}
 
 export default function PortfolioPage() {
   const [backendProjects, setBackendProjects] = useState(PORTFOLIO_PROJECTS);
@@ -97,10 +96,9 @@ export default function PortfolioPage() {
   const [selectedId, setSelectedId] = useState('rotiwala');
   const [videoModal, setVideoModal] = useState(null);
 
-  // Sync live /api/portfolio records (including future published clients automatically)
+  // Sync published portfolio items (preserves live backend integration & future clients)
   useEffect(() => {
     let isMounted = true;
-
     async function loadPortfolio() {
       try {
         const res = await api.get('/portfolio');
@@ -108,32 +106,26 @@ export default function PortfolioPage() {
           const staticMap = new Map(
             PORTFOLIO_PROJECTS.map((p) => [(p.slug || p.id || '').toLowerCase(), p])
           );
-
-          const published = res.data.filter((p) => p.isPublished !== false);
           const mergedMap = new Map(staticMap);
 
-          published.forEach((fromBackend) => {
-            const key = (fromBackend.slug || fromBackend._id || fromBackend.id || '').toLowerCase();
-            if (!key) return;
-            const staticProj = staticMap.get(key) || {};
-            mergedMap.set(key, {
-              ...staticProj,
-              ...fromBackend,
-              id: staticProj.id || key,
-              slug: staticProj.slug || key,
-              logo: fromBackend.logo || staticProj.logo || '',
-              scope:
-                fromBackend.scope && fromBackend.scope.length
-                  ? fromBackend.scope
-                  : staticProj.scope || [],
-              deliverables:
-                fromBackend.deliverables && fromBackend.deliverables.length
-                  ? fromBackend.deliverables
-                  : fromBackend.deliverablesDelivered && fromBackend.deliverablesDelivered.length
-                    ? fromBackend.deliverablesDelivered
-                    : staticProj.deliverables || [],
+          res.data
+            .filter((p) => p.isPublished !== false)
+            .forEach((fromBackend) => {
+              const key = (fromBackend.slug || fromBackend._id || fromBackend.id || '').toLowerCase();
+              if (!key) return;
+              const staticProj = staticMap.get(key) || {};
+              mergedMap.set(key, {
+                ...staticProj,
+                ...fromBackend,
+                id: staticProj.id || key,
+                slug: staticProj.slug || key,
+                logo: fromBackend.logo || staticProj.logo || '',
+                services:
+                  fromBackend.services && fromBackend.services.length
+                    ? fromBackend.services
+                    : staticProj.services || [],
+              });
             });
-          });
 
           setBackendProjects(Array.from(mergedMap.values()));
         }
@@ -141,15 +133,9 @@ export default function PortfolioPage() {
         // Fallback silently to verified static PORTFOLIO_PROJECTS
       }
     }
-
     loadPortfolio();
-    const handleFocus = () => loadPortfolio();
-    window.addEventListener('focus', handleFocus);
-    const interval = setInterval(loadPortfolio, 30000);
     return () => {
       isMounted = false;
-      window.removeEventListener('focus', handleFocus);
-      clearInterval(interval);
     };
   }, []);
 
@@ -161,13 +147,13 @@ export default function PortfolioPage() {
         const res = await api.get('/instagram');
         if (isMounted && res.success && Array.isArray(res.data)) {
           const nextMap = {};
-          res.data.forEach((entry) => {
-            if (entry?.slug) nextMap[entry.slug.toLowerCase()] = entry;
+          res.data.forEach((item) => {
+            if (item?.slug) nextMap[item.slug.toLowerCase()] = item;
           });
           setInstagramMap(nextMap);
         }
       } catch {
-        // Omit stats cleanly when API is unreachable
+        // Keep page clean without fake metrics
       }
     }
     loadInstagram();
@@ -177,63 +163,6 @@ export default function PortfolioPage() {
       clearInterval(interval);
     };
   }, []);
-
-  // Build ordered client list (all 6 existing + any future published clients automatically)
-  const clients = useMemo(() => {
-    const preferredOrder = [
-      'rotiwala',
-      'chapa-kazi',
-      'zam-zam-jewellers',
-      'lutf-jewellers',
-      'al-hamd-jewellers',
-    ];
-
-    const normalizedCore = backendProjects
-      .map((proj, idx) => {
-        const key = (proj.slug || proj.id || '').toLowerCase();
-        const meta = CLIENT_CASE_META[key] || {};
-        return {
-          ...proj,
-          ...meta,
-          id: proj.id || key,
-          index: meta.index || String(idx + 1).padStart(2, '0'),
-          shortName: meta.shortName || proj.client,
-          shortCategory: meta.shortCategory || proj.category || proj.industry,
-        };
-      })
-      .sort((a, b) => {
-        const ia = preferredOrder.indexOf(a.id);
-        const ib = preferredOrder.indexOf(b.id);
-        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-      });
-
-    const coreIds = new Set(normalizedCore.map((c) => c.id));
-    const extras = ADDITIONAL_CLIENTS.filter((c) => !coreIds.has(c.id));
-
-    return [...normalizedCore, ...extras].map((client, idx) => ({
-      ...client,
-      index: String(idx + 1).padStart(2, '0'),
-    }));
-  }, [backendProjects]);
-
-  const activeClient = useMemo(
-    () => clients.find((c) => c.id === selectedId) || clients[0] || null,
-    [clients, selectedId]
-  );
-
-  const handleSelectClient = useCallback((id) => {
-    setSelectedId(id);
-  }, []);
-
-  const handleSidebarKeyDown = (e, idx) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      handleSelectClient(clients[(idx + 1) % clients.length].id);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      handleSelectClient(clients[(idx - 1 + clients.length) % clients.length].id);
-    }
-  };
 
   // Close video modal cleanly on Esc
   useEffect(() => {
@@ -250,12 +179,145 @@ export default function PortfolioPage() {
     };
   }, [videoModal]);
 
+  const clients = useMemo(() => {
+    const order = [
+      'rotiwala',
+      'chapa-kazi',
+      'zam-zam-jewellers',
+      'lutf-jewellers',
+      'al-hamd-jewellers',
+    ];
+    const core = backendProjects
+      .map((proj) => {
+        const key = (proj.slug || proj.id || '').toLowerCase();
+        const meta = CLIENT_SHOWCASE_META[key] || {};
+        return {
+          ...proj,
+          ...meta,
+          id: proj.id || key,
+          shortName: meta.shortName || proj.client,
+          servicesLine:
+            meta.servicesLine ||
+            (Array.isArray(proj.services) && proj.services.length
+              ? proj.services.join(' · ')
+              : proj.industry),
+          summary: meta.summary || proj.overview || proj.tagline,
+        };
+      })
+      .sort((a, b) => {
+        const ia = order.indexOf(a.id);
+        const ib = order.indexOf(b.id);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      });
+
+    const coreIds = new Set(core.map((c) => c.id));
+    return [...core, ...EXTRA_CLIENTS.filter((c) => !coreIds.has(c.id))];
+  }, [backendProjects]);
+
+  const activeClient = useMemo(
+    () => clients.find((c) => c.id === selectedId) || clients[0] || null,
+    [clients, selectedId]
+  );
+
+  const activeIg = activeClient ? instagramMap[activeClient.id] || null : null;
+  const activeIgData = activeIg?.data || null;
+
+  // Real visual items only (Meta API reels/posts, verified campaign visuals, or playable reel file)
+  const galleryItems = useMemo(() => {
+    if (!activeClient) return [];
+    const items = [];
+
+    if (activeClient.reelVideoSrc) {
+      items.push({
+        id: 'local-reel',
+        type: 'video',
+        src: activeClient.reelVideoSrc,
+        thumb: activeClient.reelPoster || '',
+        title: `${activeClient.client} Reel`,
+        permalink: activeClient.instagramUrl || '',
+      });
+    }
+
+    if (Array.isArray(activeClient.campaignVisuals)) {
+      activeClient.campaignVisuals.forEach((v, i) => {
+        if (v?.src) {
+          items.push({
+            id: `visual-${i}`,
+            type: 'image',
+            thumb: v.src,
+            title: v.alt || activeClient.client,
+            permalink: v.href || activeClient.websiteUrl || activeClient.instagramUrl || '',
+          });
+        }
+      });
+    }
+
+    if (Array.isArray(activeIgData?.media)) {
+      activeIgData.media.slice(0, 6).forEach((m) => {
+        const isVideo = m.mediaProductType === 'REELS' || m.mediaType === 'VIDEO';
+        items.push({
+          id: m.id,
+          type: isVideo ? 'video' : m.mediaType === 'CAROUSEL_ALBUM' ? 'carousel' : 'image',
+          src: m.mediaUrl || '',
+          thumb: m.thumbnailUrl || m.mediaUrl || '',
+          title: m.caption || activeClient.client,
+          permalink: m.permalink || activeClient.instagramUrl || '',
+        });
+      });
+    }
+
+    return items;
+  }, [activeClient, activeIgData]);
+
+  // Up to 3 verified metrics ONLY where genuinely available (never fabricated)
+  const metrics = useMemo(() => {
+    if (!activeClient) return [];
+
+    if (Array.isArray(activeClient.verifiedMetrics)) {
+      const verified = activeClient.verifiedMetrics
+        .filter((m) => m && m.verified === true && m.label && m.value)
+        .slice(0, 3);
+      if (verified.length > 0) return { items: verified, isSnapshot: false };
+    }
+
+    if (activeIgData) {
+      const snapshot = [
+        { label: 'Posts', value: formatNumber(activeIgData.mediaCount) },
+        { label: 'Followers', value: formatNumber(activeIgData.followersCount) },
+        { label: 'Following', value: formatNumber(activeIgData.followsCount) },
+      ]
+        .filter((m) => m.value !== null)
+        .slice(0, 3);
+      if (snapshot.length > 0) return { items: snapshot, isSnapshot: true };
+    }
+
+    return { items: [], isSnapshot: false };
+  }, [activeClient, activeIgData]);
+
+  const handleOpenMedia = useCallback(
+    (item) => {
+      if (item.type === 'video' && item.src) {
+        setVideoModal({
+          src: item.src,
+          poster: item.thumb,
+          title: item.title,
+          permalink: item.permalink,
+        });
+        return;
+      }
+      if (item.permalink) {
+        window.open(item.permalink, '_blank', 'noopener,noreferrer');
+      }
+    },
+    []
+  );
+
   return (
-    <div className="bg-white text-[#071A38] min-h-[calc(100vh-5rem)] flex flex-col">
+    <div className="bg-white text-[#071A38] min-h-[calc(100vh-5rem)]">
       <SEO
-        title="Client Case Studies & Portfolio | DigiBuddy4U"
-        description="Explore individual client mini case studies by DigiBuddy4U — discover each client's objective, delivered scope, creative work, and verified outcomes."
-        keywords="Digital Marketing Portfolio, Client Case Studies Ahmedabad, Social Media Marketing, Video Reels Production, Google Business Profile, DigiBuddy4U"
+        title="Our Work & Client Portfolio | DigiBuddy4U"
+        description="Explore DigiBuddy4U's client showcase featuring original branding, social media, reels, and local discovery work for real businesses."
+        keywords="DigiBuddy4U Portfolio, Creative Agency Showcase, Social Media Marketing, Video Reels, Client Work Ahmedabad"
         canonical="/portfolio"
         schema={[
           getOrganizationSchema(),
@@ -266,38 +328,20 @@ export default function PortfolioPage() {
         ]}
       />
 
-      <section className="flex-1 w-full bg-white py-6 sm:py-8">
-        <div className="site-container max-w-[1320px]">
-          {/* Compact Top Heading Bar */}
-          <div className="flex flex-wrap items-end justify-between gap-4 pb-4 mb-6 border-b border-slate-200">
-            <div className="space-y-1">
-              <div className="flex items-baseline gap-3">
-                <h1 className="font-heading font-extrabold tracking-tight text-2xl sm:text-3xl lg:text-[2.2rem] leading-none text-[#071A38] m-0">
-                  Selected Work<span className="text-[#FFC629]">.</span>
-                </h1>
-                <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-[0.16em] text-[#64748B]">
-                  {String(clients.length).padStart(2, '0')} Mini Case Studies
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-[#52627A] m-0">
-                Objective, execution, and verified impact — select any client to inspect their work.
-              </p>
-            </div>
+      <section className="py-10 sm:py-14 lg:py-16">
+        <div className="site-container max-w-[1200px]">
+          {/* Compact Heading */}
+          <header className="mb-8 sm:mb-10">
+            <h1 className="font-heading font-extrabold tracking-tight text-3xl sm:text-4xl lg:text-5xl leading-[1.08] text-[#071A38] m-0">
+              Our Work. <span className="text-[#0866F5]">Real Impact</span>
+              <span className="text-[#FFC629]">.</span>
+            </h1>
+          </header>
 
-            <Link
-              to="/contact"
-              className="group inline-flex items-center gap-1.5 text-xs font-bold text-[#071A38] hover:text-[#0866F5] transition-colors flex-shrink-0"
-            >
-              <span>Start a Project</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#0866F5] transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </div>
-
-          {/* Mobile / Tablet Horizontal Client Selector */}
-          <div
-            role="tablist"
-            aria-label="Select client case study"
-            className="flex lg:hidden items-center gap-2 overflow-x-auto pb-3 mb-5 no-scrollbar border-b border-slate-100"
+          {/* Horizontal Client Logo Selector */}
+          <nav
+            aria-label="Client showcase selector"
+            className="flex items-center gap-6 sm:gap-9 overflow-x-auto pb-4 mb-10 sm:mb-12 border-b border-slate-200 no-scrollbar"
           >
             {clients.map((client) => {
               const isSelected = client.id === activeClient?.id;
@@ -305,158 +349,234 @@ export default function PortfolioPage() {
                 <button
                   key={client.id}
                   type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => handleSelectClient(client.id)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-full border whitespace-nowrap flex-shrink-0 transition-all ${
-                    isSelected
-                      ? 'bg-[#0866F5] border-[#0866F5] text-white shadow-sm'
-                      : 'bg-white border-slate-200 text-[#071A38] hover:border-[#0866F5]/50'
+                  onClick={() => setSelectedId(client.id)}
+                  aria-pressed={isSelected}
+                  className={`group relative flex items-center gap-2.5 pb-3 -mb-4 whitespace-nowrap flex-shrink-0 transition-opacity focus:outline-none ${
+                    isSelected ? 'opacity-100' : 'opacity-55 hover:opacity-90'
                   }`}
                 >
                   {client.logo ? (
                     <img
                       src={client.logo}
-                      alt=""
-                      className="w-5 h-5 rounded-full object-contain bg-white p-0.5 flex-shrink-0"
+                      alt={client.client}
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-contain flex-shrink-0 transition-transform duration-300 ${
+                        isSelected ? 'scale-105' : 'group-hover:scale-105'
+                      } ${
+                        client.darkCanvas
+                          ? 'bg-[#0B0F1A] p-0.5'
+                          : 'bg-slate-50 border border-slate-200/80 p-0.5'
+                      }`}
                     />
                   ) : (
-                    <span
-                      className={`w-5 h-5 rounded-full text-[9px] font-bold flex items-center justify-center flex-shrink-0 ${
-                        isSelected ? 'bg-[#FFC629] text-[#071A38]' : 'bg-[#0866F5] text-white'
-                      }`}
-                    >
+                    <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#0866F5] text-white font-heading font-extrabold text-[11px] flex items-center justify-center flex-shrink-0">
                       {(client.client || 'DB').slice(0, 2).toUpperCase()}
                     </span>
                   )}
-                  <span className="text-xs font-bold">{client.shortName}</span>
+
+                  <span
+                    className={`font-heading font-bold text-xs sm:text-sm transition-colors ${
+                      isSelected ? 'text-[#071A38]' : 'text-[#52627A] group-hover:text-[#071A38]'
+                    }`}
+                  >
+                    {client.shortName}
+                  </span>
+
+                  {isSelected && (
+                    <motion.span
+                      layoutId="showcaseLogoUnderline"
+                      transition={{ type: 'spring', stiffness: 450, damping: 36 }}
+                      className="absolute left-0 right-0 bottom-0 h-[2.5px] bg-[#0866F5] rounded-full"
+                    />
+                  )}
                 </button>
               );
             })}
-          </div>
+          </nav>
 
-          {/* Interactive Split-Screen Case Study Explorer */}
-          <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
-            {/* LEFT SIDEBAR (~30%): Sticky Selectable Client Index */}
-            <aside
-              aria-label="Client case study selector"
-              className="hidden lg:flex lg:flex-col lg:w-[29%] lg:min-w-[265px] lg:max-w-[340px] flex-shrink-0 lg:sticky lg:top-24 border-r border-slate-200 pr-5"
-            >
-              <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-[#64748B] pb-3 px-2 border-b border-slate-100">
-                <span>Client Case Studies</span>
-                <span>01 — {String(clients.length).padStart(2, '0')}</span>
-              </div>
+          {/* Single Selected Client Showcase */}
+          <AnimatePresence mode="wait">
+            {activeClient && (
+              <motion.div
+                key={activeClient.id}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-7 sm:space-y-8"
+              >
+                {/* Client Title + Single Services Line */}
+                <div className="space-y-1.5">
+                  <h2 className="font-heading font-extrabold text-2xl sm:text-3xl lg:text-[2.25rem] tracking-tight text-[#071A38] leading-tight m-0">
+                    {activeClient.client}
+                  </h2>
+                  <p className="text-xs sm:text-sm font-medium text-[#0866F5] m-0">
+                    {activeClient.servicesLine}
+                  </p>
+                </div>
 
-              <div role="tablist" aria-orientation="vertical" className="divide-y divide-slate-100">
-                {clients.map((client, idx) => {
-                  const isSelected = client.id === activeClient?.id;
-                  return (
-                    <button
-                      key={client.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      onClick={() => handleSelectClient(client.id)}
-                      onKeyDown={(e) => handleSidebarKeyDown(e, idx)}
-                      className={`group relative w-full py-3.5 px-3 flex items-center gap-3.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0866F5] ${
-                        isSelected ? 'bg-[#EBF3FE]/75' : 'hover:bg-slate-50/90'
-                      }`}
-                    >
-                      {isSelected && (
-                        <motion.span
-                          layoutId="caseStudyActiveBar"
-                          transition={{ type: 'spring', stiffness: 450, damping: 36 }}
-                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#0866F5]"
-                        />
-                      )}
-
-                      <span
-                        className={`font-mono text-[10px] font-semibold w-4 flex-shrink-0 transition-colors ${
-                          isSelected ? 'text-[#0866F5]' : 'text-slate-400'
+                {/* Large Horizontal Visual Gallery */}
+                {galleryItems.length > 0 ? (
+                  <div className="flex gap-4 sm:gap-5 overflow-x-auto pb-2 snap-x snap-mandatory no-scrollbar">
+                    {galleryItems.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleOpenMedia(item)}
+                        className={`group relative snap-start flex-shrink-0 rounded-2xl overflow-hidden bg-[#071A38] transition-transform duration-300 ${
+                          item.type === 'video'
+                            ? 'w-[220px] sm:w-[260px] aspect-[9/14]'
+                            : 'w-[260px] sm:w-[340px] aspect-[4/3]'
                         }`}
                       >
-                        {client.index}
-                      </span>
-
-                      {client.logo ? (
-                        <div
-                          className={`w-10 h-10 rounded-lg border overflow-hidden flex items-center justify-center flex-shrink-0 transition-transform duration-300 ${
-                            isSelected ? 'scale-105' : 'group-hover:scale-105'
-                          } ${client.emblemBg || 'bg-white border-slate-200'}`}
-                        >
+                        {item.thumb ? (
                           <img
-                            src={client.logo}
-                            alt={`${client.client} logo`}
-                            className="w-full h-full object-contain p-0.5"
+                            src={item.thumb}
+                            alt={item.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                           />
-                        </div>
-                      ) : (
-                        <div className="w-10 h-10 rounded-lg bg-[#0866F5] text-white font-heading font-extrabold text-xs flex items-center justify-center flex-shrink-0">
-                          {(client.client || 'DB').slice(0, 2).toUpperCase()}
-                        </div>
-                      )}
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-white/60">
+                            <Film className="w-8 h-8" />
+                          </div>
+                        )}
 
-                      <div className="min-w-0 flex-1">
-                        <div
-                          className={`font-heading font-bold text-sm truncate transition-colors ${
-                            isSelected
-                              ? 'text-[#0866F5]'
-                              : 'text-[#071A38] group-hover:text-[#0866F5]'
+                        {item.type === 'video' && (
+                          <div className="absolute inset-0 bg-[#071A38]/20 group-hover:bg-[#071A38]/35 transition-colors flex items-center justify-center">
+                            <span className="w-12 h-12 rounded-full bg-[#FFC629] text-[#071A38] flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-110">
+                              <Play className="w-5 h-5 fill-current ml-0.5" />
+                            </span>
+                          </div>
+                        )}
+
+                        {item.type === 'carousel' && (
+                          <span className="absolute top-3 right-3 w-7 h-7 rounded-full bg-[#071A38]/75 text-white flex items-center justify-center">
+                            <Layers className="w-3.5 h-3.5" />
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  /* Large Clean Visual Canvas Using Original Client Brand Assets Only */
+                  <div
+                    className={`rounded-3xl min-h-[260px] sm:min-h-[340px] lg:min-h-[380px] flex flex-col items-center justify-center text-center px-6 py-12 ${
+                      activeClient.canvasClass || 'bg-[#F5F8FC]'
+                    }`}
+                  >
+                    {activeClient.isTypographic ? (
+                      <div className="space-y-2 text-white">
+                        <div className="font-heading font-extrabold text-3xl sm:text-5xl tracking-tight leading-[1.05]">
+                          Zahra Physiotherapy
+                        </div>
+                        <p className="text-xs sm:text-sm text-blue-100 m-0">
+                          {activeClient.industry}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-5">
+                        <img
+                          src={activeClient.logo}
+                          alt={`${activeClient.client} logo`}
+                          className="w-28 h-28 sm:w-36 sm:h-36 object-contain drop-shadow-[0_18px_36px_rgba(0,0,0,0.18)]"
+                        />
+                        <span
+                          className={`font-mono text-xs uppercase tracking-[0.2em] ${
+                            activeClient.captionColor || 'text-[#52627A]'
                           }`}
                         >
-                          {client.client}
-                        </div>
-                        <div className="text-[11px] text-[#64748B] truncate mt-0.5">
-                          {client.shortCategory}
-                        </div>
+                          {activeClient.instagramHandle
+                            ? `@${activeClient.instagramHandle}`
+                            : activeClient.location || activeClient.industry}
+                        </span>
                       </div>
-
-                      <ArrowRight
-                        className={`w-3.5 h-3.5 flex-shrink-0 transition-all ${
-                          isSelected
-                            ? 'text-[#0866F5] translate-x-0 opacity-100'
-                            : 'text-slate-300 -translate-x-1 opacity-0 group-hover:opacity-100 group-hover:translate-x-0'
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="pt-4 mt-2 border-t border-slate-100 px-2 flex items-center justify-between text-[11px] text-[#64748B]">
-                <span>Use ↑ ↓ keys</span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#071A38]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFC629]" />
-                  No fake stats
-                </span>
-              </div>
-            </aside>
-
-            {/* RIGHT PANEL (~70%): Individual Data-Driven Mini Case Study */}
-            <div className="flex-1 min-w-0 w-full">
-              <AnimatePresence mode="wait">
-                {activeClient && (
-                  <motion.div
-                    key={activeClient.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <ClientCaseStudy
-                      project={activeClient}
-                      igSnapshot={instagramMap[activeClient.id] || null}
-                      onOpenVideo={(payload) => setVideoModal(payload)}
-                    />
-                  </motion.div>
+                    )}
+                  </div>
                 )}
-              </AnimatePresence>
-            </div>
-          </div>
+
+                {/* Bottom Row: 2-Line Summary + Up to 3 Verified Metrics + Simple Action */}
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-1">
+                  <div className="space-y-5 max-w-2xl">
+                    <p className="text-sm sm:text-base text-[#52627A] leading-relaxed line-clamp-2 m-0">
+                      {activeClient.summary}
+                    </p>
+
+                    {metrics.items.length > 0 && (
+                      <div className="flex flex-wrap items-baseline gap-x-9 gap-y-3">
+                        {metrics.items.map((metric) => (
+                          <div key={metric.label}>
+                            <div className="font-heading font-extrabold text-2xl sm:text-[1.75rem] text-[#071A38] leading-none">
+                              {metric.value}
+                            </div>
+                            <div className="text-[11px] font-medium text-[#64748B] mt-1">
+                              {metrics.isSnapshot ? `Current ${metric.label}` : metric.label}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Simple Primary Action */}
+                  <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
+                    {activeClient.caseStudyUrl ? (
+                      <Link
+                        to={activeClient.caseStudyUrl}
+                        className="group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#071A38] hover:bg-[#0866F5] text-white text-xs sm:text-sm font-bold transition-colors"
+                      >
+                        <span>View Project</span>
+                        <ArrowUpRight className="w-4 h-4 text-[#FFC629] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </Link>
+                    ) : activeClient.instagramUrl ? (
+                      <a
+                        href={activeClient.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#071A38] hover:bg-[#0866F5] text-white text-xs sm:text-sm font-bold transition-colors"
+                      >
+                        <span>View Instagram</span>
+                        <ArrowUpRight className="w-4 h-4 text-[#FFC629] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </a>
+                    ) : activeClient.googleBusinessUrl ? (
+                      <a
+                        href={activeClient.googleBusinessUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#071A38] hover:bg-[#0866F5] text-white text-xs sm:text-sm font-bold transition-colors"
+                      >
+                        <span>View Project</span>
+                        <ArrowUpRight className="w-4 h-4 text-[#FFC629] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </a>
+                    ) : (
+                      <Link
+                        to="/contact"
+                        className="group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#071A38] hover:bg-[#0866F5] text-white text-xs sm:text-sm font-bold transition-colors"
+                      >
+                        <span>Work With Us</span>
+                        <ArrowUpRight className="w-4 h-4 text-[#FFC629] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </Link>
+                    )}
+
+                    {activeClient.caseStudyUrl && activeClient.instagramUrl && (
+                      <a
+                        href={activeClient.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#52627A] hover:text-[#0866F5] transition-colors px-2 py-2"
+                      >
+                        <span>View Instagram</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </section>
 
-      {/* Lightweight Modal Video Player (opens only when user clicks a reel) */}
+      {/* Clean Video Modal Player (opens only when clicking a reel) */}
       <AnimatePresence>
         {videoModal && (
           <motion.div
@@ -467,7 +587,7 @@ export default function PortfolioPage() {
             className="fixed inset-0 z-[110] bg-[#030D1C]/90 backdrop-blur-sm flex items-center justify-center p-4"
             role="dialog"
             aria-modal="true"
-            aria-label={videoModal.title || 'Reel player'}
+            aria-label={videoModal.title || 'Reel video'}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -475,9 +595,9 @@ export default function PortfolioPage() {
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm sm:max-w-md bg-black rounded-2xl overflow-hidden border border-white/15 shadow-2xl"
+              className="w-full max-w-sm sm:max-w-md bg-black rounded-2xl overflow-hidden shadow-2xl"
             >
-              <div className="px-4 py-2.5 bg-[#071A38] flex items-center justify-between gap-3 text-white">
+              <div className="px-4 py-3 bg-[#071A38] flex items-center justify-between gap-3 text-white">
                 <span className="text-xs font-bold truncate">{videoModal.title}</span>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   {videoModal.permalink && (
@@ -485,16 +605,15 @@ export default function PortfolioPage() {
                       href={videoModal.permalink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] font-semibold text-[#FFC629] hover:underline inline-flex items-center gap-1"
+                      className="text-[11px] font-semibold text-[#FFC629] hover:underline"
                     >
-                      <span>Instagram</span>
-                      <ExternalLink className="w-3 h-3" />
+                      Instagram
                     </a>
                   )}
                   <button
                     type="button"
                     onClick={() => setVideoModal(null)}
-                    aria-label="Close video player"
+                    aria-label="Close video"
                     className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"
                   >
                     <X className="w-3.5 h-3.5" />
