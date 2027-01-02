@@ -9,11 +9,11 @@ import {
   Film,
   MapPin,
   MessageCircle,
-  Play,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import SEO from '../components/common/SEO';
+import InstagramPortfolioWidget from '../components/portfolio/InstagramPortfolioWidget';
 import { BRAND } from '../utils/brandConstants';
 import { PORTFOLIO_PROJECTS } from '../utils/portfolioData';
 import { api } from '../utils/api';
@@ -41,7 +41,7 @@ const CLIENT_PRESENTATION = {
     cardImage: '/images/packages/founder-reels.webp',
     cardSurface: 'from-[#071A38]/85 via-[#071A38]/65 to-[#071A38]/92',
     logoFrameClass: 'bg-white p-1.5',
-    modalPreviewImage: '/images/portfolio/rotiwala-instagram-profile.png',
+    modalPreviewImage: '/images/packages/founder-reels.webp',
     reelVideoSrc: null, // e.g. '/videos/rotiwala-reel.mp4'
     caseStudyUrl: '/case-studies/rotiwala',
     highlights: [
@@ -151,6 +151,38 @@ export default function PortfolioPage() {
   const [activeFilter, setActiveFilter] = useState('All Work');
   const [backendProjects, setBackendProjects] = useState(PORTFOLIO_PROJECTS);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
+  const [instagramMap, setInstagramMap] = useState({});
+  const [instagramLoading, setInstagramLoading] = useState(true);
+  const [activeIgSlug, setActiveIgSlug] = useState('rotiwala');
+
+  // Load dynamic Meta Instagram API snapshots (cached server-side for 30 min)
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadInstagramSnapshots() {
+      try {
+        const res = await api.get('/instagram');
+        if (isMounted && res.success && Array.isArray(res.data)) {
+          const nextMap = {};
+          res.data.forEach((entry) => {
+            if (entry?.slug) nextMap[entry.slug.toLowerCase()] = entry;
+          });
+          setInstagramMap(nextMap);
+        }
+      } catch {
+        // Keep previously retrieved client state on transient errors
+      } finally {
+        if (isMounted) setInstagramLoading(false);
+      }
+    }
+
+    loadInstagramSnapshots();
+    const interval = setInterval(loadInstagramSnapshots, 30 * 60 * 1000);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, []);
 
   // Preserve live /api/portfolio sync for approved client brands
   useEffect(() => {
@@ -225,6 +257,42 @@ export default function PortfolioPage() {
     }));
     return [...core, ZAHRA_PARTNER];
   }, [backendProjects]);
+
+  // All Instagram-linked client accounts (plus any extra authorized accounts from backend)
+  const instagramClients = useMemo(() => {
+    const bySlug = new Map();
+
+    projects
+      .filter((p) => Boolean(p.instagramUrl || p.instagramHandle))
+      .forEach((p) => {
+        bySlug.set(p.id, {
+          slug: p.id,
+          clientName: p.client,
+          handle: p.instagramHandle || '',
+          profileUrl: p.instagramUrl || '',
+          fallbackLogo: p.logo || '',
+          snapshot: instagramMap[p.id] || null,
+        });
+      });
+
+    Object.entries(instagramMap).forEach(([slug, snap]) => {
+      if (!bySlug.has(slug)) {
+        bySlug.set(slug, {
+          slug,
+          clientName: snap?.data?.name || snap?.handle || slug,
+          handle: snap?.handle || '',
+          profileUrl: snap?.profileUrl || '',
+          fallbackLogo: '',
+          snapshot: snap,
+        });
+      }
+    });
+
+    return Array.from(bySlug.values());
+  }, [projects, instagramMap]);
+
+  const activeIgClient =
+    instagramClients.find((c) => c.slug === activeIgSlug) || instagramClients[0] || null;
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === 'All Work') return projects;
@@ -497,6 +565,62 @@ export default function PortfolioPage() {
         </div>
       </section>
 
+      {/* Compact Dynamic Instagram Portfolio Widget (Meta Instagram API — All Authorized Accounts) */}
+      {instagramClients.length > 0 && activeIgClient && (
+        <section className="pb-8 pt-1">
+          <div className="site-container max-w-[1280px] space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#0866F5]">
+                  Official Meta Instagram API
+                </span>
+                <h2 className="font-heading font-bold text-lg sm:text-xl text-[#071A38] m-0">
+                  Connected Client Instagram Feeds
+                </h2>
+              </div>
+
+              {/* Client Account Switcher */}
+              <div
+                role="tablist"
+                aria-label="Switch connected Instagram account"
+                className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"
+              >
+                {instagramClients.map((acc) => {
+                  const active = acc.slug === activeIgClient.slug;
+                  return (
+                    <button
+                      key={acc.slug}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActiveIgSlug(acc.slug)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex-shrink-0 border ${
+                        active
+                          ? 'bg-[#071A38] text-white border-[#071A38]'
+                          : 'bg-white text-[#52627A] hover:text-[#071A38] border-slate-200 hover:border-slate-300'
+                      }`}
+                    >
+                      {acc.handle ? `@${acc.handle}` : acc.clientName}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <InstagramPortfolioWidget
+              key={activeIgClient.slug}
+              snapshot={activeIgClient.snapshot}
+              clientName={activeIgClient.clientName}
+              handle={activeIgClient.handle}
+              profileUrl={activeIgClient.profileUrl}
+              fallbackLogo={activeIgClient.fallbackLogo}
+              loading={instagramLoading}
+              compact
+            />
+          </div>
+        </section>
+      )}
+
       {/* Compact Bottom CTA Strip */}
       <section className="pb-10 pt-2">
         <div className="site-container max-w-[1280px]">
@@ -604,7 +728,7 @@ export default function PortfolioPage() {
 
               {/* Modal Body */}
               <div className="p-5 sm:p-6 space-y-5">
-                {/* Media / Reel Preview — ONLY inside detail modal */}
+                {/* Dynamic Instagram Widget (Authorized Accounts) or Visual Preview — ONLY inside modal */}
                 {selectedProject.reelVideoSrc ? (
                   <div className="rounded-xl overflow-hidden bg-black aspect-video">
                     <video
@@ -619,33 +743,23 @@ export default function PortfolioPage() {
                       className="w-full h-full object-contain"
                     />
                   </div>
+                ) : selectedProject.instagramUrl || selectedProject.instagramHandle ? (
+                  <InstagramPortfolioWidget
+                    snapshot={instagramMap[selectedProject.id] || null}
+                    clientName={selectedProject.client}
+                    handle={selectedProject.instagramHandle}
+                    profileUrl={selectedProject.instagramUrl}
+                    fallbackLogo={selectedProject.logo}
+                    loading={instagramLoading}
+                    compact
+                  />
                 ) : selectedProject.modalPreviewImage ? (
                   <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-[#071A38] aspect-video">
                     <img
                       src={selectedProject.modalPreviewImage}
                       alt={`${selectedProject.client} campaign preview`}
-                      className={`w-full h-full ${
-                        selectedProject.id === 'rotiwala'
-                          ? 'object-cover object-left'
-                          : 'object-cover'
-                      }`}
+                      className="w-full h-full object-cover"
                     />
-                    {selectedProject.instagramUrl && (
-                      <div className="absolute inset-x-0 bottom-0 p-3.5 bg-gradient-to-t from-[#071A38]/90 via-[#071A38]/55 to-transparent flex items-center justify-between gap-3">
-                        <span className="text-xs font-semibold text-white">
-                          @{selectedProject.instagramHandle}
-                        </span>
-                        <a
-                          href={selectedProject.instagramUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FFC629] hover:bg-[#FFD452] text-[#071A38] text-[11px] font-bold transition-colors"
-                        >
-                          <Play className="w-3 h-3 fill-current" />
-                          <span>Watch Reels &amp; Posts</span>
-                        </a>
-                      </div>
-                    )}
                   </div>
                 ) : null}
 

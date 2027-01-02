@@ -16,6 +16,7 @@ import customerAuthRoutes from './customerAuthRoutes.js';
 import leadAnalyticsRoutes from './leadAnalyticsRoutes.js';
 import staffRoutes from './staffRoutes.js';
 import whatsappRoutes from './whatsappRoutes.js';
+import instagramRoutes from './instagramRoutes.js';
 
 import { isDbConnected } from '../config/db.js';
 
@@ -39,6 +40,7 @@ router.use('/faqs', faqRoutes);
 router.use('/settings', settingRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/whatsapp', whatsappRoutes);
+router.use('/instagram', instagramRoutes);
 
 // Health check endpoint (for Hostinger, LiteSpeed, Uptime monitors)
 router.get('/health', (req, res) => {

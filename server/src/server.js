@@ -3,6 +3,7 @@ import { connectDB, isDbConnected } from './config/db.js';
 import { ENV } from './config/env.js';
 import { seedPackagesIfEmpty } from './controllers/packageController.js';
 import { seedAddOnsIfEmpty } from './controllers/addonController.js';
+import { startInstagramRefreshScheduler } from './services/instagramService.js';
 
 const PORT = Number(process.env.PORT || ENV.PORT || 5000);
 
@@ -21,6 +22,7 @@ const server = app.listen(PORT, () => {
       await seedPackagesIfEmpty().catch((err) => console.warn('Package seed notice:', err.message));
       await seedAddOnsIfEmpty().catch((err) => console.warn('Addon seed notice:', err.message));
     }
+    startInstagramRefreshScheduler();
   } catch (dbErr) {
     console.error('Database connection notice:', dbErr.message);
   }
