@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import {
   Heart,
@@ -21,7 +21,9 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 
-const ServiceOrb3D = lazy(() => import('./ServiceOrb3D'));
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
+
+const ServiceOrb3D = lazyWithRetry(() => import('./ServiceOrb3D'));
 
 function SocialMediaStage() {
   return (

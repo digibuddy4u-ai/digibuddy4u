@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertCircle, RefreshCw, Home } from 'lucide-react';
 import Button from './Button';
+import { isChunkLoadError, reloadOnceForChunkError } from '../../utils/lazyWithRetry';
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -12,8 +13,18 @@ export default class ErrorBoundary extends React.Component {
     return { hasError: true, error };
   }
 
+  componentDidUpdate(prevProps) {
+    // Clear error state when navigating to a different route
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, error: null });
+    }
+  }
+
   componentDidCatch(error, errorInfo) {
     console.error('DigiBuddy4U ErrorBoundary caught error:', error, errorInfo);
+    if (isChunkLoadError(error)) {
+      reloadOnceForChunkError();
+    }
   }
 
   render() {

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -18,11 +18,12 @@ import Logo from '../common/Logo';
 import { BRAND } from '../../utils/brandConstants';
 import { CLIENT_BRANDS } from '../../utils/clientsData';
 import { useSiteSettings } from '../../context/SiteSettingsContext';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 
 gsap.registerPlugin(ScrollTrigger);
 
 // Lazy-load Three.js 3D sculpture so initial page LCP stays lightweight
-const FooterInfinity3D = lazy(() => import('./FooterInfinity3D'));
+const FooterInfinity3D = lazyWithRetry(() => import('./FooterInfinity3D'));
 
 const WORDMARK_DIGI = 'DigiBuddy'.split('');
 const WORDMARK_4U = '4U'.split('');

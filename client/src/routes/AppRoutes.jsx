@@ -1,23 +1,24 @@
-import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import RootLayout from '../layouts/RootLayout';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 
 // Keep landing HomePage eager for fastest initial LCP
 import HomePage from '../pages/HomePage';
 
-// Lazy-load secondary routes for smaller initial JS bundle & improved Core Web Vitals
-const AboutPage = lazy(() => import('../pages/AboutPage'));
-const ServicesPage = lazy(() => import('../pages/ServicesPage'));
-const ServiceDetailPage = lazy(() => import('../pages/ServiceDetailPage'));
-const PortfolioPage = lazy(() => import('../pages/PortfolioPage'));
-const RotiWalaCaseStudyPage = lazy(() => import('../pages/RotiWalaCaseStudyPage'));
-const PackagesPage = lazy(() => import('../pages/PackagesPage'));
-const PackageDetailPage = lazy(() => import('../pages/PackageDetailPage'));
-const ContactPage = lazy(() => import('../pages/ContactPage'));
-const PrivacyPolicyPage = lazy(() => import('../pages/PrivacyPolicyPage'));
-const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
+// Lazy-load secondary routes with automatic stale-chunk reload recovery
+const AboutPage = lazyWithRetry(() => import('../pages/AboutPage'));
+const ServicesPage = lazyWithRetry(() => import('../pages/ServicesPage'));
+const ServiceDetailPage = lazyWithRetry(() => import('../pages/ServiceDetailPage'));
+const PortfolioPage = lazyWithRetry(() => import('../pages/PortfolioPage'));
+const RotiWalaCaseStudyPage = lazyWithRetry(() => import('../pages/RotiWalaCaseStudyPage'));
+const PackagesPage = lazyWithRetry(() => import('../pages/PackagesPage'));
+const PackageDetailPage = lazyWithRetry(() => import('../pages/PackageDetailPage'));
+const ContactPage = lazyWithRetry(() => import('../pages/ContactPage'));
+const PrivacyPolicyPage = lazyWithRetry(() => import('../pages/PrivacyPolicyPage'));
+const NotFoundPage = lazyWithRetry(() => import('../pages/NotFoundPage'));
 
 function RouteSuspenseFallback() {
   return (
@@ -28,8 +29,10 @@ function RouteSuspenseFallback() {
 }
 
 export default function AppRoutes() {
+  const location = useLocation();
+
   return (
-    <ErrorBoundary>
+    <ErrorBoundary resetKey={location.pathname}>
       <Suspense fallback={<RouteSuspenseFallback />}>
         <Routes>
           <Route path="/" element={<RootLayout />}>
