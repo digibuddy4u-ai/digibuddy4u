@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { isSantaCapSeason } from '../../utils/festivalConfig';
 
 export default function Logo({
   variant = 'dark', // 'dark' = for light backgrounds, 'light' = for dark backgrounds
@@ -11,7 +10,6 @@ export default function Logo({
   noLink = false,
 }) {
   const isLight = variant === 'light';
-  const showSantaCap = isSantaCapSeason();
   const Component = noLink ? 'div' : Link;
   const linkProps = noLink ? {} : { to: '/' };
 
@@ -52,7 +50,7 @@ export default function Logo({
       className={`inline-flex items-center gap-2.5 font-heading tracking-tight select-none group transition-opacity hover:opacity-95 ${className}`}
       aria-label="DigiBuddy4U - Home"
     >
-      {/* Official Brand Icon: Speech Bubble + Golden Trend Arrow + Star Sparkle (+ Festive Santa Cap in season) */}
+      {/* Official Brand Icon: Speech Bubble + Golden Trend Arrow + Star Sparkle */}
       <div className={`relative flex items-center justify-center flex-shrink-0 ${iconSizes[size]}`} aria-hidden="true">
         <div className="w-full h-full rounded-xl overflow-hidden shadow-sm">
           <svg
@@ -86,32 +84,6 @@ export default function Logo({
             <path d="M57 36.5H67V46.5" stroke="url(#db_logo_arrow)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
-
-        {/* Festive Tilted Santa Cap (auto-shown Dec 20 – Jan 5) */}
-        {showSantaCap && (
-          <svg
-            viewBox="0 0 80 56"
-            className="absolute -top-[48%] -left-[34%] w-[122%] h-auto pointer-events-none drop-shadow-[0_2px_5px_rgba(7,26,56,0.4)] z-10"
-            style={{ transform: 'rotate(-20deg)' }}
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <linearGradient id="db_santa_cap_red" x1="8" y1="2" x2="64" y2="38" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#F87171" />
-                <stop offset="35%" stopColor="#EF4444" />
-                <stop offset="100%" stopColor="#B91C1C" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M11 33 C14 14, 28 3, 46 6 C59 8, 66 15, 65 25 C60 24, 57 20, 54 18 C47 16, 44 24, 46 33 Z"
-              fill="url(#db_santa_cap_red)"
-            />
-            <path d="M21 26 C24 14, 34 9, 44 10" stroke="#FECACA" strokeWidth="2.4" strokeLinecap="round" opacity="0.58" />
-            <circle cx="65" cy="28" r="8" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.2" />
-            <rect x="6" y="29" width="46" height="12.5" rx="6.25" fill="#FFFFFF" stroke="#E2E8F0" strokeWidth="1.2" />
-          </svg>
-        )}
       </div>
 
       {/* Brand Typography */}

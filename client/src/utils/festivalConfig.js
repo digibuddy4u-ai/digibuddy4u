@@ -50,7 +50,7 @@ function getISTDateParts(now = new Date()) {
 }
 
 function getNewYearNumber(year, month) {
-  // On Dec 30/31 greet the upcoming year; on Jan 1/2 greet the current year
+  // On Dec 30/31 greet the upcoming year; on Jan 1 greet the current year
   return month === 12 ? year + 1 : year;
 }
 
@@ -145,25 +145,6 @@ export function getFestivalMeta(id, now = new Date()) {
 }
 
 /**
- * True during Christmas & New Year season (Dec 20 – Jan 5 IST)
- * or when previewing ?festival=newyear | christmas | santa.
- */
-export function isSantaCapSeason(now = new Date()) {
-  if (typeof window !== 'undefined') {
-    try {
-      const preview = new URLSearchParams(window.location.search).get('festival')?.toLowerCase().trim();
-      if (preview && ['newyear', 'new-year', '31st', 'ny', 'christmas', 'xmas', 'santa'].includes(preview)) {
-        return true;
-      }
-    } catch {
-      // Ignore query parse failures
-    }
-  }
-  const { month, day } = getISTDateParts(now);
-  return (month === 12 && day >= 20) || (month === 1 && day <= 5);
-}
-
-/**
  * Returns { festival, isPreview } for the active date or URL preview param.
  */
 export function getActiveFestival(now = new Date()) {
@@ -206,8 +187,8 @@ export function getActiveFestival(now = new Date()) {
 
   const { month, day, iso } = getISTDateParts(now);
 
-  // 1. New Year Eve / New Year (Dec 30 – Jan 2)
-  if ((month === 12 && day >= 30) || (month === 1 && day <= 2)) {
+  // 1. New Year Eve / New Year (Dec 30 – Jan 1 — 3 days only, auto-off from Jan 2)
+  if ((month === 12 && day >= 30) || (month === 1 && day === 1)) {
     return { festival: getFestivalMeta('newyear', now), isPreview: false };
   }
 
